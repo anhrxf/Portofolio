@@ -1,29 +1,41 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import { Geist, Instrument_Serif } from "next/font/google"
-import Script from "next/script"
+import { Playfair_Display, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google"
 import "./globals.css"
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans" })
-const serif = Instrument_Serif({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+})
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
+})
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-serif",
 })
 
 export const metadata: Metadata = {
-  title: "M. Fadhil Anhar | Portofolio",
-  description: "Portofolio pribadi M. Fadhil Anhar—mahasiswa Sistem Informasi yang merancang antarmuka dan membangun pengalaman web.",
+  title: "M. Fadhil Anhar | Portfolio",
+  description:
+    "Portfolio pribadi M. Fadhil Anhar — mahasiswa Sistem Informasi yang merancang antarmuka dan membangun pengalaman web modern.",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
-      <body>
-        <Script id="portfolio-theme-init" strategy="beforeInteractive">
-          {`try { var theme = localStorage.getItem("portfolio-theme"); document.documentElement.dataset.theme = theme === "light" ? "light" : "dark"; } catch (error) { console.error("Gagal memuat preferensi tema.", error); }`}
-        </Script>
+    <html
+      lang="id"
+      className={`${jakarta.variable} ${spaceGrotesk.variable} ${playfair.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="antialiased selection:bg-[#2563eb]/25 selection:text-[#071127]">
         {children}
       </body>
     </html>

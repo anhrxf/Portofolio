@@ -1,0 +1,1429 @@
+"use client"
+
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion"
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Mail,
+  MessageSquare,
+  QrCode,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react"
+import { FaGithub, FaInstagram } from "react-icons/fa"
+import { SiGmail, SiWhatsapp } from "react-icons/si"
+import { profile, projects, type Project, type ProjectCategory } from "@/lib/data"
+import { CopyValueButton } from "@/components/interactive-ui"
+
+const GUESTBOOK_STORAGE_KEY = "anhar-portfolio-guestbook-v1"
+const EMPTY_SNAPSHOT = "[]"
+const guestbookListeners = new Set<() => void>()
+
+function subscribeGuestbook(onStoreChange: () => void) {
+  guestbookListeners.add(onStoreChange)
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === GUESTBOOK_STORAGE_KEY) onStoreChange()
+  }
+  window.addEventListener("storage", handleStorage)
+  return () => {
+    guestbookListeners.delete(onStoreChange)
+    window.removeEventListener("storage", handleStorage)
+  }
+}
+
+function getGuestbookSnapshot(): string {
+  try {
+    return window.localStorage.getItem(GUESTBOOK_STORAGE_KEY) ?? EMPTY_SNAPSHOT
+  } catch {
+    return EMPTY_SNAPSHOT
+  }
+}
+
+function parseGuestbookEntries(raw: string): GuestbookEntry[] {
+  try {
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as GuestbookEntry[]) : []
+  } catch {
+    return []
+  }
+}
+
+type GuestbookEntry = {
+  id: string
+  name: string
+  message: string
+  createdAt: string
+  color: string
+}
+
+const AVATAR_COLORS = ["#2563EB", "#4F46E5", "#0891B2", "#0D9488", "#1D4ED8"]
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Dark → Light Interstitial Transition Band (Eka Wahyu base; adapts to fullDarkMode)
+   ────────────────────────────────────────────────────────────────────────── */
+export function ThemeTransitionBand({ fullDarkMode }: { fullDarkMode: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  })
+  const x = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"])
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className={`relative overflow-hidden py-20 transition-colors duration-500 md:py-28 ${
+        fullDarkMode
+          ? "bg-gradient-to-b from-[#050510] via-[#0B1430] to-[#050510]"
+          : "bg-gradient-to-b from-[#050510] via-[#0F1B3B] to-[#F6F8FC]"
+      }`}
+    >
+      <motion.div
+        style={{ x }}
+        className="flex select-none items-center justify-center whitespace-nowrap"
+      >
+        <span
+          className={`font-display bg-clip-text text-[clamp(4.2rem,17vw,14rem)] font-bold leading-none tracking-[-0.06em] text-transparent opacity-95 ${
+            fullDarkMode
+              ? "bg-gradient-to-b from-white via-[#60A5FA] to-[#1E3A8A]"
+              : "bg-gradient-to-b from-white via-[#BFDBFE] to-[#071127]"
+          }`}
+        >
+          PORTFOLIO
+        </span>
+      </motion.div>
+    </div>
+  )
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Domain-authentic schematic preview cards (zero fake screenshots / watermarks)
+   ────────────────────────────────────────────────────────────────────────── */
+function ProjectPreviewArt({
+  project,
+  inModal = false,
+}: {
+  project: Project
+  inModal?: boolean
+}) {
+  const headerPad = inModal ? "pr-12" : ""
+
+  if (project.id === "sibanjir") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#07152E] via-[#0E2656] to-[#1D4ED8] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <ShieldCheck size={12} aria-hidden /> QA TEST REPORT
+          </span>
+          <span className="font-mono text-[10px] text-[#BFDBFE]">BPBD Palembang</span>
+        </div>
+
+        <div className="my-auto grid grid-cols-2 gap-2.5 pt-3">
+          <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-display text-2xl font-bold leading-none">59</p>
+            <p className="mt-1 text-[10px] text-[#BFDBFE]">Test Cases</p>
+          </div>
+          <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-display text-2xl font-bold leading-none">4</p>
+            <p className="mt-1 text-[10px] text-[#BFDBFE]">E2E Scenarios</p>
+          </div>
+        </div>
+
+        <div className="mt-2 flex items-center gap-2 rounded-lg bg-[#051024]/55 px-3 py-1.5 font-mono text-[10px] text-[#86EFAC]">
+          <CheckCircle2 size={12} aria-hidden />
+          <span>Jest · Node.js · Unit Test Report</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (project.id === "sipp") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#11123A] via-[#27236E] to-[#4F46E5] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            E-TIKET TRAVEL
+          </span>
+          <span className="font-mono text-[10px] text-[#C7D2FE]">PAW II</span>
+        </div>
+
+        <div className="my-auto flex items-center justify-between gap-3 rounded-xl border border-white/18 bg-white/10 p-3.5 backdrop-blur-sm">
+          <div className="space-y-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#C7D2FE]">
+              Fitur Utama
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {["Pilih Kursi", "Waitlist", "Driver Sync"].map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded bg-white/16 px-2 py-0.5 text-[10px] font-semibold"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+          <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-white text-[#1E1B4B] shadow-md">
+            <QrCode size={26} aria-hidden />
+          </span>
+        </div>
+
+        <p className="font-mono text-[10px] text-[#C7D2FE]">
+          Laravel 13 · PHP 8.3 · MongoDB
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#062436] via-[#0E4F66] to-[#06B6D4] p-5 text-white">
+      <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 font-mono text-[10px] font-semibold">
+          <Sparkles size={12} aria-hidden /> ETIKA PESAN
+        </span>
+        <span className="font-mono text-[10px] text-[#CFFAFE]">Web App</span>
+      </div>
+
+      <div className="my-auto space-y-2 rounded-xl border border-white/18 bg-white/12 p-3.5 backdrop-blur-sm">
+        <div className="flex items-center justify-between text-[10px] text-[#CFFAFE]">
+          <span>Analisis Struktur</span>
+          <span className="font-mono font-semibold text-white">Lokal</span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+          <div className="h-full w-4/5 rounded-full bg-[#A5F3FC]" />
+        </div>
+        <p className="text-[11px] leading-snug text-white/90">
+          Salam · Perkenalan · Keperluan · Penutup
+        </p>
+      </div>
+
+      <p className="font-mono text-[10px] text-[#CFFAFE]">React · TypeScript · Vite</p>
+    </div>
+  )
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Projects Showcase (Eka Wahyu topo + Juan hanging wire/clip cards + Bachtiar connect bar)
+   ────────────────────────────────────────────────────────────────────────── */
+const FILTER_OPTIONS: ("Semua" | ProjectCategory)[] = [
+  "Semua",
+  "Web App",
+  "Backend & QA",
+  "UI & Frontend",
+]
+
+export function ProjectsSection({
+  fullDarkMode,
+  activeFilter,
+  onFilterChange,
+  selectedProject,
+  onSelectProject,
+}: {
+  fullDarkMode: boolean
+  activeFilter: "Semua" | ProjectCategory
+  onFilterChange: (filter: "Semua" | ProjectCategory) => void
+  selectedProject: Project | null
+  onSelectProject: (project: Project | null) => void
+}) {
+  const [modalTab, setModalTab] = useState<"summary" | "stack">("summary")
+  const [focusedIndex, setFocusedIndex] = useState(0)
+
+  const filtered =
+    activeFilter === "Semua"
+      ? projects
+      : projects.filter((p) => p.category === activeFilter)
+
+  const safeIndex = Math.min(focusedIndex, Math.max(0, filtered.length - 1))
+
+  const openProjectModal = (project: Project) => {
+    setModalTab("summary")
+    onSelectProject(project)
+  }
+
+  useEffect(() => {
+    if (!selectedProject) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onSelectProject(null)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [selectedProject, onSelectProject])
+
+  const handleStep = (dir: -1 | 1) => {
+    if (filtered.length <= 1) return
+    setFocusedIndex((prev) => (prev + dir + filtered.length) % filtered.length)
+  }
+
+  return (
+    <section
+      id="proyek"
+      className={`relative scroll-mt-20 px-6 pb-20 pt-10 transition-colors duration-500 md:px-10 md:pb-24 md:pt-14 ${
+        fullDarkMode ? "text-[#F4F7FF]" : "text-[#071127]"
+      }`}
+    >
+      <div className="mx-auto max-w-6xl">
+        {/* Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55 }}
+          className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end"
+        >
+          <div>
+            <p
+              className={`font-display mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] ${
+                fullDarkMode ? "text-[#60A5FA]" : "text-[#2563EB]"
+              }`}
+            >
+              <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
+              03 / Selected Projects
+            </p>
+            <h2
+              className={`font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl md:text-5xl ${
+                fullDarkMode ? "text-white" : "text-[#071127]"
+              }`}
+            >
+              Karya &amp;{" "}
+              <span
+                className={`font-serif-i font-normal ${
+                  fullDarkMode ? "text-[#93C5FD]" : "text-[#2563EB]"
+                }`}
+              >
+                eksperimen
+              </span>
+            </h2>
+          </div>
+
+          <p
+            className={`max-w-md text-sm leading-7 md:text-right ${
+              fullDarkMode ? "text-[#9AA8C7]" : "text-[#475569]"
+            }`}
+          >
+            Proyek yang memadukan perancangan antarmuka, rekayasa web, dan pengujian
+            terstruktur.
+          </p>
+        </motion.div>
+
+        {/* Filter pills + outer carousel controls (outside cards!) */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="tablist"
+            aria-label="Filter kategori proyek"
+          >
+            {FILTER_OPTIONS.map((option) => {
+              const count =
+                option === "Semua"
+                  ? projects.length
+                  : projects.filter((p) => p.category === option).length
+              const isActive = activeFilter === option
+
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    onFilterChange(option)
+                    setFocusedIndex(0)
+                  }}
+                  className={`inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                    isActive
+                      ? fullDarkMode
+                        ? "border-[#93C5FD] bg-[#2563EB] text-white shadow-[3px_3px_0_#38BDF8]"
+                        : "border-[#071127] bg-[#2563EB] text-white shadow-[3px_3px_0_#071127]"
+                      : fullDarkMode
+                        ? "border-white/15 bg-white/[0.05] text-[#CBD5E1] hover:border-[#60A5FA] hover:text-white"
+                        : "border-[#071127]/15 bg-white text-[#334155] hover:border-[#2563EB] hover:text-[#071127]"
+                  }`}
+                >
+                  <span>{option}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
+                      isActive
+                        ? "bg-white/25 text-white"
+                        : fullDarkMode
+                          ? "bg-[#2563EB]/25 text-[#93C5FD]"
+                          : "bg-[#EFF4FF] text-[#2563EB]"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {filtered.length > 1 && (
+            <div className="flex items-center gap-2">
+              <span
+                className={`mr-1 font-mono text-xs ${
+                  fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
+                }`}
+              >
+                0{safeIndex + 1} / 0{filtered.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleStep(-1)}
+                aria-label="Sorot proyek sebelumnya"
+                className={`grid size-10 cursor-pointer place-items-center rounded-full border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  fullDarkMode
+                    ? "border-white/18 bg-[#0C142B] text-white hover:border-[#60A5FA] hover:bg-[#2563EB]"
+                    : "border-[#071127]/18 bg-white text-[#071127] hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+                }`}
+              >
+                <ChevronLeft size={17} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStep(1)}
+                aria-label="Sorot proyek berikutnya"
+                className={`grid size-10 cursor-pointer place-items-center rounded-full border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  fullDarkMode
+                    ? "border-white/18 bg-[#0C142B] text-white hover:border-[#60A5FA] hover:bg-[#2563EB]"
+                    : "border-[#071127]/18 bg-white text-[#071127] hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+                }`}
+              >
+                <ChevronRight size={17} aria-hidden />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Horizontal hanging wire rail running cleanly across clip pins */}
+        <div aria-hidden="true" className="relative -mb-[11px] hidden lg:block">
+          <div
+            className={`h-[2px] w-full rounded-full ${
+              fullDarkMode
+                ? "bg-gradient-to-r from-transparent via-[#60A5FA]/70 to-transparent"
+                : "bg-gradient-to-r from-transparent via-[#071127]/45 to-transparent"
+            }`}
+          />
+        </div>
+
+        {/* Project Cards Grid */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((project, idx) => {
+              const isHighlighted = idx === safeIndex && filtered.length > 1
+              return (
+                <div key={project.id} className="relative flex flex-col pt-5">
+                  {/* Vertical hanger stem + clip pin directly locking card onto the wire rail */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-1/2 top-0 z-10 hidden h-7 w-4 -translate-x-1/2 rounded-sm border shadow-sm lg:flex lg:flex-col lg:items-center lg:justify-between lg:py-1 ${
+                      fullDarkMode
+                        ? "border-[#60A5FA]/70 bg-[#0B1633]"
+                        : "border-[#071127]/55 bg-white"
+                    }`}
+                  >
+                    <span className="size-1.5 rounded-full bg-[#2563EB]" />
+                    <span
+                      className={`h-1.5 w-[2px] rounded-full ${
+                        fullDarkMode ? "bg-[#60A5FA]/60" : "bg-[#071127]/45"
+                      }`}
+                    />
+                  </span>
+
+                  <motion.article
+                    layout
+                    initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.35, delay: idx * 0.05 }}
+                    onMouseEnter={() => setFocusedIndex(idx)}
+                    className={`group flex flex-1 flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1.5 ${
+                      fullDarkMode
+                        ? isHighlighted
+                          ? "border-[#60A5FA] bg-[#0B1328] shadow-[6px_6px_0_#2563EB]"
+                          : "border-white/14 bg-[#0B1328] shadow-[0_14px_34px_rgba(2,6,23,0.45)] hover:border-[#60A5FA] hover:shadow-[6px_6px_0_#2563EB]"
+                        : isHighlighted
+                          ? "border-[#071127] bg-white shadow-[6px_6px_0_#2563EB]"
+                          : "border-[#071127]/14 bg-white shadow-[0_10px_30px_rgba(7,17,39,0.06)] hover:border-[#071127] hover:shadow-[6px_6px_0_#2563EB]"
+                    }`}
+                  >
+                    {/* Visual schematic header */}
+                    <div
+                      className={`relative h-48 overflow-hidden border-b ${
+                        fullDarkMode ? "border-white/10" : "border-[#071127]/10"
+                      }`}
+                    >
+                      <ProjectPreviewArt project={project} />
+                    </div>
+
+                    {/* Card body */}
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white"
+                          style={{ backgroundColor: project.accent }}
+                        >
+                          {project.category}
+                        </span>
+                        <span
+                          className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
+                            fullDarkMode
+                              ? "bg-[#111D3B] text-[#67E8F9]"
+                              : "bg-[#EFF6FF] text-[#1D4ED8]"
+                          }`}
+                        >
+                          {project.impactBadge}
+                        </span>
+                      </div>
+
+                      <h3
+                        className={`font-display mt-4 text-xl font-bold leading-snug tracking-tight ${
+                          fullDarkMode ? "text-white" : "text-[#071127]"
+                        }`}
+                      >
+                        {project.shortTitle}
+                      </h3>
+                      <p
+                        className={`mt-1 text-xs font-medium ${
+                          fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
+                        }`}
+                      >
+                        {project.role}
+                      </p>
+                      <p
+                        className={`mt-3 text-sm leading-relaxed ${
+                          fullDarkMode ? "text-[#CBD5E1]" : "text-[#475569]"
+                        }`}
+                      >
+                        {project.desc}
+                      </p>
+
+                      <div className="mt-5 flex flex-wrap gap-1.5">
+                        {project.stack.slice(0, 4).map((tech) => (
+                          <span
+                            key={tech}
+                            className={`rounded-md border px-2.5 py-1 font-mono text-[10px] font-medium ${
+                              fullDarkMode
+                                ? "border-white/12 bg-white/[0.06] text-[#E2E8F0]"
+                                : "border-[#071127]/10 bg-[#F1F5F9] text-[#1E293B]"
+                            }`}
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                        {project.stack.length > 4 && (
+                          <span
+                            className={`rounded-md border px-2 py-1 font-mono text-[10px] ${
+                              fullDarkMode
+                                ? "border-white/10 bg-white/[0.03] text-[#94A3B8]"
+                                : "border-[#071127]/10 bg-[#F8FAFC] text-[#64748B]"
+                            }`}
+                          >
+                            +{project.stack.length - 4}
+                          </span>
+                        )}
+                      </div>
+
+                      <div
+                        className={`mt-auto flex items-center justify-between border-t pt-5 ${
+                          fullDarkMode ? "border-white/10" : "border-[#071127]/8"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openProjectModal(project)}
+                          className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                            fullDarkMode
+                              ? "text-[#60A5FA] hover:text-[#93C5FD]"
+                              : "text-[#2563EB] hover:text-[#1D4ED8]"
+                          }`}
+                        >
+                          <span>Details</span>
+                          <ArrowRight
+                            size={15}
+                            className="transition-transform group-hover:translate-x-1"
+                            aria-hidden
+                          />
+                        </button>
+
+                        {project.repoUrl ? (
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                              fullDarkMode
+                                ? "text-[#CBD5E1] hover:text-white"
+                                : "text-[#475569] hover:text-[#071127]"
+                            }`}
+                          >
+                            <FaGithub size={14} aria-hidden /> Repo
+                          </a>
+                        ) : (
+                          <span
+                            className={`font-mono text-[10px] ${
+                              fullDarkMode ? "text-[#64748B]" : "text-[#64748B]"
+                            }`}
+                          >
+                            0{idx + 1} · Proyek
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </motion.article>
+                </div>
+              )
+            })}
+          </AnimatePresence>
+        </div>
+
+        {/* Bachtiar-inspired "CONNECT & DISCOVER MORE" pill bar */}
+        <div
+          className={`mt-14 flex flex-col items-center justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:px-7 ${
+            fullDarkMode
+              ? "border-[#9AB3FF]/18 bg-[#0B1328]/88"
+              : "border-[#071127]/12 bg-white shadow-[0_10px_28px_rgba(7,17,39,0.05)]"
+          }`}
+        >
+          <p
+            className={`font-mono text-[11px] font-bold uppercase tracking-[0.2em] ${
+              fullDarkMode ? "text-[#93C5FD]" : "text-[#2563EB]"
+            }`}
+          >
+            Connect &amp; Discover More
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {[
+              { label: "GitHub @anhrxf", href: profile.github, icon: FaGithub, ext: true },
+              {
+                label: "Instagram @anhrxf_",
+                href: profile.instagram,
+                icon: FaInstagram,
+                ext: true,
+              },
+              {
+                label: "WhatsApp",
+                href: `https://wa.me/62${profile.phone.slice(1)}`,
+                icon: SiWhatsapp,
+                ext: true,
+              },
+              { label: "Email", href: `mailto:${profile.email}`, icon: Mail, ext: false },
+            ].map((item) => {
+              const Icon = item.icon
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target={item.ext ? "_blank" : undefined}
+                  rel={item.ext ? "noopener noreferrer" : undefined}
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5 ${
+                    fullDarkMode
+                      ? "border-white/14 bg-white/[0.06] text-white hover:border-[#60A5FA] hover:bg-[#2563EB]/25"
+                      : "border-[#071127]/14 bg-[#F8FAFC] text-[#071127] hover:border-[#2563EB] hover:bg-[#EFF4FF]"
+                  }`}
+                >
+                  <Icon size={13} aria-hidden />
+                  <span>{item.label}</span>
+                </a>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Accessible Tabbed Project Detail Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => onSelectProject(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#050510]/65 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#071127] bg-white text-[#071127] shadow-[8px_8px_0_#2563EB]"
+            >
+              <div className="relative h-48 border-b border-[#071127]/10">
+                <ProjectPreviewArt project={selectedProject} inModal />
+                <button
+                  type="button"
+                  onClick={() => onSelectProject(null)}
+                  aria-label="Tutup detail proyek"
+                  className="absolute right-3 top-3 grid size-9 cursor-pointer place-items-center rounded-full bg-[#050510]/70 text-white backdrop-blur-md transition-colors hover:bg-[#050510] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <X size={17} aria-hidden />
+                </button>
+              </div>
+
+              <div className="p-6 sm:p-8">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white"
+                    style={{ backgroundColor: selectedProject.accent }}
+                  >
+                    {selectedProject.category}
+                  </span>
+                  <span className="rounded-full bg-[#EFF6FF] px-3 py-1 font-mono text-[10px] font-bold text-[#1D4ED8]">
+                    {selectedProject.impactBadge}
+                  </span>
+                </div>
+
+                <h3
+                  id="project-modal-title"
+                  className="font-display mt-4 text-2xl font-bold leading-tight text-[#071127]"
+                >
+                  {selectedProject.title}
+                </h3>
+                <p className="mt-1 text-xs font-semibold text-[#64748B]">
+                  {selectedProject.role}
+                </p>
+
+                {/* Modal segmented tabs */}
+                <div
+                  role="tablist"
+                  aria-label="Informasi detail proyek"
+                  className="mt-5 inline-flex rounded-full border border-[#071127]/12 bg-[#F1F5F9] p-1"
+                >
+                  {(
+                    [
+                      ["summary", "Ringkasan"],
+                      ["stack", "Sorotan & Stack"],
+                    ] as const
+                  ).map(([id, label]) => {
+                    const active = modalTab === id
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setModalTab(id)}
+                        className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                          active
+                            ? "bg-white text-[#071127] shadow-sm"
+                            : "text-[#64748B] hover:text-[#071127]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <AnimatePresence mode="wait">
+                  {modalTab === "summary" ? (
+                    <motion.div
+                      key="summary"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16 }}
+                      className="mt-5"
+                    >
+                      <p className="text-sm leading-7 text-[#334155]">
+                        {selectedProject.desc}
+                      </p>
+                      <div className="mt-5 rounded-xl border border-[#071127]/10 bg-[#F8FAFC] p-4">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
+                          Poin Kunci
+                        </p>
+                        <ul className="mt-2.5 space-y-2">
+                          {selectedProject.highlights.map((h) => (
+                            <li
+                              key={h}
+                              className="flex items-start gap-2.5 text-sm text-[#1E293B]"
+                            >
+                              <CheckCircle2
+                                size={15}
+                                className="mt-0.5 shrink-0 text-[#2563EB]"
+                                aria-hidden
+                              />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="stack"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16 }}
+                      className="mt-5 space-y-5"
+                    >
+                      <div>
+                        <p className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">
+                          Teknologi &amp; Pendekatan
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedProject.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-lg border border-[#071127]/12 bg-[#F8FAFC] px-3 py-1.5 font-mono text-xs font-medium text-[#071127]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-[#071127]/10 bg-[#EFF6FF]/60 p-4">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
+                          Status &amp; Peran
+                        </p>
+                        <p className="mt-1.5 text-sm font-medium text-[#1E293B]">
+                          {selectedProject.role}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {(selectedProject.demoUrl || selectedProject.repoUrl) && (
+                  <div className="mt-6 flex flex-wrap gap-3 border-t border-[#071127]/10 pt-5">
+                    {selectedProject.demoUrl && (
+                      <a
+                        href={selectedProject.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
+                      >
+                        Live Demo <ExternalLink size={14} aria-hidden />
+                      </a>
+                    )}
+                    {selectedProject.repoUrl && (
+                      <a
+                        href={selectedProject.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#071127]/18 px-5 py-2 text-sm font-semibold text-[#071127] hover:bg-[#F1F5F9]"
+                      >
+                        <FaGithub size={14} aria-hidden /> Kode Sumber
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  )
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Contact Form + Local Guestbook (Eka Wahyu 2-col layout + adapts to fullDarkMode)
+   ────────────────────────────────────────────────────────────────────────── */
+export function ContactAndGuestbookSection({
+  fullDarkMode,
+}: {
+  fullDarkMode: boolean
+}) {
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [message, setMessage] = useState("")
+  const [contactNotice, setContactNotice] = useState("")
+
+  const [gbName, setGbName] = useState("")
+  const [gbMessage, setGbMessage] = useState("")
+  const [gbError, setGbError] = useState("")
+  const rawEntries = useSyncExternalStore(
+    subscribeGuestbook,
+    getGuestbookSnapshot,
+    () => EMPTY_SNAPSHOT
+  )
+  const entries = parseGuestbookEntries(rawEntries)
+
+  const saveEntries = (next: GuestbookEntry[]) => {
+    try {
+      window.localStorage.setItem(GUESTBOOK_STORAGE_KEY, JSON.stringify(next))
+      guestbookListeners.forEach((listener) => listener())
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  const handleContactSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setContactNotice("Lengkapi nama, email, dan pesan terlebih dahulu.")
+      return
+    }
+    const subject = encodeURIComponent(`Halo Anhar — dari ${name.trim()}`)
+    const body = encodeURIComponent(
+      `Nama: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
+    )
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
+    setContactNotice("Membuka aplikasi email kamu dengan draf pesan yang sudah terisi.")
+  }
+
+  const handleGuestbookSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!gbName.trim() || !gbMessage.trim()) {
+      setGbError("Isi nama dan pesan singkat kamu.")
+      return
+    }
+    const entry: GuestbookEntry = {
+      id: `${Date.now()}`,
+      name: gbName.trim().slice(0, 40),
+      message: gbMessage.trim().slice(0, 240),
+      createdAt: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      color: AVATAR_COLORS[entries.length % AVATAR_COLORS.length],
+    }
+    saveEntries([entry, ...entries])
+    setGbName("")
+    setGbMessage("")
+    setGbError("")
+  }
+
+  const socialCards = [
+    {
+      label: "Gmail",
+      detail: profile.email,
+      href: `mailto:${profile.email}`,
+      icon: SiGmail,
+      external: false,
+    },
+    {
+      label: "WhatsApp",
+      detail: profile.phone,
+      href: `https://wa.me/62${profile.phone.slice(1)}`,
+      icon: SiWhatsapp,
+      external: true,
+    },
+    {
+      label: "GitHub",
+      detail: "@anhrxf",
+      href: profile.github,
+      icon: FaGithub,
+      external: true,
+    },
+    {
+      label: "Instagram",
+      detail: "@anhrxf_",
+      href: profile.instagram,
+      icon: FaInstagram,
+      external: true,
+    },
+  ]
+
+  const cardClass = fullDarkMode
+    ? "border-[#9AB3FF]/18 bg-[#0B1328]/92 text-[#F4F7FF] shadow-[0_18px_42px_rgba(2,6,23,0.5)]"
+    : "border-[#071127]/14 bg-white text-[#071127] shadow-[0_14px_38px_rgba(7,17,39,0.06)]"
+
+  const inputClass = fullDarkMode
+    ? "border-white/14 bg-[#070D1E] text-white placeholder:text-[#64748B] focus:border-[#3B82F6] focus:bg-[#091228] focus:ring-[#3B82F6]/25"
+    : "border-[#071127]/15 bg-[#F8FAFC] text-[#071127] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:ring-[#2563EB]/20"
+
+  return (
+    <section
+      id="kontak"
+      className={`relative scroll-mt-20 px-6 pb-32 pt-8 transition-colors duration-500 md:px-10 md:pb-40 ${
+        fullDarkMode ? "text-[#F4F7FF]" : "text-[#071127]"
+      }`}
+    >
+      <div className="mx-auto max-w-6xl">
+        {/* Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55 }}
+          className="mb-10"
+        >
+          <p
+            className={`font-display mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] ${
+              fullDarkMode ? "text-[#60A5FA]" : "text-[#2563EB]"
+            }`}
+          >
+            <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
+            04 / Contact &amp; Guestbook
+          </p>
+          <h2
+            className={`font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl md:text-5xl ${
+              fullDarkMode ? "text-white" : "text-[#071127]"
+            }`}
+          >
+            Mari{" "}
+            <span
+              className={`font-serif-i font-normal ${
+                fullDarkMode ? "text-[#93C5FD]" : "text-[#2563EB]"
+              }`}
+            >
+              terhubung
+            </span>
+          </h2>
+          <p
+            className={`mt-3 max-w-xl text-sm leading-7 ${
+              fullDarkMode ? "text-[#9AA8C7]" : "text-[#475569]"
+            }`}
+          >
+            Terbuka untuk diskusi, kolaborasi proyek, atau kesempatan belajar baru di bidang
+            desain dan pengembangan web.
+          </p>
+        </motion.div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Left Card: Contact Form + Find Me */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55 }}
+            className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-8 ${cardClass}`}
+          >
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`grid size-9 place-items-center rounded-xl ${
+                    fullDarkMode
+                      ? "bg-[#2563EB]/20 text-[#93C5FD]"
+                      : "bg-[#EFF4FF] text-[#2563EB]"
+                  }`}
+                >
+                  <Mail size={17} aria-hidden />
+                </span>
+                <div>
+                  <h3 className="font-display text-xl font-bold">Kirim Pesan</h3>
+                  <p
+                    className={`text-xs ${
+                      fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
+                    }`}
+                  >
+                    Draf pesan akan dibuka langsung di aplikasi email kamu.
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleContactSubmit} className="mt-6 space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className={`mb-1.5 block text-xs font-semibold ${
+                        fullDarkMode ? "text-[#CBD5E1]" : "text-[#334155]"
+                      }`}
+                    >
+                      Nama Anda
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Contoh: Budi"
+                      className={`min-h-[44px] w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className={`mb-1.5 block text-xs font-semibold ${
+                        fullDarkMode ? "text-[#CBD5E1]" : "text-[#334155]"
+                      }`}
+                    >
+                      Email Anda
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="nama@email.com"
+                      className={`min-h-[44px] w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className={`mb-1.5 block text-xs font-semibold ${
+                      fullDarkMode ? "text-[#CBD5E1]" : "text-[#334155]"
+                    }`}
+                  >
+                    Pesan
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Ceritakan ide proyek atau topik yang ingin didiskusikan..."
+                    className={`w-full resize-none rounded-xl border p-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                  />
+                </div>
+
+                {contactNotice && (
+                  <p
+                    className={`text-xs font-medium ${
+                      fullDarkMode ? "text-[#93C5FD]" : "text-[#2563EB]"
+                    }`}
+                    role="status"
+                  >
+                    {contactNotice}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                  >
+                    <Send size={15} aria-hidden />
+                    <span>Kirim Pesan</span>
+                  </button>
+                  {profile.cvUrl && (
+                    <a
+                      href={profile.cvUrl}
+                      download
+                      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold ${
+                        fullDarkMode
+                          ? "border-white/18 bg-white/8 text-white hover:bg-white/14"
+                          : "border-[#071127]/18 bg-white text-[#071127] hover:bg-[#F1F5F9]"
+                      }`}
+                    >
+                      <Download size={15} aria-hidden /> CV
+                    </a>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            <div
+              className={`mt-8 border-t pt-6 ${
+                fullDarkMode ? "border-white/10" : "border-[#071127]/10"
+              }`}
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
+                  Find Me
+                </p>
+                <div className="flex items-center gap-2">
+                  <CopyValueButton
+                    value={profile.email}
+                    label="Salin Email"
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                      fullDarkMode
+                        ? "border-white/12 bg-[#070D1E] text-[#CBD5E1] hover:border-[#60A5FA] hover:text-white"
+                        : "border-[#071127]/12 bg-[#F8FAFC] text-[#334155] hover:border-[#2563EB] hover:text-[#071127]"
+                    }`}
+                  />
+                  <CopyValueButton
+                    value={profile.phone}
+                    label="Salin WA"
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                      fullDarkMode
+                        ? "border-white/12 bg-[#070D1E] text-[#CBD5E1] hover:border-[#60A5FA] hover:text-white"
+                        : "border-[#071127]/12 bg-[#F8FAFC] text-[#334155] hover:border-[#2563EB] hover:text-[#071127]"
+                    }`}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {socialCards.map((s) => {
+                  const Icon = s.icon
+                  return (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target={s.external ? "_blank" : undefined}
+                      rel={s.external ? "noopener noreferrer" : undefined}
+                      className={`group flex min-w-0 items-center gap-3 rounded-xl border p-3 transition-all ${
+                        fullDarkMode
+                          ? "border-white/10 bg-[#070D1E] hover:border-[#3B82F6] hover:bg-[#0D1633]"
+                          : "border-[#071127]/10 bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-white"
+                      }`}
+                    >
+                      <span
+                        className={`grid size-9 shrink-0 place-items-center rounded-lg transition-colors group-hover:bg-[#2563EB] group-hover:text-white ${
+                          fullDarkMode
+                            ? "bg-[#2563EB]/20 text-[#93C5FD]"
+                            : "bg-[#EFF4FF] text-[#2563EB]"
+                        }`}
+                      >
+                        <Icon size={16} aria-hidden />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold">{s.label}</span>
+                        <span
+                          className={`block truncate text-[11px] ${
+                            fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
+                          }`}
+                        >
+                          {s.detail}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        size={14}
+                        className="ml-auto shrink-0 text-[#94A3B8] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#2563EB]"
+                        aria-hidden
+                      />
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Card: Interactive Guestbook */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className={`flex flex-col rounded-2xl border p-6 sm:p-8 ${cardClass}`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`grid size-9 place-items-center rounded-xl ${
+                    fullDarkMode
+                      ? "bg-[#4F46E5]/25 text-[#A5B4FC]"
+                      : "bg-[#EEF2FF] text-[#4F46E5]"
+                  }`}
+                >
+                  <MessageSquare size={17} aria-hidden />
+                </span>
+                <div>
+                  <h3 className="font-display text-xl font-bold">Buku Tamu</h3>
+                  <p
+                    className={`text-xs ${
+                      fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
+                    }`}
+                  >
+                    Tersimpan lokal di browser ini.
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold ${
+                  fullDarkMode
+                    ? "bg-[#2563EB]/20 text-[#93C5FD]"
+                    : "bg-[#EFF4FF] text-[#2563EB]"
+                }`}
+              >
+                {entries.length} Catatan
+              </span>
+            </div>
+
+            <form onSubmit={handleGuestbookSubmit} className="mt-6 space-y-3">
+              <input
+                id="guestbook-name"
+                name="guestbookName"
+                type="text"
+                aria-label="Nama untuk buku tamu"
+                value={gbName}
+                onChange={(e) => setGbName(e.target.value)}
+                placeholder="Nama kamu"
+                maxLength={40}
+                className={`min-h-[42px] w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+              />
+              <div className="flex gap-2">
+                <input
+                  id="guestbook-message"
+                  name="guestbookMessage"
+                  type="text"
+                  aria-label="Pesan untuk buku tamu"
+                  value={gbMessage}
+                  onChange={(e) => setGbMessage(e.target.value)}
+                  placeholder="Tulis sapaan atau kesan singkat..."
+                  maxLength={240}
+                  className={`min-h-[42px] flex-1 rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                />
+                <button
+                  type="submit"
+                  className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center rounded-xl px-4 text-xs font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                    fullDarkMode
+                      ? "bg-[#2563EB] hover:bg-[#3B82F6]"
+                      : "bg-[#071127] hover:bg-[#2563EB]"
+                  }`}
+                >
+                  Kirim
+                </button>
+              </div>
+              {gbError && (
+                <p className="text-xs font-medium text-[#EF4444]" role="alert">
+                  {gbError}
+                </p>
+              )}
+            </form>
+
+            <div className="mt-6 max-h-[300px] flex-1 space-y-3 overflow-y-auto pr-1">
+              {entries.length === 0 ? (
+                <div
+                  className={`flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center ${
+                    fullDarkMode
+                      ? "border-white/15 bg-[#070D1E]"
+                      : "border-[#071127]/16 bg-[#F8FAFC]"
+                  }`}
+                >
+                  <MessageSquare size={22} className="text-[#94A3B8]" aria-hidden />
+                  <p
+                    className={`mt-3 text-sm font-semibold ${
+                      fullDarkMode ? "text-[#E2E8F0]" : "text-[#334155]"
+                    }`}
+                  >
+                    Belum ada catatan di browser ini
+                  </p>
+                  <p
+                    className={`mt-1 max-w-xs text-xs leading-relaxed ${
+                      fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
+                    }`}
+                  >
+                    Jadilah yang pertama meninggalkan sapaan singkat atau catatan ide.
+                  </p>
+                </div>
+              ) : (
+                entries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`flex items-start gap-3 rounded-xl border p-3.5 ${
+                      fullDarkMode
+                        ? "border-white/10 bg-[#070D1E]"
+                        : "border-[#071127]/10 bg-[#F8FAFC]"
+                    }`}
+                  >
+                    <span
+                      className="grid size-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold text-white"
+                      style={{ backgroundColor: entry.color }}
+                      aria-hidden
+                    >
+                      {entry.name.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-xs font-bold">{entry.name}</p>
+                        <span className="shrink-0 font-mono text-[10px] text-[#64748B]">
+                          {entry.createdAt}
+                        </span>
+                      </div>
+                      <p
+                        className={`mt-1 break-words text-xs leading-relaxed ${
+                          fullDarkMode ? "text-[#CBD5E1]" : "text-[#334155]"
+                        }`}
+                      >
+                        {entry.message}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        saveEntries(entries.filter((item) => item.id !== entry.id))
+                      }
+                      aria-label={`Hapus catatan dari ${entry.name}`}
+                      className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-[#94A3B8] transition-colors hover:bg-[#FEE2E2] hover:text-[#DC2626]"
+                    >
+                      <Trash2 size={13} aria-hidden />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Seamless organic wave divider directly over bottom edge (zero seams above/below) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -bottom-[2px] z-10 w-full overflow-hidden leading-none"
+      >
+        <svg
+          viewBox="0 0 1440 76"
+          fill="none"
+          preserveAspectRatio="none"
+          className="block h-12 w-full md:h-16"
+        >
+          <path
+            d="M0 36C240 78 480 0 720 30C960 60 1200 12 1440 42V76H0V36Z"
+            fill="#050510"
+          />
+        </svg>
+      </div>
+    </section>
+  )
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Midnight Editorial Footer (Bachtiar typography + Juan wave cap + Eka simplicity)
+   ────────────────────────────────────────────────────────────────────────── */
+export function EditorialFooter() {
+  return (
+    <footer className="relative bg-[#050510] text-[#F4F7FF]">
+      <div className="mx-auto max-w-6xl px-6 pb-12 pt-10 md:px-10 md:pt-14">
+        <div className="flex flex-col items-start justify-between gap-8 border-b border-white/10 pb-12 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#60A5FA]">
+              Terbuka untuk kolaborasi
+            </p>
+            <h2 className="font-display mt-3 text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-white sm:text-5xl md:text-6xl">
+              LET&apos;S{" "}
+              <span className="font-serif-i bg-gradient-to-r from-[#60A5FA] via-[#818CF8] to-[#22D3EE] bg-clip-text font-normal text-transparent">
+                work
+              </span>
+            </h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9AA8C7]">
+              Punya ide menarik atau ingin berdiskusi seputar UI design dan web development?
+              Jangan ragu untuk menyapa.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#071127] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+            >
+              <Mail size={15} aria-hidden /> Email Saya
+            </a>
+            <CopyValueButton
+              value={profile.email}
+              label="Salin Email"
+              copiedLabel="Email tersalin"
+              className="min-h-[44px] rounded-full border border-[#9AB3FF]/25 bg-white/8 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/14"
+            />
+            <a
+              href={`https://wa.me/62${profile.phone.slice(1)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9AB3FF]/25 bg-white/8 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+            >
+              <SiWhatsapp size={15} aria-hidden /> WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start justify-between gap-3 pt-8 text-xs text-[#94A3B8] sm:flex-row sm:items-center">
+          <p>© 2026 {profile.name}. All rights reserved.</p>
+          <p className="font-mono text-[11px] text-[#64748B]">
+            Next.js · Tailwind CSS · Framer Motion
+          </p>
+        </div>
+      </div>
+    </footer>
+  )
+}
