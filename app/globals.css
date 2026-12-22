@@ -238,6 +238,162 @@
   will-change: transform;
 }
 
+@keyframes hero-wink {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  26% {
+    transform: translate3d(4px, -11px, 0) rotate(3.2deg) scale(1.035);
+  }
+  54% {
+    transform: translate3d(1px, -3px, 0) rotate(1.4deg) scale(1.008);
+  }
+  78% {
+    transform: translate3d(2px, -6px, 0) rotate(2.1deg) scale(1.018);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+.animate-hero-wink {
+  animation: hero-wink 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  will-change: transform;
+}
+
+@keyframes hero-cool {
+  0% {
+    transform: translate3d(0, 4px, 0) rotate(0deg) scale(0.985);
+  }
+  24% {
+    transform: translate3d(-4px, -8px, 0) rotate(-2.5deg) scale(1.032);
+  }
+  58% {
+    transform: translate3d(-2px, -5px, 0) rotate(-1.4deg) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+.animate-hero-cool {
+  animation: hero-cool 0.76s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  will-change: transform;
+}
+
+@keyframes hero-think {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  26% {
+    transform: translate3d(4px, -5px, 0) rotate(-2.9deg);
+  }
+  62% {
+    transform: translate3d(-3px, -6px, 0) rotate(2.3deg);
+  }
+  84% {
+    transform: translate3d(1px, -2px, 0) rotate(-0.9deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.animate-hero-think {
+  animation: hero-think 1.15s ease-in-out 1;
+  will-change: transform;
+}
+
+@keyframes hero-excited {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  18% {
+    transform: translate3d(0, -18px, 0) scale(1.045);
+  }
+  38% {
+    transform: translate3d(0, 2px, 0) scale(1.01, 0.99);
+  }
+  58% {
+    transform: translate3d(0, -11px, 0) scale(1.03);
+  }
+  78% {
+    transform: translate3d(0, 1px, 0) scale(1.004);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-hero-excited {
+  animation: hero-excited 0.78s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  will-change: transform;
+}
+
+@keyframes hero-surprised {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  14% {
+    transform: translate3d(-6px, -15px, 0) rotate(-2.6deg) scale(1.04);
+  }
+  28% {
+    transform: translate3d(7px, -7px, 0) rotate(2.4deg) scale(1.01);
+  }
+  44% {
+    transform: translate3d(-5px, -9px, 0) rotate(-1.6deg) scale(1.02);
+  }
+  62% {
+    transform: translate3d(4px, -4px, 0) rotate(1.1deg) scale(1.01);
+  }
+  82% {
+    transform: translate3d(-2px, -2px, 0) rotate(-0.5deg) scale(1);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+.animate-hero-surprised {
+  animation: hero-surprised 0.68s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  will-change: transform;
+}
+
+@keyframes glasses-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(220%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.animate-glasses-sweep {
+  animation: glasses-sweep 0.82s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes bubble-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-bubble-timer {
+  transform-origin: left center;
+  animation: bubble-timer linear 1 forwards;
+}
+
 /* Ambient star twinkle (confined strictly inside Hero sky) */
 @keyframes star-twinkle {
   0%, 100% {
@@ -468,6 +624,13 @@
   .animate-mascot-bob,
   .animate-hero-breathe,
   .animate-hero-nod,
+  .animate-hero-wink,
+  .animate-hero-cool,
+  .animate-hero-think,
+  .animate-hero-excited,
+  .animate-hero-surprised,
+  .animate-glasses-sweep,
+  .animate-bubble-timer,
   .animate-star-twinkle,
   .animate-moon-glow,
   .animate-moon-aura,
