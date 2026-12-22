@@ -326,9 +326,9 @@ export function SectionRevealStage({
       3-layer rising curved horizon silhouettes bridging into Projects.
    ────────────────────────────────────────────────────────────────────────── */
 export function HorizonTransitionBand({
-  fullDarkMode,
+  themeMode,
 }: {
-  fullDarkMode: boolean
+  themeMode: "night-to-day" | "day-to-night" | "full-dark"
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
@@ -342,6 +342,9 @@ export function HorizonTransitionBand({
     mass: 0.45,
     restDelta: 0.001,
   })
+
+  const isDayToNight = themeMode === "day-to-night"
+  const isFullDark = themeMode === "full-dark"
 
   const topX = useTransform(smooth, [0, 1], ["8%", "-8%"])
   const midX = useTransform(smooth, [0, 1], ["-6%", "6%"])
@@ -359,26 +362,44 @@ export function HorizonTransitionBand({
     <div
       ref={ref}
       aria-hidden="true"
+      style={
+        isDayToNight
+          ? {
+              background:
+                "linear-gradient(to bottom, #F6F8FC 0%, #FFEDD5 22%, #FDBA74 38%, #6366F1 64%, #1E1B4B 82%, #050510 100%)",
+            }
+          : undefined
+      }
       className={`relative overflow-hidden py-28 transition-colors duration-500 md:py-40 ${
-        fullDarkMode
+        isFullDark
           ? "bg-gradient-to-b from-[#050510] via-[#0B1740] to-[#050510]"
-          : "bg-gradient-to-b from-[#050510] via-[#0E2154] to-[#2563EB]/90"
+          : isDayToNight
+            ? ""
+            : "bg-gradient-to-b from-[#050510] via-[#0E2154] to-[#2563EB]/90"
       }`}
     >
       {/* Subtle architectural perspective grid */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(191,219,254,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(191,219,254,0.06)_1px,transparent_1px)] bg-[size:72px_72px] [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_76%)]" />
+      <div
+        className={`pointer-events-none absolute inset-0 bg-[size:72px_72px] [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_76%)] ${
+          isDayToNight
+            ? "bg-[linear-gradient(to_right,rgba(7,17,39,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(7,17,39,0.06)_1px,transparent_1px)]"
+            : "bg-[linear-gradient(to_right,rgba(191,219,254,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(191,219,254,0.06)_1px,transparent_1px)]"
+        }`}
+      />
 
-      {/* Expanding breaking-dawn iris glow */}
+      {/* Expanding breaking-dawn (or golden-dusk) iris glow */}
       <motion.div
         style={
           reduceMotion
             ? undefined
             : { scale: irisScale, opacity: irisOpacity }
         }
-        className={`pointer-events-none absolute left-1/2 top-[60%] h-[360px] w-[86vw] max-w-[1120px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[68px] will-change-transform md:h-[460px] ${
-          fullDarkMode
+        className={`pointer-events-none absolute left-1/2 top-[56%] h-[360px] w-[86vw] max-w-[1120px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[68px] will-change-transform md:h-[460px] ${
+          isFullDark
             ? "bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.45),rgba(79,70,229,0.2)_48%,transparent_76%)]"
-            : "bg-[radial-gradient(ellipse_at_center,rgba(240,249,255,0.68),rgba(147,197,253,0.34)_44%,rgba(37,99,235,0.14)_62%,transparent_78%)]"
+            : isDayToNight
+              ? "bg-[radial-gradient(ellipse_at_center,rgba(253,186,116,0.68),rgba(249,115,22,0.28)_42%,rgba(79,70,229,0.22)_64%,transparent_78%)]"
+              : "bg-[radial-gradient(ellipse_at_center,rgba(240,249,255,0.68),rgba(147,197,253,0.34)_44%,rgba(37,99,235,0.14)_62%,transparent_78%)]"
         }`}
       />
 
@@ -387,7 +408,11 @@ export function HorizonTransitionBand({
         style={reduceMotion ? undefined : { x: topX }}
         className="pointer-events-none mb-2 flex select-none items-center justify-center whitespace-nowrap will-change-transform md:mb-3"
       >
-        <span className="text-outline-light font-display text-[clamp(1.4rem,4.4vw,3.4rem)] font-bold uppercase tracking-[0.28em] opacity-70">
+        <span
+          className={`font-display text-[clamp(1.4rem,4.4vw,3.4rem)] font-bold uppercase tracking-[0.28em] opacity-70 ${
+            isDayToNight ? "text-outline-dark" : "text-outline-light"
+          }`}
+        >
           Design · Fullstack · Mobile · AI/ML · FinTech
         </span>
       </motion.div>
@@ -398,22 +423,28 @@ export function HorizonTransitionBand({
         className="relative z-10 flex select-none items-center justify-center whitespace-nowrap will-change-transform"
       >
         <span
-          className={`font-display bg-clip-text text-[clamp(4rem,16.5vw,13.8rem)] font-bold leading-[0.88] tracking-[-0.06em] text-transparent drop-shadow-[0_18px_40px_rgba(2,6,23,0.45)] ${
-            fullDarkMode
+          className={`font-display bg-clip-text text-[clamp(4rem,16.5vw,13.8rem)] font-bold leading-[0.88] tracking-[-0.06em] text-transparent drop-shadow-[0_18px_40px_rgba(2,6,23,0.35)] ${
+            isFullDark
               ? "bg-gradient-to-b from-white via-[#60A5FA] to-[#1E3A8A]"
-              : "bg-gradient-to-b from-white via-[#E0F2FE] to-[#BFDBFE]"
+              : isDayToNight
+                ? "bg-gradient-to-b from-[#071127] via-[#1E3A8A] to-[#FDBA74]"
+                : "bg-gradient-to-b from-white via-[#E0F2FE] to-[#BFDBFE]"
           }`}
         >
           PORTFOLIO
         </span>
       </motion.div>
 
-      {/* Layer 3: Lower outlined tech track drifting LEFT */}
+      {/* Layer 3: Lower tech track drifting LEFT */}
       <motion.div
         style={reduceMotion ? undefined : { x: botX }}
         className="pointer-events-none mt-2 flex select-none items-center justify-center whitespace-nowrap will-change-transform md:mt-3"
       >
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.34em] text-[#DBEAFE]/80 sm:text-xs md:text-sm">
+        <span
+          className={`font-mono text-[11px] font-semibold uppercase tracking-[0.34em] sm:text-xs md:text-sm ${
+            isDayToNight ? "text-[#FDE68A]/90" : "text-[#DBEAFE]/80"
+          }`}
+        >
           Next.js · Laravel · Express · Flutter · PyTorch · Supabase · MQL5
         </span>
       </motion.div>
@@ -428,8 +459,18 @@ export function HorizonTransitionBand({
           className="h-px w-full origin-center bg-gradient-to-r from-transparent via-white/70 to-transparent"
         />
         <span className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#050A18]/72 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F0F9FF] shadow-[0_10px_28px_rgba(2,6,23,0.45)] backdrop-blur-md">
-          <span className="size-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
-          <span>03 · Entering Selected Works</span>
+          <span
+            className={`size-1.5 rounded-full ${
+              isDayToNight
+                ? "bg-[#FBBF24] shadow-[0_0_8px_#FBBF24]"
+                : "bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"
+            }`}
+          />
+          <span>
+            {isDayToNight
+              ? "03 · Dusk into Midnight Works"
+              : "03 · Entering Selected Works"}
+          </span>
         </span>
       </motion.div>
 
@@ -444,8 +485,8 @@ export function HorizonTransitionBand({
         >
           <path
             d="M0 120V60C260 6 580 88 900 34C1140 -6 1310 52 1440 28V120H0Z"
-            fill={fullDarkMode ? "#1E3A8A" : "#DBEAFE"}
-            fillOpacity={fullDarkMode ? "0.28" : "0.26"}
+            fill={isFullDark || isDayToNight ? "#1E3A8A" : "#DBEAFE"}
+            fillOpacity={isFullDark || isDayToNight ? "0.34" : "0.26"}
           />
         </motion.svg>
         <motion.svg
@@ -457,8 +498,8 @@ export function HorizonTransitionBand({
         >
           <path
             d="M0 120V74C300 22 640 94 1020 40C1200 14 1340 58 1440 44V120H0Z"
-            fill={fullDarkMode ? "#0B1633" : "#EFF6FF"}
-            fillOpacity={fullDarkMode ? "0.62" : "0.52"}
+            fill={isFullDark || isDayToNight ? "#0B1633" : "#EFF6FF"}
+            fillOpacity={isFullDark || isDayToNight ? "0.68" : "0.52"}
           />
         </motion.svg>
         <svg
@@ -469,7 +510,7 @@ export function HorizonTransitionBand({
         >
           <path
             d="M0 120V86C340 34 720 100 1080 54C1250 32 1360 64 1440 58V120H0Z"
-            fill={fullDarkMode ? "#050510" : "#F6F8FC"}
+            fill={isFullDark || isDayToNight ? "#050510" : "#F6F8FC"}
           />
         </svg>
       </div>

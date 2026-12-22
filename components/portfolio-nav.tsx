@@ -2,7 +2,24 @@
 
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
-import { Menu, X, Moon, Sun, Thermometer, Search } from "lucide-react"
+import { Menu, X, Moon, MoonStar, Sunrise, Thermometer, Search } from "lucide-react"
+
+export type ThemeMode = "night-to-day" | "day-to-night" | "full-dark"
+
+const THEME_LABELS: Record<ThemeMode, { label: string; next: string }> = {
+  "night-to-day": {
+    label: "Mode Malam → Siang",
+    next: "klik untuk Siang (Sunrise) → Malam",
+  },
+  "day-to-night": {
+    label: "Mode Siang (Sunrise) → Malam",
+    next: "klik untuk Gelap Penuh",
+  },
+  "full-dark": {
+    label: "Mode Gelap Penuh",
+    next: "klik untuk Malam → Siang",
+  },
+}
 
 export const NAV_ITEMS = [
   { id: "beranda", label: "Home" },
@@ -44,15 +61,15 @@ function PeekingMascot({ isLight }: { isLight: boolean }) {
 export function PortfolioNav({
   activeSection,
   isLightZone,
-  fullDarkMode,
-  onToggleFullDark,
+  themeMode,
+  onCycleTheme,
   onOpenCommand,
   onJumpSection,
 }: {
   activeSection: string
   isLightZone: boolean
-  fullDarkMode: boolean
-  onToggleFullDark: () => void
+  themeMode: ThemeMode
+  onCycleTheme: () => void
   onOpenCommand: () => void
   onJumpSection?: (id: string) => void
 }) {
@@ -275,30 +292,36 @@ export function PortfolioNav({
               <span className="hidden font-mono text-[10px] sm:inline">Ctrl K</span>
             </button>
 
-            {/* Interactive Mode Toggle: Dual-Theme (Eka Wahyu) <-> Full Midnight (Bachtiar) */}
+            {/* 3-Mode Polarity Theme Toggle: Malam→Siang · Siang(Sunrise)→Malam · Full Dark */}
             <button
               type="button"
-              onClick={onToggleFullDark}
-              aria-pressed={fullDarkMode}
-              aria-label={
-                fullDarkMode
-                  ? "Aktifkan mode dual-theme (malam ke terang)"
-                  : "Aktifkan mode gelap penuh"
-              }
-              title={
-                fullDarkMode
-                  ? "Mode Gelap Penuh — klik untuk Dual-Theme"
-                  : "Mode Dual-Theme — klik untuk Gelap Penuh"
-              }
-              className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+              onClick={onCycleTheme}
+              aria-label={`${THEME_LABELS[themeMode].label} — ${THEME_LABELS[themeMode].next}`}
+              title={`${THEME_LABELS[themeMode].label} (${THEME_LABELS[themeMode].next})`}
+              className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                 isLightZone
-                  ? "border-[#071127]/12 bg-[#EFF4FF] text-[#2563EB] hover:bg-[#DBEAFE]"
-                  : fullDarkMode
+                  ? themeMode === "day-to-night"
+                    ? "border-[#D97706]/35 bg-[#FEF3C7]/85 text-[#B45309] hover:bg-[#FDE68A]/80"
+                    : "border-[#071127]/12 bg-[#EFF4FF] text-[#2563EB] hover:bg-[#DBEAFE]"
+                  : themeMode === "full-dark"
                     ? "border-[#60A5FA]/40 bg-[#2563EB]/25 text-[#93C5FD] hover:bg-[#2563EB]/35"
                     : "border-white/15 bg-white/8 text-[#93C5FD] hover:bg-white/16"
               }`}
             >
-              {fullDarkMode ? <Moon size={15} aria-hidden /> : <Sun size={15} aria-hidden />}
+              {themeMode === "day-to-night" ? (
+                <Sunrise size={15} aria-hidden />
+              ) : themeMode === "full-dark" ? (
+                <MoonStar size={15} aria-hidden />
+              ) : (
+                <Moon size={15} aria-hidden />
+              )}
+              <span className="hidden font-mono text-[10px] font-semibold lg:inline">
+                {themeMode === "day-to-night"
+                  ? "Sunrise"
+                  : themeMode === "full-dark"
+                    ? "Full Dark"
+                    : "Night"}
+              </span>
             </button>
 
             {/* Mobile menu button */}

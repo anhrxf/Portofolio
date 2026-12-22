@@ -136,6 +136,17 @@
   background-size: auto, auto, 640px 640px;
 }
 
+/* Sunrise / Morning daylight topographic canvas for inverted light-top theme */
+.topo-sunrise {
+  background-color: #f6f8fc;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 50% 0%, rgba(254, 215, 170, 0.34), transparent 62%),
+    radial-gradient(ellipse 55% 38% at 86% 24%, rgba(59, 130, 246, 0.1), transparent 64%),
+    radial-gradient(ellipse 50% 36% at 14% 76%, rgba(6, 182, 212, 0.08), transparent 64%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none'%3E%3Cg stroke='rgba(15,36,62,0.065)' stroke-width='1.15'%3E%3Cpath d='M-40 90 C 80 40, 170 150, 310 110 S 520 30, 680 95'/%3E%3Cpath d='M-40 160 C 90 105, 195 220, 335 170 S 545 85, 680 165'/%3E%3Cpath d='M-40 245 C 120 190, 210 300, 360 240 S 560 175, 680 250'/%3E%3Cpath d='M-40 340 C 110 290, 235 410, 385 335 S 565 265, 680 345'/%3E%3Cpath d='M-40 430 C 130 375, 220 495, 390 425 S 580 360, 680 435'/%3E%3Cpath d='M-40 530 C 95 475, 240 580, 410 515 S 570 465, 680 535'/%3E%3Cpath d='M-40 610 C 120 565, 250 660, 420 595 S 590 560, 680 615'/%3E%3Ccircle cx='490' cy='180' r='74'/%3E%3Ccircle cx='490' cy='180' r='44'/%3E%3Ccircle cx='145' cy='460' r='88'/%3E%3Ccircle cx='145' cy='460' r='52'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, auto, 640px 640px;
+}
+
 /* Marquee animation (inspired by Bachtiar) */
 @keyframes marquee-scroll {
   from {
@@ -322,6 +333,48 @@
     rgba(147, 197, 253, 0.05) 70%,
     rgba(147, 197, 253, 0.012) 85%,
     rgba(147, 197, 253, 0) 98%
+  );
+}
+
+/* Sunrise warm halation layers (mirrors moon-glow-anchor when theme is day-to-night) */
+.sun-glow-aura {
+  width: calc(0.95 * var(--moon-unit));
+  height: calc(0.95 * var(--moon-unit));
+  filter: blur(24px);
+  background: radial-gradient(
+    circle,
+    rgba(255, 251, 235, 0.56) 0%,
+    rgba(254, 215, 170, 0.4) 18%,
+    rgba(251, 191, 36, 0.22) 34%,
+    rgba(251, 146, 60, 0.1) 52%,
+    rgba(251, 146, 60, 0) 78%
+  );
+}
+
+.sun-glow-corona {
+  width: calc(0.48 * var(--moon-unit));
+  height: calc(0.48 * var(--moon-unit));
+  filter: blur(12px);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(254, 243, 199, 0.45) 26%,
+    rgba(254, 215, 170, 0.26) 46%,
+    rgba(253, 186, 116, 0.1) 66%,
+    rgba(253, 186, 116, 0) 90%
+  );
+}
+
+.sun-glow-rim {
+  width: calc(0.26 * var(--moon-unit));
+  height: calc(0.26 * var(--moon-unit));
+  filter: blur(6px);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 247, 237, 0.52) 42%,
+    rgba(254, 215, 170, 0.24) 68%,
+    rgba(254, 215, 170, 0) 96%
   );
 }
 

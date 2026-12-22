@@ -17,9 +17,10 @@ import {
   FolderKanban,
   Mail,
   Moon,
+  MoonStar,
   Search,
   Sparkles,
-  Sun,
+  Sunrise,
   User,
   Wrench,
   X,
@@ -225,15 +226,15 @@ type CommandItem = {
 export function CommandPalette({
   open,
   onClose,
-  fullDarkMode,
-  onToggleFullDark,
+  themeMode,
+  onSetThemeMode,
   onOpenProject,
   onJumpSection,
 }: {
   open: boolean
   onClose: () => void
-  fullDarkMode: boolean
-  onToggleFullDark: () => void
+  themeMode: "night-to-day" | "day-to-night" | "full-dark"
+  onSetThemeMode: (mode: "night-to-day" | "day-to-night" | "full-dark") => void
   onOpenProject: (project: Project) => void
   onJumpSection?: (id: string) => void
 }) {
@@ -340,16 +341,38 @@ export function CommandPalette({
 
     const actionItems: CommandItem[] = [
       {
-        id: "act-theme",
+        id: "act-theme-night",
         group: "Aksi Cepat",
-        label: fullDarkMode
-          ? "Ubah ke Mode Dual-Theme (Malam → Terang)"
-          : "Ubah ke Mode Gelap Penuh",
-        hint: fullDarkMode ? "Dual-Theme" : "Full Dark",
-        keywords: "theme dark light mode tema gelap terang",
-        icon: fullDarkMode ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />,
+        label: "Tema: Malam → Siang (Default)",
+        hint: themeMode === "night-to-day" ? "Aktif" : "Night→Day",
+        keywords: "theme night dark light malam siang default",
+        icon: <Moon size={15} aria-hidden />,
         action: () => {
-          onToggleFullDark()
+          onSetThemeMode("night-to-day")
+          onClose()
+        },
+      },
+      {
+        id: "act-theme-sunrise",
+        group: "Aksi Cepat",
+        label: "Tema: Siang (Sunrise) → Malam",
+        hint: themeMode === "day-to-night" ? "Aktif" : "Day→Night",
+        keywords: "theme sunrise morning light pagi siang terang",
+        icon: <Sunrise size={15} aria-hidden />,
+        action: () => {
+          onSetThemeMode("day-to-night")
+          onClose()
+        },
+      },
+      {
+        id: "act-theme-full-dark",
+        group: "Aksi Cepat",
+        label: "Tema: Gelap Penuh (Full Dark)",
+        hint: themeMode === "full-dark" ? "Aktif" : "Full Dark",
+        keywords: "theme full dark mode gelap penuh midnight",
+        icon: <MoonStar size={15} aria-hidden />,
+        action: () => {
+          onSetThemeMode("full-dark")
           onClose()
         },
       },
@@ -385,7 +408,7 @@ export function CommandPalette({
 
     return [...navItems, ...projectItems, ...actionItems]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fullDarkMode, copiedId])
+  }, [themeMode, copiedId])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

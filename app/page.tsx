@@ -25,9 +25,12 @@ import {
   NAV_ITEMS,
   PortfolioNav,
   ScrollThermometer,
+  type ThemeMode,
 } from "@/components/portfolio-nav"
 import { BackToTopButton, CommandPalette } from "@/components/interactive-ui"
 import type { Project, ProjectCategory } from "@/lib/data"
+
+const THEME_ORDER: ThemeMode[] = ["night-to-day", "day-to-night", "full-dark"]
 
 const SECTION_META: Record<
   string,
@@ -50,8 +53,10 @@ const SECTION_META: Record<
 
 export default function Page() {
   const [activeSection, setActiveSection] = useState<string>("beranda")
-  const [enteredLightCanvas, setEnteredLightCanvas] = useState<boolean>(false)
-  const [fullDarkMode, setFullDarkMode] = useState<boolean>(false)
+  const [zonePosition, setZonePosition] = useState<"top" | "bottom" | "footer">(
+    "top"
+  )
+  const [themeMode, setThemeMode] = useState<ThemeMode>("night-to-day")
   const [commandOpen, setCommandOpen] = useState<boolean>(false)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [activeProjectFilter, setActiveProjectFilter] = useState<
@@ -60,6 +65,13 @@ export default function Page() {
   const [curtain, setCurtain] = useState<CurtainState>(null)
   const curtainJumpRef = useRef<number | null>(null)
   const curtainClearRef = useRef<number | null>(null)
+
+  const handleCycleTheme = () => {
+    setThemeMode((prev) => {
+      const idx = THEME_ORDER.indexOf(prev)
+      return THEME_ORDER[(idx + 1) % THEME_ORDER.length]
+    })
+  }
 
   const handleJumpSection = (id: string) => {
     const meta = SECTION_META[id]
@@ -88,7 +100,6 @@ export default function Page() {
       tick: (prev?.tick ?? 0) + 1,
     }))
 
-    // Jump instantly while viewport is fully veiled behind the architectural curtain
     curtainJumpRef.current = window.setTimeout(() => {
       const el = document.getElementById(id)
       if (el) {
@@ -133,12 +144,14 @@ export default function Page() {
       const proyekEl = document.getElementById("proyek")
       const footerEl = document.querySelector("footer")
       const navMidY = scrollY + 60
-      const enteredLight = proyekEl ? navMidY >= proyekEl.offsetTop - 90 : false
+      const enteredBottom = proyekEl ? navMidY >= proyekEl.offsetTop - 90 : false
       const enteredFooter = footerEl ? navMidY >= footerEl.offsetTop : false
-      const nextLightZone = enteredLight && !enteredFooter
-      setEnteredLightCanvas((prev) =>
-        prev === nextLightZone ? prev : nextLightZone
-      )
+      const nextZone: "top" | "bottom" | "footer" = enteredFooter
+        ? "footer"
+        : enteredBottom
+          ? "bottom"
+          : "top"
+      setZonePosition((prev) => (prev === nextZone ? prev : nextZone))
     }
 
     const scheduleUpdate = () => {
@@ -165,16 +178,33 @@ export default function Page() {
     }
   }, [])
 
-  const isLightZone = enteredLightCanvas && !fullDarkMode
+  // Polarity mapping across all 3 theme modes:
+  // - night-to-day: Top Dark  -> Bottom Light
+  // - day-to-night: Top Light -> Bottom Dark (Sunrise morning to Midnight!)
+  // - full-dark:    Top Dark  -> Bottom Dark
+  const isTopLight = themeMode === "day-to-night"
+  const isBottomDark = themeMode === "day-to-night" || themeMode === "full-dark"
+  const isLightZone =
+    zonePosition === "footer"
+      ? false
+      : zonePosition === "top"
+        ? isTopLight
+        : !isBottomDark
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#050510] text-[#F4F7FF]">
+      <div
+        className={`relative min-h-screen transition-colors duration-500 ${
+          isTopLight
+            ? "bg-[#F6F8FC] text-[#071127]"
+            : "bg-[#050510] text-[#F4F7FF]"
+        }`}
+      >
         <PortfolioNav
           activeSection={activeSection}
           isLightZone={isLightZone}
-          fullDarkMode={fullDarkMode}
-          onToggleFullDark={() => setFullDarkMode((prev) => !prev)}
+          themeMode={themeMode}
+          onCycleTheme={handleCycleTheme}
           onOpenCommand={() => setCommandOpen(true)}
           onJumpSection={handleJumpSection}
         />
@@ -183,54 +213,53 @@ export default function Page() {
           activeSection={activeSection}
           isLightZone={isLightZone}
         />
-        <BackToTopButton
-          isLightZone={isLightZone}
-        />
+        <BackToTopButton isLightZone={isLightZone} />
         <CommandPalette
           open={commandOpen}
           onClose={() => setCommandOpen(false)}
-          fullDarkMode={fullDarkMode}
-          onToggleFullDark={() => setFullDarkMode((prev) => !prev)}
+          themeMode={themeMode}
+          onSetThemeMode={setThemeMode}
           onOpenProject={(project) => setSelectedProject(project)}
           onJumpSection={handleJumpSection}
         />
 
         <main>
-          <HeroSection />
-          <RoleMarquee />
-          <div className="topo-dark">
+          <HeroSection isLight={isTopLight} onJumpSection={handleJumpSection} />
+          <RoleMarquee isLight={isTopLight} />
+          <div className={isTopLight ? "topo-sunrise" : "topo-dark"}>
             <ChapterDivider
               from="00"
               to="01"
               label="Tentang Saya"
               sub="Profil & Pendekatan"
-              tone="dark"
+              tone={isTopLight ? "light" : "dark"}
             />
             <SectionRevealStage>
-              <AboutSection />
+              <AboutSection isLight={isTopLight} />
             </SectionRevealStage>
             <ChapterDivider
               from="01"
               to="02"
               label="Perjalanan & Keahlian"
               sub="6 Chapter · 41 Tools"
-              tone="dark"
+              tone={isTopLight ? "light" : "dark"}
             />
             <SectionRevealStage>
-              <SkillsAndJourneySection />
+              <SkillsAndJourneySection isLight={isTopLight} />
             </SectionRevealStage>
             <IntentQuickStrip
+              isLight={isTopLight}
               onSelectFilter={(filter) => {
                 setActiveProjectFilter(filter)
                 handleJumpSection("proyek")
               }}
             />
           </div>
-          <HorizonTransitionBand fullDarkMode={fullDarkMode} />
-          <div className={fullDarkMode ? "topo-dark" : "topo-light"}>
+          <HorizonTransitionBand themeMode={themeMode} />
+          <div className={isBottomDark ? "topo-dark" : "topo-light"}>
             <SectionRevealStage>
               <ProjectsSection
-                fullDarkMode={fullDarkMode}
+                fullDarkMode={isBottomDark}
                 activeFilter={activeProjectFilter}
                 onFilterChange={setActiveProjectFilter}
                 selectedProject={selectedProject}
@@ -242,10 +271,10 @@ export default function Page() {
               to="04"
               label="Mari Terhubung"
               sub="Kolaborasi & Buku Tamu"
-              tone={fullDarkMode ? "dark" : "light"}
+              tone={isBottomDark ? "dark" : "light"}
             />
             <SectionRevealStage>
-              <ContactAndGuestbookSection fullDarkMode={fullDarkMode} />
+              <ContactAndGuestbookSection fullDarkMode={isBottomDark} />
             </SectionRevealStage>
           </div>
         </main>

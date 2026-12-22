@@ -9,6 +9,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "framer-motion"
 import {
   ArrowDown,
@@ -196,30 +197,30 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
 
 /* Clean zero-watermark multi-tier evergreen silhouettes anchored flush to the outer
    edges with `meet` scaling so branches NEVER get sliced vertically on narrow mobile screens. */
-function ForestCurtainPaths() {
+function ForestCurtainPaths({ isLight = false }: { isLight?: boolean }) {
   return (
     <>
-      {/* Distant misty inner conifer (centered at x=118, fully inside 220x720) */}
+      {/* Distant misty inner conifer */}
       <path
         d="M118 300 Q108 330 98 355 L110 350 Q98 388 84 420 L100 413 Q86 456 70 492 L90 483 Q74 532 56 572 L80 560 Q62 610 44 654 L70 642 L36 720 H200 L166 642 L192 654 Q174 610 156 560 L180 572 Q162 532 146 483 L166 492 Q150 456 136 413 L152 420 Q138 388 126 350 L138 355 Q128 330 118 300 Z"
-        fill="#071022"
-        opacity="0.72"
+        fill={isLight ? "#2E4E73" : "#071022"}
+        opacity={isLight ? "0.62" : "0.72"}
       />
-      {/* Tall outer foreground pine tapering cleanly from spire (0,70) to base (168,720) */}
+      {/* Tall outer foreground pine */}
       <path
         d="M0 720 V70 Q12 104 28 132 L14 128 Q30 168 48 204 L24 198 Q46 244 70 286 L36 276 Q62 328 92 376 L48 364 Q78 422 114 474 L62 458 Q96 520 136 576 L76 558 Q114 622 158 678 L168 720 H0 Z"
-        fill="#02050D"
+        fill={isLight ? "#142942" : "#02050D"}
       />
-      {/* Soft grounded hillside bank blending smoothly into bottom #050510 vignette */}
+      {/* Soft grounded hillside bank */}
       <path
         d="M0 720 V642 Q98 656 216 720 H0 Z"
-        fill="#02050D"
+        fill={isLight ? "#142942" : "#02050D"}
       />
     </>
   )
 }
 
-function ForestCurtainLeft() {
+function ForestCurtainLeft({ isLight = false }: { isLight?: boolean }) {
   return (
     <svg
       viewBox="0 0 220 720"
@@ -228,12 +229,12 @@ function ForestCurtainLeft() {
       aria-hidden="true"
       className="h-full w-full"
     >
-      <ForestCurtainPaths />
+      <ForestCurtainPaths isLight={isLight} />
     </svg>
   )
 }
 
-function ForestCurtainRight() {
+function ForestCurtainRight({ isLight = false }: { isLight?: boolean }) {
   return (
     <svg
       viewBox="0 0 220 720"
@@ -243,13 +244,19 @@ function ForestCurtainRight() {
       className="h-full w-full"
     >
       <g transform="translate(220 0) scale(-1 1)">
-        <ForestCurtainPaths />
+        <ForestCurtainPaths isLight={isLight} />
       </g>
     </svg>
   )
 }
 
-export function HeroSection() {
+export function HeroSection({
+  isLight = false,
+  onJumpSection,
+}: {
+  isLight?: boolean
+  onJumpSection?: (id: string) => void
+}) {
   const heroRef = useRef<HTMLElement>(null)
   const reduceMotion = useReducedMotion()
 
@@ -319,55 +326,98 @@ export function HeroSection() {
     <section
       id="beranda"
       ref={heroRef}
-      className={`relative w-full bg-[#050510] ${
-        reduceMotion ? "h-[100svh]" : "h-[155svh] md:h-[180vh]"
-      }`}
+      className={`relative w-full transition-colors duration-500 ${
+        isLight ? "bg-[#F6F8FC]" : "bg-[#050510]"
+      } ${reduceMotion ? "h-[100svh]" : "h-[155svh] md:h-[180vh]"}`}
     >
       {/* Sticky full-viewport stage (pinned while scroll drives all depth layers) */}
       <motion.div
         style={reduceMotion ? undefined : { scale: heroStageScale }}
-        className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#050510] select-none will-change-transform"
+        className={`sticky top-0 h-[100svh] w-full overflow-hidden select-none transition-colors duration-500 will-change-transform ${
+          isLight ? "bg-[#F6F8FC]" : "bg-[#050510]"
+        }`}
       >
-        {/* z-0: Moonlit sky lifted higher (-top-[14%] -bottom-[4%]) so moon sits proudly above character */}
+        {/* z-0: Pixel-aligned Night Moon / Morning Sunrise sky crossfade */}
         <motion.div
           style={reduceMotion ? undefined : { y: skyY, scale: skyScale }}
           className="pointer-events-none absolute -top-[14%] -bottom-[4%] inset-x-0 z-0 will-change-transform"
         >
           <Image
             src="/hero-night-landscape.jpg"
-            alt="Lanskap malam pegunungan dan hutan pinus di bawah sinar bulan"
+            alt={
+              isLight
+                ? ""
+                : "Lanskap malam pegunungan dan hutan pinus di bawah sinar bulan"
+            }
+            aria-hidden={isLight}
             fill
             priority
             sizes="100vw"
-            className="object-cover object-top"
+            className={`object-cover object-top transition-opacity duration-700 ease-out ${
+              isLight ? "opacity-0" : "opacity-100"
+            }`}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050510]/36 via-[#050510]/12 to-[#050510]/94" />
+          <Image
+            src="/hero-day-landscape.jpg"
+            alt={
+              isLight
+                ? "Lanskap pagi matahari terbit di pegunungan dan hutan pinus"
+                : ""
+            }
+            aria-hidden={!isLight}
+            fill
+            priority
+            sizes="100vw"
+            className={`object-cover object-top transition-opacity duration-700 ease-out ${
+              isLight ? "opacity-100" : "opacity-0"
+            }`}
+          />
 
-          {/* Smooth atmospheric moonlight halation locked to exact moon center (50%, 28.77%) */}
+          {/* Atmospheric gradient wash matching active time of day */}
+          <div
+            className={`absolute inset-0 transition-opacity duration-700 ${
+              isLight
+                ? "bg-gradient-to-b from-[#38BDF8]/10 via-transparent to-[#F6F8FC]/92"
+                : "bg-gradient-to-b from-[#050510]/36 via-[#050510]/12 to-[#050510]/94"
+            }`}
+          />
+
+          {/* Smooth atmospheric moon / sun halation locked to exact celestial center (50%, 28.77%) */}
           <div aria-hidden="true" className="moon-glow-anchor">
-            <div className="moon-glow-layer moon-glow-aura animate-moon-aura" />
-            <div className="moon-glow-layer moon-glow-corona animate-moon-glow" />
-            <div className="moon-glow-layer moon-glow-rim animate-moon-glow" />
+            {isLight ? (
+              <>
+                <div className="moon-glow-layer sun-glow-aura animate-moon-aura" />
+                <div className="moon-glow-layer sun-glow-corona animate-moon-glow" />
+                <div className="moon-glow-layer sun-glow-rim animate-moon-glow" />
+              </>
+            ) : (
+              <>
+                <div className="moon-glow-layer moon-glow-aura animate-moon-aura" />
+                <div className="moon-glow-layer moon-glow-corona animate-moon-glow" />
+                <div className="moon-glow-layer moon-glow-rim animate-moon-glow" />
+              </>
+            )}
           </div>
 
-          {HERO_STARS.map((star, idx) => (
-            <span
-              key={idx}
-              aria-hidden="true"
-              className="animate-star-twinkle absolute rounded-full bg-[#EFF6FF] shadow-[0_0_8px_rgba(219,234,254,0.95),0_0_16px_rgba(147,197,253,0.65)]"
-              style={{
-                left: star.left,
-                top: star.top,
-                width: `${star.size}px`,
-                height: `${star.size}px`,
-                animationDelay: star.delay,
-                animationDuration: star.duration,
-              }}
-            />
-          ))}
+          {!isLight &&
+            HERO_STARS.map((star, idx) => (
+              <span
+                key={idx}
+                aria-hidden="true"
+                className="animate-star-twinkle absolute rounded-full bg-[#EFF6FF] shadow-[0_0_8px_rgba(219,234,254,0.95),0_0_16px_rgba(147,197,253,0.65)]"
+                style={{
+                  left: star.left,
+                  top: star.top,
+                  width: `${star.size}px`,
+                  height: `${star.size}px`,
+                  animationDelay: star.delay,
+                  animationDuration: star.duration,
+                }}
+              />
+            ))}
         </motion.div>
 
-        {/* z-20: Giant display title — name pill removed cleanly since it sat behind character */}
+        {/* z-20: Giant display title */}
         <motion.div
           style={
             reduceMotion
@@ -376,37 +426,59 @@ export function HeroSection() {
           }
           className="pointer-events-none absolute inset-x-0 top-[14svh] z-20 flex flex-col items-center px-4 text-center will-change-transform sm:top-[15svh] md:top-[13svh]"
         >
-          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.34em] text-[#DBEAFE] [text-shadow:0_4px_18px_rgba(2,6,23,0.95)] sm:text-sm sm:tracking-[0.38em] md:text-base">
+          <p
+            className={`font-display text-[11px] font-semibold uppercase tracking-[0.34em] sm:text-sm sm:tracking-[0.38em] md:text-base ${
+              isLight
+                ? "text-[#0F243E] [text-shadow:0_2px_14px_rgba(255,255,255,0.85)]"
+                : "text-[#DBEAFE] [text-shadow:0_4px_18px_rgba(2,6,23,0.95)]"
+            }`}
+          >
             Welcome to my
           </p>
-          <h1 className="font-display mt-1 text-[clamp(2.55rem,11.8vw,10.6rem)] font-bold leading-[0.88] tracking-[-0.05em] text-white [text-shadow:0_12px_32px_rgba(2,6,23,0.92)]">
+          <h1
+            className={`font-display mt-1 text-[clamp(2.55rem,11.8vw,10.6rem)] font-bold leading-[0.88] tracking-[-0.05em] ${
+              isLight
+                ? "text-[#0B1B36] [text-shadow:0_8px_28px_rgba(255,255,255,0.75)]"
+                : "text-white [text-shadow:0_12px_32px_rgba(2,6,23,0.92)]"
+            }`}
+          >
             PORTFOLIO
           </h1>
         </motion.div>
 
-        {/* z-25: Static soft rim-glow behind character (zero per-frame drop-shadow cost) */}
+        {/* z-25: Static soft rim-glow behind character */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] flex justify-center"
         >
-          <div className="h-[58svh] w-[68svh] max-w-[98vw] translate-y-[6%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(96,165,250,0.22),transparent_68%)]" />
+          <div
+            className={`h-[58svh] w-[68svh] max-w-[98vw] translate-y-[6%] rounded-full ${
+              isLight
+                ? "bg-[radial-gradient(ellipse_at_center,rgba(254,215,170,0.42),transparent_68%)]"
+                : "bg-[radial-gradient(ellipse_at_center,rgba(96,165,250,0.22),transparent_68%)]"
+            }`}
+          />
         </div>
 
-        {/* z-30: Living interactive character with breathing, blinking, cursor tracking & hover smile */}
+        {/* z-30: Living interactive character */}
         <motion.div
           style={reduceMotion ? undefined : { y: charY, scale: charScale }}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end will-change-transform"
         >
-          <HeroCharacter />
+          <HeroCharacter isLight={isLight} />
         </motion.div>
 
-        {/* z-35: Smooth bottom valley vignette blending character seamlessly into RoleMarquee */}
+        {/* z-35: Smooth bottom valley vignette blending seamlessly into RoleMarquee */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-28 bg-gradient-to-t from-[#050510] via-[#050510]/68 to-transparent sm:h-40"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-28 sm:h-40 ${
+            isLight
+              ? "bg-gradient-to-t from-[#F6F8FC] via-[#F6F8FC]/68 to-transparent"
+              : "bg-gradient-to-t from-[#050510] via-[#050510]/68 to-transparent"
+          }`}
         />
 
-        {/* z-10: Organic pine silhouettes framing behind the title & character, parting smoothly on scroll */}
+        {/* z-10: Organic pine silhouettes framing behind title & character */}
         {!reduceMotion && (
           <motion.div
             style={{ opacity: treeOpacity }}
@@ -416,44 +488,52 @@ export function HeroSection() {
               style={{ x: leftTreeX, scale: treeScale, transformOrigin: "left bottom" }}
               className="h-full w-[38vw] max-w-[148px] sm:w-[30vw] sm:max-w-[210px] md:w-[28vw] md:max-w-[280px] will-change-transform"
             >
-              <ForestCurtainLeft />
+              <ForestCurtainLeft isLight={isLight} />
             </motion.div>
             <motion.div
               style={{ x: rightTreeX, scale: treeScale, transformOrigin: "right bottom" }}
               className="h-full w-[38vw] max-w-[148px] sm:w-[30vw] sm:max-w-[210px] md:w-[28vw] md:max-w-[280px] will-change-transform"
             >
-              <ForestCurtainRight />
+              <ForestCurtainRight isLight={isLight} />
             </motion.div>
           </motion.div>
         )}
 
-        {/* z-42: Gentle fade-to-night veil triggered ONLY as user reaches About (#tentang) */}
+        {/* z-42: Gentle fade veil entering About (#tentang) */}
         {!reduceMotion && (
           <motion.div
             aria-hidden="true"
             style={{ opacity: exitVeilOpacity }}
-            className="pointer-events-none absolute inset-0 z-[42] bg-[#050510] will-change-[opacity]"
+            className={`pointer-events-none absolute inset-0 z-[42] will-change-[opacity] ${
+              isLight ? "bg-[#F6F8FC]" : "bg-[#050510]"
+            }`}
           />
         )}
 
-        {/* z-45: Crisp scroll cue visible at scrollY=0, vanishes immediately on scroll (no heavy blur) */}
+        {/* z-45: Crisp scroll cue */}
         {!reduceMotion && (
           <motion.div
             style={{ opacity: cueOpacity, y: cueY }}
             className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[45] flex -translate-x-1/2 flex-col items-center gap-1.5 will-change-transform"
           >
-            <span className="whitespace-nowrap rounded-full border border-white/22 bg-[#050510]/88 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#DBEAFE] shadow-[0_8px_24px_rgba(2,6,23,0.75)]">
+            <span
+              className={`whitespace-nowrap rounded-full border px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                isLight
+                  ? "border-[#071127]/15 bg-white/92 text-[#0F243E] shadow-[0_8px_22px_rgba(15,36,62,0.16)]"
+                  : "border-white/22 bg-[#050510]/88 text-[#DBEAFE] shadow-[0_8px_24px_rgba(2,6,23,0.75)]"
+              }`}
+            >
               Scroll untuk mulai
             </span>
             <ArrowDown
               size={14}
-              className="animate-bounce text-[#93C5FD]"
+              className={`animate-bounce ${isLight ? "text-[#2563EB]" : "text-[#93C5FD]"}`}
               aria-hidden
             />
           </motion.div>
         )}
 
-        {/* z-50: Compact CTAs fading in gently on scroll reveal and fading out entering About */}
+        {/* z-50: Compact CTAs */}
         <motion.div
           style={
             reduceMotion
@@ -464,17 +544,37 @@ export function HeroSection() {
         >
           <motion.div
             style={reduceMotion ? { pointerEvents: "auto" } : { pointerEvents: ctaPointer }}
-            className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#070E21]/88 p-1.5 shadow-[0_14px_34px_rgba(2,6,23,0.68)]"
+            className={`inline-flex items-center gap-2 rounded-full border p-1.5 ${
+              isLight
+                ? "border-[#071127]/12 bg-white/92 shadow-[0_14px_32px_rgba(15,36,62,0.18)]"
+                : "border-white/18 bg-[#070E21]/88 shadow-[0_14px_34px_rgba(2,6,23,0.68)]"
+            }`}
           >
             <a
               href="#proyek"
-              className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-5 py-2 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.45)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
+              onClick={(e) => {
+                if (onJumpSection) {
+                  e.preventDefault()
+                  onJumpSection("proyek")
+                }
+              }}
+              className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-5 py-2 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.4)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
             >
               Lihat Proyek <ArrowDown size={14} aria-hidden />
             </a>
             <a
               href="#kontak"
-              className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.06] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
+              onClick={(e) => {
+                if (onJumpSection) {
+                  e.preventDefault()
+                  onJumpSection("kontak")
+                }
+              }}
+              className={`inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full border px-5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm ${
+                isLight
+                  ? "border-[#071127]/12 bg-[#F1F5F9] text-[#071127] hover:bg-[#E2E8F0]"
+                  : "border-white/15 bg-white/[0.06] text-white hover:bg-white/14"
+              }`}
             >
               Hubungi <ArrowUpRight size={14} aria-hidden />
             </a>
@@ -485,20 +585,26 @@ export function HeroSection() {
   )
 }
 
-export function RoleMarquee() {
+export function RoleMarquee({ isLight = false }: { isLight?: boolean }) {
   const repeated = [...marqueeRoles, ...marqueeRoles]
   return (
     <div
       aria-label="Fokus keahlian"
-      className="relative overflow-hidden border-y border-[#9AB3FF]/14 bg-[#070B1A] py-4"
+      className={`relative overflow-hidden border-y py-4 transition-colors duration-500 ${
+        isLight
+          ? "border-[#071127]/10 bg-[#EEF3FA]"
+          : "border-[#9AB3FF]/14 bg-[#070B1A]"
+      }`}
     >
       <div className="animate-marquee flex items-center gap-10 pr-10">
         {repeated.map((role, idx) => (
           <span
             key={`${role}-${idx}`}
-            className="font-display flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#CBD5E1]"
+            className={`font-display flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.22em] ${
+              isLight ? "text-[#1E293B]" : "text-[#CBD5E1]"
+            }`}
           >
-            <span className="size-1.5 rounded-full bg-[#3B82F6]" aria-hidden />
+            <span className="size-1.5 rounded-full bg-[#2563EB]" aria-hidden />
             {role}
           </span>
         ))}
@@ -507,11 +613,11 @@ export function RoleMarquee() {
   )
 }
 
-/* Non-blocking reimagining of Bachtiar's "What brings you here today?" selector:
-   jumps smoothly to #proyek with the matching category filter already active! */
 export function IntentQuickStrip({
+  isLight = false,
   onSelectFilter,
 }: {
+  isLight?: boolean
   onSelectFilter: (filter: "Semua" | ProjectCategory) => void
 }) {
   const handlePick = (filter: "Semua" | ProjectCategory) => {
@@ -521,20 +627,38 @@ export function IntentQuickStrip({
   return (
     <section className="px-6 pb-16 pt-2 md:px-10 md:pb-20">
       <div className="mx-auto max-w-6xl">
-        <div className="glass-night rounded-2xl p-6 sm:p-8">
+        <div
+          className={`rounded-2xl p-6 sm:p-8 ${
+            isLight
+              ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.06)]"
+              : "glass-night"
+          }`}
+        >
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#60A5FA]">
+              <p
+                className={`font-mono text-[10px] font-semibold uppercase tracking-[0.22em] ${
+                  isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+                }`}
+              >
                 Akses Cepat
               </p>
-              <h2 className="font-display mt-1 text-xl font-bold text-white sm:text-2xl">
+              <h2
+                className={`font-display mt-1 text-xl font-bold sm:text-2xl ${
+                  isLight ? "text-[#071127]" : "text-white"
+                }`}
+              >
                 Apa yang ingin kamu{" "}
-                <span className="font-serif-i font-normal text-[#93C5FD]">
+                <span
+                  className={`font-serif-i font-normal ${
+                    isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
+                  }`}
+                >
                   jelajahi hari ini?
                 </span>
               </h2>
             </div>
-            <p className="text-xs text-[#9AA8C7]">
+            <p className={`text-xs ${isLight ? "text-[#475569]" : "text-[#9AA8C7]"}`}>
               Pilih kategori untuk langsung memfilter bagian proyek.
             </p>
           </div>
@@ -545,7 +669,11 @@ export function IntentQuickStrip({
                 key={item.id}
                 type="button"
                 onClick={() => handlePick(item.filter)}
-                className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.04] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#3B82F6]/60 hover:bg-[#2563EB]/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+                className={`group flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  isLight
+                    ? "border-[#071127]/12 bg-[#F8FAFC] hover:border-[#2563EB]/60 hover:bg-[#EFF6FF]"
+                    : "border-white/12 bg-white/[0.04] hover:border-[#3B82F6]/60 hover:bg-[#2563EB]/12"
+                }`}
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -554,15 +682,29 @@ export function IntentQuickStrip({
                       style={{ backgroundColor: item.accent }}
                       aria-hidden
                     />
-                    <span className="font-display truncate text-sm font-bold text-white">
+                    <span
+                      className={`font-display truncate text-sm font-bold ${
+                        isLight ? "text-[#071127]" : "text-white"
+                      }`}
+                    >
                       {item.label}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-xs text-[#9AA8C7]">{item.sub}</p>
+                  <p
+                    className={`mt-1 truncate text-xs ${
+                      isLight ? "text-[#64748B]" : "text-[#9AA8C7]"
+                    }`}
+                  >
+                    {item.sub}
+                  </p>
                 </div>
                 <ArrowUpRight
                   size={16}
-                  className="shrink-0 text-[#64748B] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#93C5FD]"
+                  className={`shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${
+                    isLight
+                      ? "text-[#94A3B8] group-hover:text-[#2563EB]"
+                      : "text-[#64748B] group-hover:text-[#93C5FD]"
+                  }`}
                   aria-hidden
                 />
               </button>
@@ -574,66 +716,114 @@ export function IntentQuickStrip({
   )
 }
 
-export function AboutSection() {
+export function AboutSection({ isLight = false }: { isLight?: boolean }) {
   const [flipped, setFlipped] = useState(false)
 
   return (
     <section
       id="tentang"
-      className="relative scroll-mt-20 px-6 py-20 text-[#F4F7FF] md:px-10 md:py-24"
+      className={`relative scroll-mt-20 px-6 py-20 transition-colors duration-500 md:px-10 md:py-24 ${
+        isLight ? "text-[#071127]" : "text-[#F4F7FF]"
+      }`}
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-          {/* Bio & positioning — styled with AIR MAIL postcard accents (inspired by Juan) */}
+          {/* Bio & positioning — styled with AIR MAIL postcard accents */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
-            <p className="font-display mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#60A5FA]">
+            <p
+              className={`font-display mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] ${
+                isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+              }`}
+            >
               <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
               01 / About Me
             </p>
-            <h2 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-white sm:text-4xl md:text-5xl">
+            <h2
+              className={`font-display text-3xl font-bold leading-[1.1] tracking-[-0.035em] sm:text-4xl md:text-5xl ${
+                isLight ? "text-[#071127]" : "text-white"
+              }`}
+            >
               Halo, saya{" "}
-              <span className="bg-gradient-to-r from-[#60A5FA] via-[#818CF8] to-[#22D3EE] bg-clip-text text-transparent">
+              <span
+                className={`bg-clip-text text-transparent ${
+                  isLight
+                    ? "bg-gradient-to-r from-[#1D4ED8] via-[#4F46E5] to-[#0891B2]"
+                    : "bg-gradient-to-r from-[#60A5FA] via-[#818CF8] to-[#22D3EE]"
+                }`}
+              >
                 {profile.name}
               </span>
             </h2>
-            <p className="mt-3 text-balance font-serif-i text-2xl text-[#CBD5E1]">
+            <p
+              className={`mt-3 text-balance font-serif-i text-2xl ${
+                isLight ? "text-[#334155]" : "text-[#CBD5E1]"
+              }`}
+            >
               mempertemukan desain yang rapi dengan kode yang fungsional.
             </p>
 
-            {/* AIR MAIL postcard-inspired bio card (Juan postcard + Bachtiar accent bar) */}
-            <div className="glass-night relative mt-7 overflow-hidden rounded-2xl border border-[#9AB3FF]/25">
+            {/* AIR MAIL postcard-inspired bio card */}
+            <div
+              className={`relative mt-7 overflow-hidden rounded-2xl border ${
+                isLight
+                  ? "glass-day border-[#071127]/12 shadow-[0_16px_40px_rgba(7,17,39,0.08)]"
+                  : "glass-night border-[#9AB3FF]/25"
+              }`}
+            >
               {/* Top airmail diagonal stripe */}
               <div aria-hidden="true" className="airmail-stripe h-2 w-full opacity-90" />
 
               <div className="relative p-6 sm:p-7">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/35 bg-[#10B981]/12 px-3 py-1 text-[11px] font-semibold text-[#6EE7B7]">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                      isLight
+                        ? "border-[#059669]/25 bg-[#ECFDF5] text-[#047857]"
+                        : "border-[#10B981]/35 bg-[#10B981]/12 text-[#6EE7B7]"
+                    }`}
+                  >
                     <span className="size-1.5 rounded-full bg-[#10B981]" />
                     {profile.availability}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="rounded-lg border border-dashed border-[#60A5FA]/45 px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.18em] text-[#93C5FD]"
+                    className={`rounded-lg border border-dashed px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.18em] ${
+                      isLight
+                        ? "border-[#2563EB]/40 text-[#2563EB]"
+                        : "border-[#60A5FA]/45 text-[#93C5FD]"
+                    }`}
                   >
                     AIR MAIL · SI
                   </span>
                 </div>
 
-                <p className="text-sm leading-7 text-[#CBD5E1] sm:text-base">
+                <p
+                  className={`text-sm leading-7 sm:text-base ${
+                    isLight ? "text-[#334155]" : "text-[#CBD5E1]"
+                  }`}
+                >
                   Saya mahasiswa{" "}
-                  <strong className="font-semibold text-white">
+                  <strong
+                    className={`font-semibold ${
+                      isLight ? "text-[#071127]" : "text-white"
+                    }`}
+                  >
                     {profile.studyFocus}
                   </strong>{" "}
                   yang tertarik pada proses merancang pengalaman pengguna sejak tahap
                   wireframe dan desain antarmuka, hingga membangunnya menjadi aplikasi web
                   responsif serta memastikan kualitasnya melalui pengujian terstruktur.
                 </p>
-                <p className="mt-3 text-sm leading-7 text-[#9AA8C7]">
+                <p
+                  className={`mt-3 text-sm leading-7 ${
+                    isLight ? "text-[#475569]" : "text-[#9AA8C7]"
+                  }`}
+                >
                   Terbiasa berkolaborasi dalam proyek tim — baik sebagai desainer, backend
                   developer, maupun penyusun dokumentasi teknis dan test plan.
                 </p>
@@ -643,7 +833,11 @@ export function AboutSection() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#proyek"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#071127] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  isLight
+                    ? "bg-[#071127] text-white shadow-[0_8px_22px_rgba(7,17,39,0.2)]"
+                    : "bg-white text-[#071127]"
+                }`}
               >
                 Jelajahi Proyek <ArrowUpRight size={15} aria-hidden />
               </a>
@@ -651,13 +845,21 @@ export function AboutSection() {
                 value={profile.email}
                 label="Salin Email"
                 copiedLabel="Email tersalin"
-                className="min-h-[44px] rounded-full border border-[#9AB3FF]/25 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-[#E2E8F0] hover:border-[#60A5FA] hover:bg-white/12 hover:text-white"
+                className={`min-h-[44px] rounded-full border px-4 py-2.5 text-xs font-semibold ${
+                  isLight
+                    ? "border-[#071127]/15 bg-white text-[#1E293B] hover:border-[#2563EB] hover:text-[#2563EB]"
+                    : "border-[#9AB3FF]/25 bg-white/[0.06] text-[#E2E8F0] hover:border-[#60A5FA] hover:bg-white/12 hover:text-white"
+                }`}
               />
               {profile.cvUrl && (
                 <a
                   href={profile.cvUrl}
                   download
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9AB3FF]/25 bg-white/6 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                    isLight
+                      ? "border-[#071127]/15 bg-white text-[#071127] hover:bg-[#F1F5F9]"
+                      : "border-[#9AB3FF]/25 bg-white/6 text-white hover:bg-white/12"
+                  }`}
                 >
                   Unduh CV <Download size={15} aria-hidden />
                 </a>
@@ -695,7 +897,11 @@ export function AboutSection() {
                     target={s.ext ? "_blank" : undefined}
                     rel={s.ext ? "noopener noreferrer" : undefined}
                     aria-label={s.label}
-                    className="grid size-10 place-items-center rounded-full border border-[#9AB3FF]/18 bg-[#0C142B]/80 text-[#CBD5E1] transition-all hover:border-[#3B82F6] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+                    className={`grid size-10 place-items-center rounded-full border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                      isLight
+                        ? "border-[#071127]/14 bg-white text-[#334155] hover:border-[#2563EB] hover:text-[#2563EB]"
+                        : "border-[#9AB3FF]/18 bg-[#0C142B]/80 text-[#CBD5E1] hover:border-[#3B82F6] hover:text-white"
+                    }`}
                   >
                     {s.icon}
                   </a>
@@ -704,7 +910,7 @@ export function AboutSection() {
             </div>
           </motion.div>
 
-          {/* Interactive 3D Flip-Card Portrait (Bachtiar) + Orbiting Role Chips (Juan Snow-Globe!) */}
+          {/* Interactive 3D Flip-Card Portrait + Orbiting Role Chips */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -715,20 +921,32 @@ export function AboutSection() {
             {/* Subtle orbiting discipline pills around frame edges */}
             <span
               aria-hidden="true"
-              className="animate-orbit-float pointer-events-none absolute -left-6 top-14 z-30 hidden rounded-full border border-[#38BDF8]/45 bg-[#081228]/95 px-3 py-1 font-mono text-[10px] font-bold text-[#7DD3FC] shadow-[0_8px_22px_rgba(2,6,23,0.65)] backdrop-blur-md sm:inline-flex"
+              className={`animate-orbit-float pointer-events-none absolute -left-6 top-14 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md sm:inline-flex ${
+                isLight
+                  ? "border-[#0284C7]/30 bg-white/95 text-[#0369A1] shadow-[0_8px_22px_rgba(7,17,39,0.12)]"
+                  : "border-[#38BDF8]/45 bg-[#081228]/95 text-[#7DD3FC] shadow-[0_8px_22px_rgba(2,6,23,0.65)]"
+              }`}
             >
               UI Design
             </span>
             <span
               aria-hidden="true"
-              className="animate-orbit-float pointer-events-none absolute -right-6 top-1/3 z-30 hidden rounded-full border border-[#818CF8]/45 bg-[#081228]/95 px-3 py-1 font-mono text-[10px] font-bold text-[#C7D2FE] shadow-[0_8px_22px_rgba(2,6,23,0.65)] backdrop-blur-md sm:inline-flex"
+              className={`animate-orbit-float pointer-events-none absolute -right-6 top-1/3 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md sm:inline-flex ${
+                isLight
+                  ? "border-[#4F46E5]/30 bg-white/95 text-[#4338CA] shadow-[0_8px_22px_rgba(7,17,39,0.12)]"
+                  : "border-[#818CF8]/45 bg-[#081228]/95 text-[#C7D2FE] shadow-[0_8px_22px_rgba(2,6,23,0.65)]"
+              }`}
               style={{ animationDelay: "1.4s" }}
             >
               Next.js
             </span>
             <span
               aria-hidden="true"
-              className="animate-orbit-float pointer-events-none absolute -right-5 bottom-16 z-30 hidden rounded-full border border-[#22D3EE]/45 bg-[#081228]/95 px-3 py-1 font-mono text-[10px] font-bold text-[#67E8F9] shadow-[0_8px_22px_rgba(2,6,23,0.65)] backdrop-blur-md sm:inline-flex"
+              className={`animate-orbit-float pointer-events-none absolute -right-5 bottom-16 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md sm:inline-flex ${
+                isLight
+                  ? "border-[#0891B2]/30 bg-white/95 text-[#0E7490] shadow-[0_8px_22px_rgba(7,17,39,0.12)]"
+                  : "border-[#22D3EE]/45 bg-[#081228]/95 text-[#67E8F9] shadow-[0_8px_22px_rgba(2,6,23,0.65)]"
+              }`}
               style={{ animationDelay: "2.4s" }}
             >
               QA Testing
@@ -832,7 +1050,11 @@ export function AboutSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55 }}
-          className="glass-night mt-14 grid gap-6 rounded-2xl p-6 sm:grid-cols-3 sm:p-8"
+          className={`mt-14 grid gap-6 rounded-2xl p-6 sm:grid-cols-3 sm:p-8 ${
+            isLight
+              ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.06)]"
+              : "glass-night"
+          }`}
         >
           {[
             ["Nama Lengkap", profile.name],
@@ -841,12 +1063,24 @@ export function AboutSection() {
           ].map(([label, value]) => (
             <div
               key={label}
-              className="border-b border-white/10 pb-4 last:border-0 last:pb-0 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-6 sm:last:border-0"
+              className={`border-b pb-4 last:border-0 last:pb-0 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-6 sm:last:border-0 ${
+                isLight ? "border-[#071127]/10" : "border-white/10"
+              }`}
             >
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#60A5FA]">
+              <p
+                className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                  isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+                }`}
+              >
                 {label}
               </p>
-              <p className="font-display mt-2 text-base font-semibold text-white">{value}</p>
+              <p
+                className={`font-display mt-2 text-base font-semibold ${
+                  isLight ? "text-[#071127]" : "text-white"
+                }`}
+              >
+                {value}
+              </p>
             </div>
           ))}
         </motion.div>
@@ -906,15 +1140,479 @@ function matchesToolFilter(group: string, filter: ToolFilter): boolean {
   )
 }
 
-export function SkillsAndJourneySection() {
+function IlluminatedTimelineItem({
+  item,
+  idx,
+  total,
+  progress,
+  isLight,
+  isOpen,
+  onToggle,
+}: {
+  item: (typeof journeyMilestones)[number]
+  idx: number
+  total: number
+  progress: MotionValue<number>
+  isLight: boolean
+  isOpen: boolean
+  onToggle: () => void
+}) {
+  const reduceMotion = useReducedMotion()
+  const isLeft = idx % 2 === 0
+  const start = Math.max(0, (idx / total) * 0.86 - 0.04)
+  const end = Math.min(1, start + 0.24)
+
+  const litOpacity = useTransform(progress, [start, end], [0.34, 1])
+  const litScale = useTransform(progress, [start, end], [0.968, 1])
+  const litY = useTransform(progress, [start, end], [16, 0])
+  const veilOpacity = useTransform(progress, [start, end], [0.56, 0])
+  const barScaleX = useTransform(progress, [start, end], [0, 1])
+  const dotScale = useTransform(
+    progress,
+    [start, (start + end) * 0.5, end],
+    [0.75, 1.38, 1]
+  )
+  const glowOpacity = useTransform(
+    progress,
+    [start, (start + end) * 0.55, end, Math.min(1, end + 0.16)],
+    [0, 0.85, 0.42, 0.22]
+  )
+
+  return (
+    <div className="relative md:grid md:grid-cols-2 md:items-start md:gap-10">
+      {/* Scroll-ignited timeline node dot */}
+      <motion.span
+        aria-hidden="true"
+        style={
+          reduceMotion
+            ? undefined
+            : { scale: dotScale, opacity: litOpacity }
+        }
+        className={`absolute -left-[22px] top-7 z-10 size-3 rounded-full border-2 bg-[#2563EB] shadow-[0_0_16px_rgba(59,130,246,0.9)] will-change-transform md:left-1/2 md:-translate-x-1/2 ${
+          isLight ? "border-[#F6F8FC]" : "border-[#050510]"
+        }`}
+      />
+
+      <motion.article
+        style={
+          reduceMotion
+            ? undefined
+            : { opacity: litOpacity, scale: litScale, y: litY }
+        }
+        className={`group relative overflow-hidden rounded-2xl p-6 transition-colors will-change-transform ${
+          isLight
+            ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.08)] hover:border-[#2563EB]/45"
+            : "glass-night hover:border-[#3B82F6]/45"
+        } ${isLeft ? "md:col-start-1" : "md:col-start-2"}`}
+      >
+        {/* Top glowing beam sweeping across as node illuminates */}
+        <motion.span
+          aria-hidden="true"
+          style={reduceMotion ? undefined : { scaleX: barScaleX }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] origin-left bg-gradient-to-r from-[#2563EB] via-[#60A5FA] to-[#22D3EE]"
+        />
+
+        {/* Subtle corner glow blooming on activation */}
+        <motion.span
+          aria-hidden="true"
+          style={reduceMotion ? { opacity: 0.16 } : { opacity: glowOpacity }}
+          className={`pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full blur-2xl ${
+            isLight ? "bg-[#60A5FA]/30" : "bg-[#3B82F6]/38"
+          }`}
+        />
+
+        {/* Dim veil that melts away as the scroll beam opens the card */}
+        {!reduceMotion && (
+          <motion.span
+            aria-hidden="true"
+            style={{ opacity: veilOpacity }}
+            className={`pointer-events-none absolute inset-0 z-10 ${
+              isLight ? "bg-[#E2E8F0]" : "bg-[#030612]"
+            }`}
+          />
+        )}
+
+        <div className="relative z-20 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span
+              className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ring-1 ${
+                isLight
+                  ? "bg-[#ECFEFF] text-[#0E7490] ring-[#06B6D4]/30"
+                  : "bg-[#040914] text-[#22D3EE] ring-[#22D3EE]/30"
+              }`}
+            >
+              {item.chapter}
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ring-1 ${
+                isLight
+                  ? "bg-[#EFF6FF] text-[#1D4ED8] ring-[#2563EB]/25"
+                  : "bg-[#2563EB]/20 text-[#93C5FD] ring-[#3B82F6]/30"
+              }`}
+            >
+              {item.tag}
+            </span>
+          </div>
+          <span
+            className={`text-[11px] font-medium ${
+              isLight ? "text-[#64748B]" : "text-[#94A3B8]"
+            }`}
+          >
+            {item.context}
+          </span>
+        </div>
+
+        <h3
+          className={`font-display relative z-20 mt-4 text-lg font-bold ${
+            isLight ? "text-[#071127]" : "text-white"
+          }`}
+        >
+          {item.title}
+        </h3>
+        <p
+          className={`relative z-20 mt-2 text-sm leading-relaxed ${
+            isLight ? "text-[#475569]" : "text-[#CBD5E1]"
+          }`}
+        >
+          {item.summary}
+        </p>
+
+        <div className="relative z-20 mt-4 grid grid-cols-2 gap-2">
+          {item.metrics.map((m) => (
+            <div
+              key={m.label}
+              className={`rounded-xl border px-3 py-2 ${
+                isLight
+                  ? "border-[#071127]/10 bg-[#F8FAFC]"
+                  : "border-[#9AB3FF]/15 bg-[#040914]/90"
+              }`}
+            >
+              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748B]">
+                {m.label}
+              </p>
+              <p
+                className={`font-mono mt-0.5 text-sm font-bold ${
+                  isLight ? "text-[#0284C7]" : "text-[#67E8F9]"
+                }`}
+              >
+                {m.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div
+          className={`relative z-20 mt-4 border-t pt-3 ${
+            isLight ? "border-[#071127]/10" : "border-white/10"
+          }`}
+        >
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            onClick={onToggle}
+            className={`inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+              isLight
+                ? "text-[#2563EB] hover:text-[#1D4ED8]"
+                : "text-[#93C5FD] hover:text-white"
+            }`}
+          >
+            <span>{isOpen ? "Tutup detail" : "Detail alur"}</span>
+            <ChevronDown
+              size={14}
+              className={`transition-transform duration-200 ${
+                isOpen ? "rotate-180" : ""
+              }`}
+              aria-hidden
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {isOpen && (
+              <motion.ul
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22 }}
+                className="space-y-2 overflow-hidden pt-3"
+              >
+                {item.details.map((line) => (
+                  <li
+                    key={line}
+                    className={`flex items-start gap-2 text-xs leading-relaxed ${
+                      isLight ? "text-[#334155]" : "text-[#CBD5E1]"
+                    }`}
+                  >
+                    <span
+                      className={`mt-1.5 size-1.5 shrink-0 rounded-full ${
+                        isLight ? "bg-[#2563EB]" : "bg-[#38BDF8]"
+                      }`}
+                      aria-hidden
+                    />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </motion.ul>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.article>
+    </div>
+  )
+}
+
+function SkillFlowStepDot({
+  idx,
+  total,
+  accent,
+  progress,
+  isLight,
+}: {
+  idx: number
+  total: number
+  accent: string
+  progress: MotionValue<number>
+  isLight: boolean
+}) {
+  const reduceMotion = useReducedMotion()
+  const start = (idx / total) * 0.78
+  const end = Math.min(1, start + 0.18)
+  const opacity = useTransform(progress, [start, end], [0.35, 1])
+  const scale = useTransform(progress, [start, (start + end) * 0.5, end], [0.9, 1.15, 1])
+
+  return (
+    <motion.span
+      style={reduceMotion ? undefined : { opacity, scale }}
+      className={`relative z-10 inline-flex size-7 items-center justify-center rounded-full border font-mono text-[10px] font-bold transition-colors will-change-transform ${
+        isLight
+          ? "border-[#071127]/15 bg-white text-[#071127] shadow-sm"
+          : "border-white/18 bg-[#081126] text-white"
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full opacity-25"
+        style={{ backgroundColor: accent }}
+      />
+      <span className="relative">0{idx + 1}</span>
+    </motion.span>
+  )
+}
+
+function IlluminatedSkillCard({
+  skill,
+  idx,
+  total,
+  Icon,
+  progress,
+  isLight,
+}: {
+  skill: (typeof skills)[number]
+  idx: number
+  total: number
+  Icon: typeof Palette
+  progress: MotionValue<number>
+  isLight: boolean
+}) {
+  const reduceMotion = useReducedMotion()
+  // Staggered scroll illumination windows across [0, 1] so cards open one by one
+  const start = (idx / total) * 0.78
+  const peak = Math.min(1, start + 0.17)
+  const settle = Math.min(1, start + 0.28)
+
+  const cardOpacity = useTransform(progress, [start, peak], [0.32, 1])
+  const cardScale = useTransform(progress, [start, peak, settle], [0.955, 1.012, 1])
+  const cardY = useTransform(progress, [start, peak], [22, 0])
+  const veilOpacity = useTransform(progress, [start, peak], [0.62, 0])
+  const barScaleX = useTransform(progress, [start, peak], [0, 1])
+  const haloOpacity = useTransform(progress, [start, peak, settle], [0, 0.92, 0.34])
+  const iconScale = useTransform(progress, [start, peak, settle], [0.85, 1.12, 1])
+
+  return (
+    <motion.div
+      style={
+        reduceMotion
+          ? undefined
+          : { opacity: cardOpacity, scale: cardScale, y: cardY }
+      }
+      className="relative will-change-transform"
+    >
+      {/* Ambient edge bloom behind each card lighting up with its signature accent */}
+      <motion.span
+        aria-hidden="true"
+        style={
+          reduceMotion
+            ? { opacity: 0.18, backgroundColor: skill.accent }
+            : { opacity: haloOpacity, backgroundColor: skill.accent }
+        }
+        className={`pointer-events-none absolute -inset-[2px] rounded-[1.1rem] blur-md will-change-[opacity] ${
+          isLight ? "opacity-40" : ""
+        }`}
+      />
+
+      <SpotlightCard
+        spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
+        className={`group relative h-full rounded-2xl transition-transform duration-300 hover:-translate-y-1 ${
+          isLight
+            ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.08)] hover:border-[#2563EB]/45"
+            : "glass-night hover:border-[#3B82F6]/45"
+        }`}
+      >
+        <article className="relative flex h-full flex-col overflow-hidden p-7">
+          {/* Unlit dark/muted veil melting away as the card opens */}
+          {!reduceMotion && (
+            <motion.span
+              aria-hidden="true"
+              style={{ opacity: veilOpacity }}
+              className={`pointer-events-none absolute inset-0 z-20 rounded-2xl ${
+                isLight ? "bg-[#E2E8F0]" : "bg-[#030612]"
+              }`}
+            />
+          )}
+
+          {/* Top accent beam sweeping smoothly left → right */}
+          <motion.span
+            aria-hidden="true"
+            style={
+              reduceMotion
+                ? {
+                    background: `linear-gradient(90deg, ${skill.accent}, transparent)`,
+                  }
+                : {
+                    scaleX: barScaleX,
+                    background: `linear-gradient(90deg, ${skill.accent}, #E0F2FE, ${skill.accent}44)`,
+                  }
+            }
+            className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[3px] origin-left"
+          />
+
+          {/* Soft inner corner illumination */}
+          <motion.span
+            aria-hidden="true"
+            style={
+              reduceMotion
+                ? { opacity: 0.15, backgroundColor: skill.accent }
+                : { opacity: haloOpacity, backgroundColor: skill.accent }
+            }
+            className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl ${
+              isLight ? "mix-blend-multiply" : "mix-blend-screen"
+            }`}
+          />
+
+          <div className="relative z-10 flex items-center justify-between">
+            <motion.span
+              style={reduceMotion ? undefined : { scale: iconScale, color: skill.accent }}
+              className={`grid size-11 place-items-center rounded-xl border ${
+                isLight
+                  ? "border-[#071127]/10 bg-[#F8FAFC]"
+                  : "border-white/10 bg-white/5"
+              }`}
+            >
+              <Icon size={20} aria-hidden />
+            </motion.span>
+            <span
+              className={`font-mono text-[11px] font-semibold tracking-[0.16em] ${
+                isLight ? "text-[#64748B]" : "text-[#94A3B8]"
+              }`}
+            >
+              0{idx + 1}
+            </span>
+          </div>
+
+          <h3
+            className={`font-display relative z-10 mt-6 text-2xl font-bold tracking-tight ${
+              isLight ? "text-[#071127]" : "text-white"
+            }`}
+          >
+            {skill.name}
+          </h3>
+          <p
+            className={`relative z-10 mt-1 text-xs font-semibold uppercase tracking-[0.14em] ${
+              isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
+            }`}
+          >
+            {skill.subtitle}
+          </p>
+          <p
+            className={`relative z-10 mt-3 text-sm leading-7 ${
+              isLight ? "text-[#475569]" : "text-[#CBD5E1]"
+            }`}
+          >
+            {skill.desc}
+          </p>
+
+          <div className="relative z-10 mt-6 flex flex-wrap gap-2">
+            {skill.items.map((tech) => (
+              <span
+                key={tech}
+                className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-medium ${
+                  isLight
+                    ? "border-[#071127]/10 bg-[#F1F5F9] text-[#1E293B]"
+                    : "border-white/12 bg-white/6 text-[#E2E8F0]"
+                }`}
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <div
+            className={`relative z-10 mt-auto border-t pt-4 ${
+              isLight ? "border-[#071127]/10" : "border-white/10"
+            }`}
+          >
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
+              Output Utama
+            </p>
+            <p
+              className={`mt-1 text-xs font-medium ${
+                isLight ? "text-[#1D4ED8]" : "text-[#BFDBFE]"
+              }`}
+            >
+              {skill.outputFocus}
+            </p>
+          </div>
+        </article>
+      </SpotlightCard>
+    </motion.div>
+  )
+}
+
+export function SkillsAndJourneySection({
+  isLight = false,
+}: {
+  isLight?: boolean
+}) {
   const timelineRef = useRef<HTMLDivElement>(null)
+  const skillsGridRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
   const [openChapter, setOpenChapter] = useState<string | null>(null)
   const [toolFilter, setToolFilter] = useState<ToolFilter>("Semua")
-  const { scrollYProgress } = useScroll({
+
+  // Scroll-scrubbed vertical journey beam
+  const { scrollYProgress: rawTimeline } = useScroll({
     target: timelineRef,
-    offset: ["start 80%", "end 55%"],
+    offset: ["start 82%", "end 64%"],
   })
-  const lineScale = useTransform(scrollYProgress, [0, 1], [0.08, 1])
+  const timelineProgress = useSpring(rawTimeline, {
+    stiffness: 130,
+    damping: 28,
+    mass: 0.42,
+    restDelta: 0.001,
+  })
+  const lineScale = useTransform(timelineProgress, [0, 1], [0.06, 1])
+
+  // Scroll-scrubbed sequential illumination for the 6 Core Skill cards
+  const { scrollYProgress: rawSkills } = useScroll({
+    target: skillsGridRef,
+    offset: ["start 86%", "end 70%"],
+  })
+  const skillsProgress = useSpring(rawSkills, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.45,
+    restDelta: 0.001,
+  })
+  const skillsRailScale = useTransform(skillsProgress, [0, 1], [0.04, 1])
 
   const skillIcons = [Palette, Code2, Database, Smartphone, Cpu, Wrench]
   const marqueeTools = [...softwareTools, ...softwareTools]
@@ -923,7 +1621,9 @@ export function SkillsAndJourneySection() {
   return (
     <section
       id="keahlian"
-      className="relative scroll-mt-20 px-6 pb-12 pt-16 text-[#F4F7FF] md:px-10 md:pb-14 md:pt-20"
+      className={`relative scroll-mt-20 px-6 pb-12 pt-16 transition-colors duration-500 md:px-10 md:pb-14 md:pt-20 ${
+        isLight ? "text-[#071127]" : "text-[#F4F7FF]"
+      }`}
     >
       <div className="mx-auto max-w-6xl">
         {/* Heading */}
@@ -935,166 +1635,126 @@ export function SkillsAndJourneySection() {
           className="mb-12 flex flex-col justify-between gap-4 md:mb-16 md:flex-row md:items-end"
         >
           <div>
-            <p className="font-display mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#60A5FA]">
+            <p
+              className={`font-display mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] ${
+                isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+              }`}
+            >
               <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
               02 / Journey &amp; Skills
             </p>
-            <h2 className="font-display text-3xl font-bold tracking-[-0.035em] text-white sm:text-4xl md:text-5xl">
+            <h2
+              className={`font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl md:text-5xl ${
+                isLight ? "text-[#071127]" : "text-white"
+              }`}
+            >
               Perjalanan &amp;{" "}
-              <span className="font-serif-i font-normal text-[#93C5FD]">keahlian</span>
+              <span
+                className={`font-serif-i font-normal ${
+                  isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
+                }`}
+              >
+                keahlian
+              </span>
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-7 text-[#9AA8C7] md:text-right">
+          <p
+            className={`max-w-md text-sm leading-7 md:text-right ${
+              isLight ? "text-[#475569]" : "text-[#9AA8C7]"
+            }`}
+          >
             Rekam jejak dari desain antarmuka, fullstack web, aplikasi mobile Flutter,
             hingga integrasi AI/ML dan pengujian otomatis.
           </p>
         </motion.div>
 
-        {/* Field-Telemetry Chapter Timeline (Juan LCD metrics + expandable log + Bachtiar center gradient rail) */}
+        {/* Field-Telemetry Chapter Timeline */}
         <div ref={timelineRef} className="relative mb-20 pl-7 md:pl-0">
           <div
             aria-hidden="true"
-            className="absolute bottom-2 left-2.5 top-2 w-[2px] rounded-full bg-white/10 md:left-1/2 md:-translate-x-1/2"
+            className={`absolute bottom-2 left-2.5 top-2 w-[2px] rounded-full md:left-1/2 md:-translate-x-1/2 ${
+              isLight ? "bg-[#071127]/10" : "bg-white/10"
+            }`}
           />
           <motion.div
             aria-hidden="true"
             style={{ scaleY: lineScale, transformOrigin: "top" }}
-            className="absolute bottom-2 left-2.5 top-2 w-[2px] rounded-full bg-gradient-to-b from-[#3B82F6] via-[#6366F1] to-[#06B6D4] md:left-1/2 md:-translate-x-1/2"
+            className="absolute bottom-2 left-2.5 top-2 w-[2px] rounded-full bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#06B6D4] md:left-1/2 md:-translate-x-1/2"
           />
 
           <div className="space-y-5 md:space-y-6">
-            {journeyMilestones.map((item, idx) => {
-              const isLeft = idx % 2 === 0
-              const isOpen = openChapter === item.chapter
-              return (
-                <div
-                  key={item.chapter}
-                  className="relative md:grid md:grid-cols-2 md:items-start md:gap-10"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute -left-[22px] top-7 z-10 size-3 rounded-full border-2 border-[#050510] bg-[#3B82F6] shadow-[0_0_12px_rgba(59,130,246,0.9)] md:left-1/2 md:-translate-x-1/2"
-                  />
-
-                  <motion.article
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: idx * 0.08 }}
-                    className={`glass-night group relative overflow-hidden rounded-2xl p-6 transition-colors hover:border-[#3B82F6]/45 ${
-                      isLeft ? "md:col-start-1" : "md:col-start-2"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-md bg-[#040914] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#22D3EE] ring-1 ring-[#22D3EE]/30">
-                          {item.chapter}
-                        </span>
-                        <span className="rounded-full bg-[#2563EB]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#93C5FD] ring-1 ring-[#3B82F6]/30">
-                          {item.tag}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-medium text-[#94A3B8]">
-                        {item.context}
-                      </span>
-                    </div>
-
-                    <h3 className="font-display mt-4 text-lg font-bold text-white">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">
-                      {item.summary}
-                    </p>
-
-                    {/* Dark LCD-style metric boxes (inspired by Juan telemetry cards) */}
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-                      {item.metrics.map((m) => (
-                        <div
-                          key={m.label}
-                          className="rounded-xl border border-[#9AB3FF]/15 bg-[#040914]/90 px-3 py-2"
-                        >
-                          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748B]">
-                            {m.label}
-                          </p>
-                          <p className="font-mono mt-0.5 text-sm font-bold text-[#67E8F9]">
-                            {m.value}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Expandable "Detail alur" accordion (inspired by Juan's "Full log") */}
-                    <div className="mt-4 border-t border-white/10 pt-3">
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        onClick={() => setOpenChapter(isOpen ? null : item.chapter)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#93C5FD] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
-                      >
-                        <span>{isOpen ? "Tutup detail" : "Detail alur"}</span>
-                        <ChevronDown
-                          size={14}
-                          className={`transition-transform duration-200 ${
-                            isOpen ? "rotate-180" : ""
-                          }`}
-                          aria-hidden
-                        />
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.ul
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.22 }}
-                            className="overflow-hidden pt-3 space-y-2"
-                          >
-                            {item.details.map((line) => (
-                              <li
-                                key={line}
-                                className="flex items-start gap-2 text-xs leading-relaxed text-[#CBD5E1]"
-                              >
-                                <span
-                                  className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#38BDF8]"
-                                  aria-hidden
-                                />
-                                <span>{line}</span>
-                              </li>
-                            ))}
-                          </motion.ul>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  </motion.article>
-                </div>
-              )
-            })}
+            {journeyMilestones.map((item, idx) => (
+              <IlluminatedTimelineItem
+                key={item.chapter}
+                item={item}
+                idx={idx}
+                total={journeyMilestones.length}
+                progress={timelineProgress}
+                isLight={isLight}
+                isOpen={openChapter === item.chapter}
+                onToggle={() =>
+                  setOpenChapter(openChapter === item.chapter ? null : item.chapter)
+                }
+              />
+            ))}
           </div>
         </div>
 
         {/* Divider & Sub-chapter 2B: Skills & Tech Stack */}
-        <div className="mb-8 border-t border-white/10 pt-14">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#60A5FA]">
+        <div
+          className={`mb-8 border-t pt-14 ${
+            isLight ? "border-[#071127]/10" : "border-white/10"
+          }`}
+        >
+          <p
+            className={`font-mono text-[10px] font-semibold uppercase tracking-[0.22em] ${
+              isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+            }`}
+          >
             02B / Keahlian &amp; Perangkat
           </p>
-          <h3 className="font-display mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h3
+            className={`font-display mt-1 text-2xl font-bold tracking-tight sm:text-3xl ${
+              isLight ? "text-[#071127]" : "text-white"
+            }`}
+          >
             Kompetensi inti &amp;{" "}
-            <span className="font-serif-i font-normal text-[#93C5FD]">tech stack</span>
+            <span
+              className={`font-serif-i font-normal ${
+                isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
+              }`}
+            >
+              tech stack
+            </span>
           </h3>
         </div>
 
-        {/* Bachtiar-inspired Bento Skills Overview Row with SpotlightCard glow */}
+        {/* Bento Skills Overview Row */}
         <div className="mb-5 grid gap-5 md:grid-cols-12">
-          <SpotlightCard className="glass-night rounded-2xl p-6 md:col-span-5">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#60A5FA]">
+          <SpotlightCard
+            spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
+            className={`rounded-2xl p-6 md:col-span-5 ${
+              isLight
+                ? "glass-day shadow-[0_12px_28px_rgba(7,17,39,0.05)]"
+                : "glass-night"
+            }`}
+          >
+            <p
+              className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+              }`}
+            >
               Primary Roles
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {primaryRoleTags.map((role) => (
                 <span
                   key={role}
-                  className="rounded-full border border-[#9AB3FF]/20 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white"
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                    isLight
+                      ? "border-[#071127]/12 bg-[#F8FAFC] text-[#0F172A]"
+                      : "border-[#9AB3FF]/20 bg-white/[0.06] text-white"
+                  }`}
                 >
                   {role}
                 </span>
@@ -1119,15 +1779,30 @@ export function SkillsAndJourneySection() {
             </div>
           </SpotlightCard>
 
-          <SpotlightCard className="glass-night rounded-2xl p-6 md:col-span-4">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#60A5FA]">
+          <SpotlightCard
+            spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
+            className={`rounded-2xl p-6 md:col-span-4 ${
+              isLight
+                ? "glass-day shadow-[0_12px_28px_rgba(7,17,39,0.05)]"
+                : "glass-night"
+            }`}
+          >
+            <p
+              className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+              }`}
+            >
               Soft Skills
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {softSkills.map((s) => (
                 <span
                   key={s}
-                  className="rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1]"
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+                    isLight
+                      ? "border-[#071127]/12 bg-[#F8FAFC] text-[#334155]"
+                      : "border-white/12 bg-white/[0.04] text-[#CBD5E1]"
+                  }`}
                 >
                   {s}
                 </span>
@@ -1136,81 +1811,85 @@ export function SkillsAndJourneySection() {
           </SpotlightCard>
         </div>
 
-        {/* Balanced Core 6-card Skills Bento Grid (3x2 desktop, 2x3 tablet, 1 col mobile) */}
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {skills.map((skill, idx) => {
-            const Icon = skillIcons[idx % skillIcons.length]
-            return (
-              <motion.div
+        {/* Sequential Scroll-Illuminated Core 6-card Skills Bento Grid */}
+        <div ref={skillsGridRef} className="mt-8">
+          {/* Sleek live step rail showing 01 → 06 lighting up in sequence */}
+          <div
+            aria-hidden="true"
+            className="relative mb-6 flex items-center justify-between px-1 sm:px-2"
+          >
+            <div
+              className={`absolute inset-x-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full ${
+                isLight ? "bg-[#071127]/10" : "bg-white/10"
+              }`}
+            />
+            <motion.div
+              style={
+                reduceMotion
+                  ? {
+                      background:
+                        "linear-gradient(90deg, #3B82F6 0%, #818CF8 55%, #10B981 100%)",
+                    }
+                  : {
+                      scaleX: skillsRailScale,
+                      background:
+                        "linear-gradient(90deg, #3B82F6 0%, #818CF8 55%, #10B981 100%)",
+                    }
+              }
+              className="absolute inset-x-3 top-1/2 h-[2px] origin-left -translate-y-1/2 rounded-full will-change-transform"
+            />
+            {skills.map((skill, idx) => (
+              <SkillFlowStepDot
                 key={skill.name}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.5, delay: idx * 0.09 }}
-              >
-                <SpotlightCard className="glass-night group h-full rounded-2xl transition-all hover:-translate-y-1 hover:border-[#3B82F6]/45">
-                  <article className="relative flex h-full flex-col p-7">
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-[3px]"
-                      style={{
-                        background: `linear-gradient(90deg, ${skill.accent}, transparent)`,
-                      }}
-                    />
-                    <div className="flex items-center justify-between">
-                      <span
-                        className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5"
-                        style={{ color: skill.accent }}
-                      >
-                        <Icon size={20} aria-hidden />
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#94A3B8]">
-                        0{idx + 1}
-                      </span>
-                    </div>
+                idx={idx}
+                total={skills.length}
+                accent={skill.accent}
+                progress={skillsProgress}
+                isLight={isLight}
+              />
+            ))}
+          </div>
 
-                    <h3 className="font-display mt-6 text-2xl font-bold tracking-tight text-white">
-                      {skill.name}
-                    </h3>
-                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#93C5FD]">
-                      {skill.subtitle}
-                    </p>
-                    <p className="mt-3 text-sm leading-7 text-[#CBD5E1]">{skill.desc}</p>
-
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {skill.items.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-lg border border-white/12 bg-white/6 px-3 py-1.5 font-mono text-[11px] font-medium text-[#E2E8F0]"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-auto border-t border-white/10 pt-4">
-                      <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
-                        Output Utama
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-[#BFDBFE]">
-                        {skill.outputFocus}
-                      </p>
-                    </div>
-                  </article>
-                </SpotlightCard>
-              </motion.div>
-            )
-          })}
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {skills.map((skill, idx) => {
+              const Icon = skillIcons[idx % skillIcons.length]
+              return (
+                <IlluminatedSkillCard
+                  key={skill.name}
+                  skill={skill}
+                  idx={idx}
+                  total={skills.length}
+                  Icon={Icon}
+                  progress={skillsProgress}
+                  isLight={isLight}
+                />
+              )
+            })}
+          </div>
         </div>
 
         {/* Interactive Filterable Tech Stack Panel + smooth marquee */}
-        <div className="mt-10 rounded-2xl border border-[#9AB3FF]/16 bg-[#080F22]/85 p-5 sm:p-6">
+        <div
+          className={`mt-10 rounded-2xl border p-5 sm:p-6 ${
+            isLight
+              ? "border-[#071127]/12 bg-white/95 shadow-[0_14px_34px_rgba(7,17,39,0.06)]"
+              : "border-[#9AB3FF]/16 bg-[#080F22]/85"
+          }`}
+        >
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#60A5FA]">
+              <p
+                className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                  isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
+                }`}
+              >
                 Tech Stack &amp; Tools
               </p>
-              <p className="mt-0.5 text-xs text-[#9AA8C7]">
+              <p
+                className={`mt-0.5 text-xs ${
+                  isLight ? "text-[#64748B]" : "text-[#9AA8C7]"
+                }`}
+              >
                 Filter perangkat berdasarkan kategori kerja.
               </p>
             </div>
@@ -1224,10 +1903,12 @@ export function SkillsAndJourneySection() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setToolFilter(tab)}
-                    className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] ${
+                    className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                       isActive
                         ? "bg-[#2563EB] text-white shadow-[0_4px_12px_rgba(37,99,235,0.4)]"
-                        : "border border-white/10 bg-white/[0.04] text-[#CBD5E1] hover:border-[#60A5FA]/40 hover:text-white"
+                        : isLight
+                          ? "border border-[#071127]/12 bg-[#F8FAFC] text-[#334155] hover:border-[#2563EB]/45 hover:text-[#071127]"
+                          : "border border-white/10 bg-white/[0.04] text-[#CBD5E1] hover:border-[#60A5FA]/40 hover:text-white"
                     }`}
                   >
                     {tab}
@@ -1241,26 +1922,50 @@ export function SkillsAndJourneySection() {
             {visibleTools.map((tool) => (
               <div
                 key={tool.key}
-                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 transition-colors hover:border-[#3B82F6]/45 hover:bg-white/[0.07]"
+                className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors ${
+                  isLight
+                    ? "border-[#071127]/10 bg-[#F8FAFC] hover:border-[#2563EB]/40 hover:bg-[#EFF6FF]"
+                    : "border-white/10 bg-white/[0.04] hover:border-[#3B82F6]/45 hover:bg-white/[0.07]"
+                }`}
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#050A18] ring-1 ring-white/10">
+                <span
+                  className={`grid size-8 shrink-0 place-items-center rounded-lg ring-1 ${
+                    isLight
+                      ? "bg-[#0F172A] ring-[#071127]/10"
+                      : "bg-[#050A18] ring-white/10"
+                  }`}
+                >
                   <ToolIcon toolKey={tool.key} color={tool.color} />
                 </span>
                 <div className="min-w-0 leading-tight">
-                  <p className="truncate text-xs font-bold text-white">{tool.name}</p>
-                  <p className="truncate font-mono text-[10px] text-[#94A3B8]">{tool.group}</p>
+                  <p
+                    className={`truncate text-xs font-bold ${
+                      isLight ? "text-[#071127]" : "text-white"
+                    }`}
+                  >
+                    {tool.name}
+                  </p>
+                  <p className="truncate font-mono text-[10px] text-[#64748B]">
+                    {tool.group}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
 
           {/* Horizontal smooth marquee ticker underneath */}
-          <div className="mt-5 overflow-hidden border-t border-white/8 pt-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div
+            className={`mt-5 overflow-hidden border-t pt-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] ${
+              isLight ? "border-[#071127]/10" : "border-white/8"
+            }`}
+          >
             <div className="animate-marquee-slow flex items-center gap-6 pr-6">
               {marqueeTools.map((tool, idx) => (
                 <span
                   key={`${tool.key}-ticker-${idx}`}
-                  className="inline-flex shrink-0 items-center gap-2 font-mono text-[11px] font-medium text-[#9AA8C7]"
+                  className={`inline-flex shrink-0 items-center gap-2 font-mono text-[11px] font-medium ${
+                    isLight ? "text-[#475569]" : "text-[#9AA8C7]"
+                  }`}
                 >
                   <span
                     className="size-1.5 rounded-full"
@@ -1275,18 +1980,21 @@ export function SkillsAndJourneySection() {
         </div>
 
         {/* Divider & Sub-chapter 2C: Process & Summary Folders */}
-        <div className="mt-16 border-t border-white/10 pt-4">
-          <ProcessStepper />
+        <div
+          className={`mt-16 border-t pt-4 ${
+            isLight ? "border-[#071127]/10" : "border-white/10"
+          }`}
+        >
+          <ProcessStepper isLight={isLight} />
         </div>
 
-        {/* Eka Wahyu's signature 3 frosted-glass folder stat cards */}
-        <GlassFoldersShowcase />
+        <GlassFoldersShowcase isLight={isLight} />
       </div>
     </section>
   )
 }
 
-function GlassFoldersShowcase() {
+function GlassFoldersShowcase({ isLight = false }: { isLight?: boolean }) {
   const folders = [
     {
       count: `${projects.length}`,
@@ -1320,10 +2028,18 @@ function GlassFoldersShowcase() {
   return (
     <div className="mt-20">
       <div className="mb-8 text-center">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#93C5FD]">
+        <p
+          className={`font-mono text-[11px] font-semibold uppercase tracking-[0.22em] ${
+            isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
+          }`}
+        >
           Ringkasan Karya
         </p>
-        <p className="mt-1 text-sm text-[#9AA8C7]">
+        <p
+          className={`mt-1 text-sm ${
+            isLight ? "text-[#475569]" : "text-[#9AA8C7]"
+          }`}
+        >
           Arahkan kursor atau klik folder untuk melihat pratinjau cepat.
         </p>
       </div>

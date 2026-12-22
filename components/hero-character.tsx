@@ -89,10 +89,12 @@ const HOVER_SPRING_TARGET = { y: -3, rotate: -0.8, scale: 1.01 }
 const IDLE_SPRING_TARGET = { y: 0, rotate: 0, scale: 1 }
 const DEFAULT_SPRING_CONFIG = { stiffness: 160, damping: 25, mass: 0.8 }
 
-const DEFAULT_AURA =
+const DEFAULT_AURA_DARK =
   "radial-gradient(circle, rgba(125,211,252,0.22) 0%, rgba(59,130,246,0.1) 46%, transparent 76%)"
+const DEFAULT_AURA_LIGHT =
+  "radial-gradient(circle, rgba(254,215,170,0.42) 0%, rgba(251,146,60,0.12) 48%, transparent 76%)"
 
-export function HeroCharacter() {
+export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
   const reduceMotion = useReducedMotion()
   const containerRef = useRef<HTMLDivElement>(null)
   const reactionTimerRef = useRef<number | null>(null)
@@ -284,17 +286,25 @@ export function HeroCharacter() {
         {activeMessage ?? ""}
       </span>
 
-      {/* Soft moonlit ambient aura (kept subtle so it blends naturally into the night sky) */}
+      {/* Soft moonlit / sunrise ambient aura */}
       <motion.div
         aria-hidden="true"
         initial={false}
         animate={{
-          opacity: isReacting ? 0.78 : 0.4,
+          opacity: isReacting ? 0.78 : isLight ? 0.52 : 0.4,
           scale: isReacting ? 1.04 : 0.98,
         }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        style={{ background: activeReaction ? activeReaction.aura : DEFAULT_AURA }}
-        className="pointer-events-none absolute left-1/2 top-[28%] h-[58%] w-[84%] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen transition-[background] duration-500 will-change-transform"
+        style={{
+          background: activeReaction
+            ? activeReaction.aura
+            : isLight
+              ? DEFAULT_AURA_LIGHT
+              : DEFAULT_AURA_DARK,
+        }}
+        className={`pointer-events-none absolute left-1/2 top-[28%] h-[58%] w-[84%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background] duration-500 will-change-transform ${
+          isLight ? "mix-blend-soft-light" : "mix-blend-screen"
+        }`}
       />
 
       {/* Pointer-following 2.5D head/torso tracking wrapper */}
@@ -479,15 +489,21 @@ export function HeroCharacter() {
                 : { opacity: 0, scale: 0.98, transition: { duration: 0.08 } }
             }
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute bottom-[calc(100%+16px)] left-1/2 z-40 w-[min(calc(100vw-2.5rem),256px)] -translate-x-1/2 rounded-2xl border border-white/80 bg-[#F8FAFC] px-4 py-2.5 text-center shadow-[0_10px_28px_rgba(2,6,23,0.42)] lg:bottom-auto lg:left-[calc(78%+30px)] lg:top-[18%] lg:w-max lg:max-w-[248px] lg:translate-x-0 lg:text-left"
+            className={`pointer-events-none absolute bottom-[calc(100%+16px)] left-1/2 z-40 w-[min(calc(100vw-2.5rem),256px)] -translate-x-1/2 rounded-2xl border px-4 py-2.5 text-center shadow-[0_10px_28px_rgba(2,6,23,0.32)] lg:bottom-auto lg:left-[calc(78%+30px)] lg:top-[18%] lg:w-max lg:max-w-[248px] lg:translate-x-0 lg:text-left ${
+              isLight
+                ? "border-[#0F172A]/15 bg-[#0F172A] text-[#F8FAFC]"
+                : "border-white/80 bg-[#F8FAFC] text-[#0F172A]"
+            }`}
           >
             {/* Simple matching tail (points down on mobile/tablet, left on desktop) */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-[5px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-[#F8FAFC] lg:-left-[5px] lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0"
+              className={`pointer-events-none absolute -bottom-[5px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 lg:-left-[5px] lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 ${
+                isLight ? "bg-[#0F172A]" : "bg-[#F8FAFC]"
+              }`}
             />
 
-            <p className="relative text-[13px] font-medium leading-snug text-[#0F172A] sm:text-[13.5px]">
+            <p className="relative text-[13px] font-medium leading-snug sm:text-[13.5px]">
               {activeMessage}
             </p>
           </motion.div>
@@ -508,11 +524,17 @@ export function HeroCharacter() {
                   : { opacity: 0, scale: 0.98, transition: { duration: 0.08 } }
               }
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute bottom-[calc(100%+16px)] left-1/2 z-40 w-max -translate-x-1/2 whitespace-nowrap rounded-full border border-white/80 bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-medium text-[#0F172A] shadow-[0_8px_22px_rgba(2,6,23,0.4)] lg:bottom-auto lg:left-[calc(78%+30px)] lg:top-[20%] lg:translate-x-0"
+              className={`pointer-events-none absolute bottom-[calc(100%+16px)] left-1/2 z-40 w-max -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium shadow-[0_8px_22px_rgba(2,6,23,0.3)] lg:bottom-auto lg:left-[calc(78%+30px)] lg:top-[20%] lg:translate-x-0 ${
+                isLight
+                  ? "border-[#0F172A]/15 bg-[#0F172A] text-[#F8FAFC]"
+                  : "border-white/80 bg-[#F8FAFC] text-[#0F172A]"
+              }`}
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-[4px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-[#F8FAFC] lg:-left-[4px] lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0"
+                className={`pointer-events-none absolute -bottom-[4px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 lg:-left-[4px] lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 ${
+                  isLight ? "bg-[#0F172A]" : "bg-[#F8FAFC]"
+                }`}
               />
               <span className="relative">Klik untuk sapa</span>
             </motion.div>
