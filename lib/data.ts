@@ -55,7 +55,11 @@ export const heroPhrases: HeroPhrase[] = [
   { verb: "MENGUJI", accent: "kualitas sistem." },
 ]
 
-export type ProjectCategory = "Web App" | "Backend & QA" | "UI & Frontend"
+export type ProjectCategory =
+  | "Web App"
+  | "Backend & QA"
+  | "UI & Frontend"
+  | "Mobile"
 
 export type Project = {
   id: string
@@ -95,17 +99,41 @@ export type ProcessStep = {
 
 export type ToolKey =
   | "figma"
+  | "canva"
+  | "shadcn"
+  | "framer"
   | "react"
   | "nextjs"
   | "typescript"
   | "tailwind"
+  | "vite"
+  | "reactrouter"
+  | "axios"
+  | "leaflet"
+  | "recharts"
+  | "flutter"
+  | "dart"
   | "laravel"
   | "php"
-  | "mongodb"
   | "nodejs"
+  | "express"
+  | "prisma"
+  | "mongodb"
+  | "mysql"
+  | "sqlite"
+  | "jwt"
+  | "s3"
+  | "python"
+  | "pytorch"
+  | "gemini"
   | "jest"
-  | "vite"
-  | "canva"
+  | "phpunit"
+  | "docker"
+  | "vercel"
+  | "git"
+  | "ooxml"
+  | "jspdf"
+  | "cpp"
   | "word"
 
 export type SoftwareTool = {
@@ -133,19 +161,86 @@ export type IntentShortcut = {
   accent: string
 }
 
-// Semua data proyek bersumber dari informasi asli milik Anhar.
+// Semua data proyek bersumber dari informasi asli & repo publik GitHub milik Anhar.
 export const projects: Project[] = [
   {
+    id: "swms",
+    title: "SWMS — Smart Waste Management System",
+    shortTitle: "SWMS",
+    role: "Fullstack Developer · Technical Coding Test Bilcode Technology",
+    category: "Web App",
+    accent: "#0D9488",
+    impactBadge: "49 PHPUnit Pass",
+    desc: "Sistem pengelolaan sampah cerdas dengan web admin & warga berbasis Laravel, aplikasi mobile Flutter, serta microservice Computer Vision Python (PyTorch MobileNetV3 Small) untuk klasifikasi sampah otomatis.",
+    highlights: [
+      "Autentikasi berbasis role (Admin & Warga) dengan Sanctum",
+      "Microservice ML Python (/predict) berbasis PyTorch MobileNetV3",
+      "Dockerized & dilengkapi 49 automated test PHPUnit lulus",
+    ],
+    stack: [
+      "Laravel 11/13",
+      "Python 3.12",
+      "PyTorch",
+      "Flutter",
+      "Sanctum",
+      "AWS S3",
+      "Docker",
+      "PHPUnit",
+    ],
+    repoUrl: "https://github.com/anhrxf/project-SWMS",
+  },
+  {
+    id: "rapilaporan",
+    title: "RapiLaporan — DOCX Format Checker",
+    shortTitle: "RapiLaporan",
+    role: "Fullstack Web Developer · Aplikasi Web Produktivitas",
+    category: "Web App",
+    accent: "#2563EB",
+    impactBadge: "Live · OOXML & AI",
+    desc: "Aplikasi Next.js untuk mengaudit dan memperbaiki format dokumen akademik .docx secara deterministik langsung pada struktur OOXML, lengkap dengan pratinjau before/after, ekspor PDF, dan asisten AI Gemini.",
+    highlights: [
+      "Audit margin, font, spasi, heading, tabel & daftar pustaka",
+      "Perbaikan otomatis OOXML dengan undo/redo & ekspor PDF",
+      "Integrasi Gemini API untuk parafrase, audit & tanya sidang",
+    ],
+    stack: [
+      "Next.js 16",
+      "TypeScript",
+      "Tailwind v4",
+      "JSZip",
+      "docx-preview",
+      "jsPDF",
+      "Recharts",
+      "Gemini API",
+    ],
+    demoUrl: "https://ceklaporan.vercel.app",
+    repoUrl: "https://github.com/anhrxf/docx-format-checker",
+  },
+  {
     id: "sibanjir",
-    title: "SiBanjir",
+    title: "SiBanjir Palembang",
     shortTitle: "SiBanjir",
     role: "Proyek kelompok · Mata kuliah Rekayasa Perangkat Lunak",
     category: "Backend & QA",
-    accent: "#2563EB",
+    accent: "#1D4ED8",
     impactBadge: "59 Test Case",
-    desc: "Sistem pelaporan banjir untuk BPBD Kota Palembang agar laporan warga masuk ke satu platform terpusat dan mudah ditindaklanjuti. Dilengkapi dokumentasi pengujian menyeluruh.",
-    highlights: ["59 test case terdokumentasi", "4 skenario end-to-end", "Unit test report dengan Jest"],
-    stack: ["Node.js", "Jest", "Test Plan", "Unit Test"],
+    desc: "Platform pelaporan dan pemantauan banjir untuk BPBD Kota Palembang berbasis peta interaktif (Leaflet), rute aman, backend Express + Prisma ORM, serta dokumentasi pengujian menyeluruh.",
+    highlights: [
+      "59 test case terdokumentasi & 4 skenario end-to-end (Jest)",
+      "Peta interaktif banjir, map picker laporan & navigasi rute aman",
+      "REST API Express + TypeScript + Prisma ORM + JWT auth",
+    ],
+    stack: [
+      "Next.js 15",
+      "Leaflet",
+      "Express",
+      "TypeScript",
+      "Prisma ORM",
+      "JWT",
+      "Jest",
+      "Node.js",
+    ],
+    repoUrl: "https://github.com/anhrxf/Project_SIBanjir_fe",
   },
   {
     id: "sipp",
@@ -155,9 +250,22 @@ export const projects: Project[] = [
     category: "Web App",
     accent: "#4F46E5",
     impactBadge: "QR E-Tiket",
-    desc: "Proposal aplikasi web pemesanan tiket travel antarkota tanpa konfirmasi manual. Mencakup pemilihan kursi, simulasi pembayaran, e-tiket QR Code, validasi driver, daftar tunggu otomatis, hingga dasbor admin.",
-    highlights: ["E-tiket & validasi QR Code", "Pemilihan kursi & auto waitlist", "Dasbor admin & status driver"],
-    stack: ["Laravel 13", "PHP 8.3", "MongoDB", "Blade", "Tailwind CSS", "Alpine.js", "QR Code"],
+    desc: "Aplikasi web pemesanan tiket travel antarkota tanpa konfirmasi manual. Mencakup pemilihan kursi, simulasi pembayaran, e-tiket QR Code, validasi driver, daftar tunggu otomatis, hingga dasbor admin.",
+    highlights: [
+      "E-tiket & validasi QR Code",
+      "Pemilihan kursi & auto waitlist",
+      "Dasbor admin & status driver",
+    ],
+    stack: [
+      "Laravel 13",
+      "PHP 8.3",
+      "MongoDB",
+      "Blade",
+      "Tailwind CSS",
+      "Alpine.js",
+      "QR Code",
+    ],
+    repoUrl: "https://github.com/anhrxf/Project_SIPP",
   },
   {
     id: "sapakampus",
@@ -166,41 +274,106 @@ export const projects: Project[] = [
     role: "Proyek aplikasi web",
     category: "UI & Frontend",
     accent: "#06B6D4",
-    impactBadge: "Analisis Lokal",
-    desc: "Aplikasi web untuk membantu mahasiswa berlatih menyusun pesan yang sopan kepada dosen, dilengkapi analisis struktur pesan lokal, saran diksi, template akademik, dan panduan etika komunikasi.",
-    highlights: ["Analisis pesan berbasis aturan lokal", "Saran diksi & template akademik", "Panduan etika komunikasi dosen"],
+    impactBadge: "Live · Lokal",
+    desc: "Aplikasi web untuk membantu mahasiswa berlatih menyusun pesan yang sopan kepada dosen, dilengkapi analisis struktur lokal, simulasi balasan 4 persona dosen fiktif, template akademik, dan panduan etika.",
+    highlights: [
+      "Analisis pesan lokal (tidak dikirim ke server luar)",
+      "Simulasi balasan dari 4 persona dosen fiktif",
+      "Template pesan akademik & panduan etika komunikasi",
+    ],
     stack: ["React", "TypeScript", "Vite"],
+    demoUrl: "https://project-sapa-kampus.vercel.app",
+    repoUrl: "https://github.com/anhrxf/Project_SapaKampus",
+  },
+  {
+    id: "jelajahpasar",
+    title: "Jelajah Pasar Tradisional",
+    shortTitle: "Jelajah Pasar",
+    role: "Proyek aplikasi mobile · Flutter",
+    category: "Mobile",
+    accent: "#D97706",
+    impactBadge: "Flutter Multi-OS",
+    desc: "Aplikasi mobile lintas platform berbasis Flutter dan Dart untuk eksplorasi pasar tradisional, disusun dengan state management Provider, penyimpanan lokal, caching gambar, dan pemilih foto perangkat.",
+    highlights: [
+      "State management terstruktur menggunakan Provider",
+      "Penyimpanan preferensi lokal & cached network image",
+      "Integrasi image picker & struktur multi-platform Flutter",
+    ],
+    stack: [
+      "Flutter",
+      "Dart",
+      "Provider",
+      "Shared Preferences",
+      "Cached Network Image",
+      "Image Picker",
+    ],
+    repoUrl: "https://github.com/anhrxf/Jelajah-Pasar-Tradisional",
+  },
+  {
+    id: "katalogstreaming",
+    title: "Katalog Streaming — Frontend",
+    shortTitle: "Katalog Streaming",
+    role: "Proyek frontend web · React + Vite",
+    category: "UI & Frontend",
+    accent: "#6366F1",
+    impactBadge: "Live · SPA",
+    desc: "Antarmuka web SPA (Single Page Application) untuk konsumsi API Katalog Streaming, dibangun dengan React, Vite, navigasi React Router, dan integrasi HTTP menggunakan Axios.",
+    highlights: [
+      "Arsitektur SPA responsif dengan React Router",
+      "Koneksi proxy /api & konsumsi data via Axios",
+      "Sudah ter-deploy live di Vercel",
+    ],
+    stack: ["React", "Vite", "Axios", "React Router", "JavaScript", "CSS"],
+    demoUrl: "https://2428240158-frontend.vercel.app",
+    repoUrl: "https://github.com/anhrxf/2428240158-frontend",
+  },
+  {
+    id: "kapalwisata",
+    title: "REST API Kapal Wisata Sungai",
+    shortTitle: "API Kapal Wisata",
+    role: "Backend Developer · Proyek UTS PAW II (Topik 35)",
+    category: "Backend & QA",
+    accent: "#0891B2",
+    impactBadge: "Express 5 · API",
+    desc: "Layanan REST API Express 5 dan MongoDB untuk mengelola data operasional kapal wisata sungai dan dermaga, lengkap dengan seeding data awal, proteksi x-api-key, JWT, dan skrip pengujian Node.",
+    highlights: [
+      "Model relasional Kapal (/kapal) & Dermaga (/dermaga)",
+      "Proteksi endpoint tulis dengan header x-api-key, JWT & bcrypt",
+      "Dilengkapi seeding data & Node built-in test runner",
+    ],
+    stack: ["Express 5", "MongoDB", "Mongoose", "JWT", "bcrypt", "Node Test"],
+    repoUrl: "https://github.com/anhrxf/UTS-PAW2-2428240158",
   },
 ]
 
 export const intentShortcuts: IntentShortcut[] = [
   {
-    id: "ui",
-    label: "UI & Frontend",
-    sub: "Antarmuka & interaksi web",
-    filter: "UI & Frontend",
-    accent: "#06B6D4",
-  },
-  {
     id: "webapp",
     label: "Web & Fullstack",
-    sub: "Sistem informasi & backend",
+    sub: "SWMS, RapiLaporan & SIPP",
     filter: "Web App",
     accent: "#4F46E5",
   },
   {
+    id: "ui",
+    label: "UI & Frontend",
+    sub: "SapaKampus & Streaming UI",
+    filter: "UI & Frontend",
+    accent: "#06B6D4",
+  },
+  {
     id: "qa",
     label: "Backend & QA",
-    sub: "Test plan & unit testing",
+    sub: "SiBanjir & REST API",
     filter: "Backend & QA",
     accent: "#2563EB",
   },
   {
-    id: "all",
-    label: "Lihat Semua",
-    sub: "Jelajahi seluruh karya",
-    filter: "Semua",
-    accent: "#0EA5E9",
+    id: "mobile",
+    label: "Mobile App",
+    sub: "Flutter & Dart",
+    filter: "Mobile",
+    accent: "#D97706",
   },
 ]
 
@@ -210,24 +383,94 @@ export const skills: SkillGroup[] = [
     subtitle: "UI & Interaction",
     desc: "Merancang antarmuka dan alur pengguna agar mudah dipahami: dari wireframe, prototype, sampai sistem visual yang konsisten.",
     outputFocus: "Wireframe, Prototype & Design System",
-    items: ["UI Design", "Wireframing", "Prototyping", "Design System", "Figma"],
+    items: ["UI Design", "Wireframing", "Prototyping", "Design System", "Figma", "Canva"],
     accent: "#3B82F6",
   },
   {
-    name: "Web Developer",
-    subtitle: "Frontend & Fullstack",
-    desc: "Membangun website responsif dari desain sampai berjalan mulus di browser, dengan kode yang rapi, terstruktur, dan mudah dirawat.",
-    outputFocus: "Antarmuka Responsif & Web App",
-    items: ["HTML & CSS", "JavaScript & TypeScript", "React & Next.js", "Tailwind CSS"],
+    name: "Frontend & Web",
+    subtitle: "React · Next.js · Motion",
+    desc: "Membangun antarmuka web responsif dan interaktif dengan animasi halus, peta interaktif, visualisasi data, dan komponen aksesibel.",
+    outputFocus: "Web App Responsif & Interaktif",
+    items: [
+      "HTML & CSS",
+      "JavaScript & TypeScript",
+      "React & Next.js",
+      "Tailwind CSS",
+      "Vite & React Router",
+      "Axios",
+      "Framer Motion",
+      "shadcn/ui",
+      "Leaflet",
+      "Recharts",
+    ],
+    accent: "#06B6D4",
+  },
+  {
+    name: "Backend & Database",
+    subtitle: "REST API · Auth · ORM",
+    desc: "Merancang layanan backend, autentikasi berbasis role/token, manajemen berkas, serta skema basis data relasional maupun NoSQL.",
+    outputFocus: "REST API, Auth & Arsitektur Data",
+    items: [
+      "Laravel 11/13",
+      "PHP 8.3",
+      "Node.js",
+      "Express.js",
+      "Prisma ORM",
+      "MongoDB & Mongoose",
+      "MySQL & SQLite",
+      "JWT & Sanctum",
+      "Multer & AWS S3",
+    ],
     accent: "#4F46E5",
   },
   {
-    name: "Tools & Produktivitas",
-    subtitle: "Workflow & Docs",
-    desc: "Terbiasa menggunakan tools dokumen dan visual untuk menyusun proposal teknis, test plan, presentasi, dan aset komunikasi proyek.",
-    outputFocus: "Proposal, Test Plan & Materi Visual",
-    items: ["Microsoft Word", "Canva", "Dokumentasi QA", "Presentasi Visual"],
-    accent: "#06B6D4",
+    name: "Mobile Development",
+    subtitle: "Flutter · Cross-Platform",
+    desc: "Mengembangkan aplikasi mobile lintas platform dengan state management terstruktur, penyimpanan lokal, caching gambar, dan kamera.",
+    outputFocus: "Aplikasi Flutter Multi-Platform",
+    items: [
+      "Flutter",
+      "Dart",
+      "Provider",
+      "Shared Preferences",
+      "Cached Network Image",
+      "Image Picker",
+    ],
+    accent: "#38BDF8",
+  },
+  {
+    name: "AI, ML & Dokumen",
+    subtitle: "Python · Vision · OOXML",
+    desc: "Mengintegrasikan model computer vision, layanan LLM untuk audit dan asisten cerdas, serta pengolahan otomatis dokumen akademik.",
+    outputFocus: "ML Microservice, AI & Mesin .docx",
+    items: [
+      "Python 3.12",
+      "PyTorch (MobileNetV3)",
+      "Computer Vision API",
+      "Gemini API",
+      "OOXML / .docx (JSZip)",
+      "docx-preview",
+      "jsPDF",
+    ],
+    accent: "#818CF8",
+  },
+  {
+    name: "Testing, DevOps & Workflow",
+    subtitle: "QA · Deploy · Dokumentasi",
+    desc: "Menjaga kualitas aplikasi lewat pengujian otomatis, regression test, kontainerisasi, deployment cloud, dan dokumentasi teknis yang rapi.",
+    outputFocus: "Test Suite, Deployment & Proposal",
+    items: [
+      "Jest",
+      "PHPUnit",
+      "Node Test Runner",
+      "Regression Testing",
+      "Docker",
+      "Vercel",
+      "Git & GitHub",
+      "C++",
+      "Microsoft Word",
+    ],
+    accent: "#10B981",
   },
 ]
 
@@ -272,10 +515,11 @@ export const processSteps: ProcessStep[] = [
 
 export const primaryRoleTags = [
   "UI Design",
-  "Wireframing",
-  "Prototyping",
-  "Web Development",
-  "Backend Developer",
+  "Frontend Web",
+  "Fullstack Developer",
+  "Backend & REST API",
+  "Mobile (Flutter)",
+  "AI & ML Integration",
   "QA & Testing",
 ]
 
@@ -289,17 +533,41 @@ export const softSkills = [
 
 export const softwareTools: SoftwareTool[] = [
   { key: "figma", name: "Figma", group: "UI Design", color: "#38BDF8" },
+  { key: "canva", name: "Canva", group: "Visual", color: "#2DD4BF" },
+  { key: "shadcn", name: "shadcn/ui", group: "UI System", color: "#E2E8F0" },
+  { key: "framer", name: "Framer Motion", group: "Motion", color: "#F472B6" },
   { key: "react", name: "React", group: "Frontend", color: "#61DAFB" },
   { key: "nextjs", name: "Next.js", group: "Framework", color: "#E2E8F0" },
   { key: "typescript", name: "TypeScript", group: "Language", color: "#3B82F6" },
   { key: "tailwind", name: "Tailwind CSS", group: "Styling", color: "#22D3EE" },
   { key: "vite", name: "Vite", group: "Build Tool", color: "#A78BFA" },
-  { key: "laravel", name: "Laravel 13", group: "Backend", color: "#F87171" },
+  { key: "reactrouter", name: "React Router", group: "Frontend", color: "#F87171" },
+  { key: "axios", name: "Axios", group: "HTTP Client", color: "#818CF8" },
+  { key: "leaflet", name: "Leaflet", group: "Maps", color: "#4ADE80" },
+  { key: "recharts", name: "Recharts", group: "Data Viz", color: "#38BDF8" },
+  { key: "flutter", name: "Flutter", group: "Mobile", color: "#38BDF8" },
+  { key: "dart", name: "Dart", group: "Mobile", color: "#0EA5E9" },
+  { key: "laravel", name: "Laravel 11/13", group: "Backend", color: "#F87171" },
   { key: "php", name: "PHP 8.3", group: "Backend", color: "#818CF8" },
-  { key: "mongodb", name: "MongoDB", group: "Database", color: "#34D399" },
   { key: "nodejs", name: "Node.js", group: "Runtime", color: "#4ADE80" },
+  { key: "express", name: "Express.js", group: "Backend", color: "#CBD5E1" },
+  { key: "prisma", name: "Prisma ORM", group: "Database", color: "#2DD4BF" },
+  { key: "mongodb", name: "MongoDB", group: "Database", color: "#34D399" },
+  { key: "mysql", name: "MySQL", group: "Database", color: "#60A5FA" },
+  { key: "sqlite", name: "SQLite", group: "Database", color: "#93C5FD" },
+  { key: "jwt", name: "JWT & Sanctum", group: "Auth", color: "#FBBF24" },
+  { key: "s3", name: "AWS S3", group: "Storage", color: "#FB923C" },
+  { key: "python", name: "Python 3.12", group: "AI & ML", color: "#FACC15" },
+  { key: "pytorch", name: "PyTorch", group: "AI & ML", color: "#F97316" },
+  { key: "gemini", name: "Gemini API", group: "AI & ML", color: "#60A5FA" },
   { key: "jest", name: "Jest", group: "Testing", color: "#FB7185" },
-  { key: "canva", name: "Canva", group: "Visual", color: "#2DD4BF" },
+  { key: "phpunit", name: "PHPUnit", group: "Testing", color: "#818CF8" },
+  { key: "docker", name: "Docker", group: "DevOps", color: "#38BDF8" },
+  { key: "vercel", name: "Vercel", group: "Deploy", color: "#F1F5F9" },
+  { key: "git", name: "Git & GitHub", group: "VCS", color: "#F87171" },
+  { key: "ooxml", name: "OOXML / .docx", group: "Docs", color: "#60A5FA" },
+  { key: "jspdf", name: "jsPDF", group: "Docs", color: "#FB7185" },
+  { key: "cpp", name: "C++", group: "Language", color: "#60A5FA" },
   { key: "word", name: "MS Word", group: "Docs", color: "#60A5FA" },
 ]
 
@@ -373,10 +641,11 @@ export const journeyMilestones: JourneyItem[] = [
 export const marqueeRoles = [
   "UI/UX DESIGN",
   "WEB DEVELOPMENT",
-  "DESIGN SYSTEMS",
-  "PROTOTYPING",
+  "FLUTTER & DART",
+  "LARAVEL & EXPRESS",
   "NEXT.JS & REACT",
-  "TAILWIND CSS",
+  "AI & PYTORCH",
+  "DOCKER & VERCEL",
   "TESTING & QA",
   "SISTEM INFORMASI",
 ]

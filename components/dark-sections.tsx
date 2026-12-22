@@ -13,29 +13,55 @@ import {
 import {
   ArrowDown,
   ArrowUpRight,
+  BarChart3,
   ChevronDown,
+  Cloud,
   Code2,
+  Cpu,
+  Database,
   Download,
+  FileCode2,
   FileText,
+  FlaskConical,
   FolderOpen,
   Layers,
   Mail,
   Palette,
   RotateCw,
+  Smartphone,
   Wrench,
 } from "lucide-react"
 import { FaGithub, FaInstagram } from "react-icons/fa"
 import {
+  SiAxios,
+  SiCplusplus,
+  SiDart,
+  SiDocker,
+  SiExpress,
   SiFigma,
+  SiFlutter,
+  SiFramer,
+  SiGit,
+  SiGooglegemini,
   SiJest,
+  SiJsonwebtokens,
   SiLaravel,
+  SiLeaflet,
   SiMongodb,
+  SiMysql,
   SiNextdotjs,
   SiNodedotjs,
   SiPhp,
+  SiPrisma,
+  SiPython,
+  SiPytorch,
   SiReact,
+  SiReactrouter,
+  SiShadcnui,
+  SiSqlite,
   SiTailwindcss,
   SiTypescript,
+  SiVercel,
   SiVite,
   SiWhatsapp,
 } from "react-icons/si"
@@ -81,6 +107,12 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
   switch (toolKey) {
     case "figma":
       return <SiFigma {...props} />
+    case "canva":
+      return <Palette {...props} />
+    case "shadcn":
+      return <SiShadcnui {...props} />
+    case "framer":
+      return <SiFramer {...props} />
     case "react":
       return <SiReact {...props} />
     case "nextjs":
@@ -89,20 +121,62 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
       return <SiTypescript {...props} />
     case "tailwind":
       return <SiTailwindcss {...props} />
+    case "vite":
+      return <SiVite {...props} />
+    case "reactrouter":
+      return <SiReactrouter {...props} />
+    case "axios":
+      return <SiAxios {...props} />
+    case "leaflet":
+      return <SiLeaflet {...props} />
+    case "recharts":
+      return <BarChart3 {...props} />
+    case "flutter":
+      return <SiFlutter {...props} />
+    case "dart":
+      return <SiDart {...props} />
     case "laravel":
       return <SiLaravel {...props} />
     case "php":
       return <SiPhp {...props} />
-    case "mongodb":
-      return <SiMongodb {...props} />
     case "nodejs":
       return <SiNodedotjs {...props} />
+    case "express":
+      return <SiExpress {...props} />
+    case "prisma":
+      return <SiPrisma {...props} />
+    case "mongodb":
+      return <SiMongodb {...props} />
+    case "mysql":
+      return <SiMysql {...props} />
+    case "sqlite":
+      return <SiSqlite {...props} />
+    case "jwt":
+      return <SiJsonwebtokens {...props} />
+    case "s3":
+      return <Cloud {...props} />
+    case "python":
+      return <SiPython {...props} />
+    case "pytorch":
+      return <SiPytorch {...props} />
+    case "gemini":
+      return <SiGooglegemini {...props} />
     case "jest":
       return <SiJest {...props} />
-    case "vite":
-      return <SiVite {...props} />
-    case "canva":
-      return <Palette {...props} />
+    case "phpunit":
+      return <FlaskConical {...props} />
+    case "docker":
+      return <SiDocker {...props} />
+    case "vercel":
+      return <SiVercel {...props} />
+    case "git":
+      return <SiGit {...props} />
+    case "ooxml":
+      return <FileCode2 {...props} />
+    case "jspdf":
+      return <FileText {...props} />
+    case "cpp":
+      return <SiCplusplus {...props} />
     case "word":
       return <FileText {...props} />
   }
@@ -773,24 +847,51 @@ export function AboutSection() {
 
 const TOOL_FILTER_TABS = [
   "Semua",
-  "Design & Visual",
-  "Frontend",
+  "Design & Frontend",
+  "Mobile",
   "Backend & DB",
-  "Testing & Docs",
+  "AI & ML",
+  "Testing & DevOps",
 ] as const
 
 type ToolFilter = (typeof TOOL_FILTER_TABS)[number]
 
 function matchesToolFilter(group: string, filter: ToolFilter): boolean {
   if (filter === "Semua") return true
-  if (filter === "Design & Visual") return group === "UI Design" || group === "Visual"
-  if (filter === "Frontend") {
-    return group === "Frontend" || group === "Framework" || group === "Language" || group === "Styling" || group === "Build Tool"
+  if (filter === "Design & Frontend") {
+    return (
+      group === "UI Design" ||
+      group === "Visual" ||
+      group === "UI System" ||
+      group === "Motion" ||
+      group === "Frontend" ||
+      group === "Framework" ||
+      group === "Styling" ||
+      group === "Build Tool" ||
+      group === "HTTP Client" ||
+      group === "Maps" ||
+      group === "Data Viz"
+    )
   }
+  if (filter === "Mobile") return group === "Mobile"
   if (filter === "Backend & DB") {
-    return group === "Backend" || group === "Database" || group === "Runtime"
+    return (
+      group === "Backend" ||
+      group === "Database" ||
+      group === "Runtime" ||
+      group === "Auth" ||
+      group === "Storage"
+    )
   }
-  return group === "Testing" || group === "Docs"
+  if (filter === "AI & ML") return group === "AI & ML"
+  return (
+    group === "Testing" ||
+    group === "DevOps" ||
+    group === "Deploy" ||
+    group === "VCS" ||
+    group === "Docs" ||
+    group === "Language"
+  )
 }
 
 export function SkillsAndJourneySection() {
@@ -803,7 +904,7 @@ export function SkillsAndJourneySection() {
   })
   const lineScale = useTransform(scrollYProgress, [0, 1], [0.08, 1])
 
-  const skillIcons = [Palette, Code2, Wrench]
+  const skillIcons = [Palette, Code2, Database, Smartphone, Cpu, Wrench]
   const marqueeTools = [...softwareTools, ...softwareTools]
   const visibleTools = softwareTools.filter((t) => matchesToolFilter(t.group, toolFilter))
 
@@ -1001,7 +1102,7 @@ export function SkillsAndJourneySection() {
                 {projects.length} Proyek
               </p>
               <p className="mt-1.5 text-xs text-[#E0E7FF]">
-                UI Design, Web App &amp; QA Testing
+                Design, Fullstack, Mobile, AI &amp; QA
               </p>
             </div>
           </SpotlightCard>
@@ -1023,8 +1124,8 @@ export function SkillsAndJourneySection() {
           </SpotlightCard>
         </div>
 
-        {/* Balanced Core 3-column Skills Bento Grid */}
-        <div className="grid gap-5 md:grid-cols-3">
+        {/* Balanced Core 6-card Skills Bento Grid (3x2 desktop, 2x3 tablet, 1 col mobile) */}
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {skills.map((skill, idx) => {
             const Icon = skillIcons[idx % skillIcons.length]
             return (
@@ -1178,29 +1279,29 @@ function GlassFoldersShowcase() {
     {
       count: `${projects.length}`,
       label: "Proyek",
-      sub: "SiBanjir · SIPP · SapaKampus",
+      sub: "SWMS · RapiLaporan · SiBanjir · +5",
       href: "#proyek",
       color: "#2563EB",
       icon: FolderOpen,
-      sheets: ["SiBanjir", "SIPP Travel", "SapaKampus"],
+      sheets: ["SWMS", "RapiLaporan", "SiBanjir"],
     },
     {
       count: `${skills.length}`,
       label: "Bidang Keahlian",
-      sub: "Design · Web Dev · Tools",
+      sub: "Design · Fullstack · Mobile · AI",
       href: "#keahlian",
       color: "#4F46E5",
       icon: Layers,
-      sheets: ["UI Design", "Frontend", "Workflow"],
+      sheets: ["Fullstack", "Flutter", "AI & ML"],
     },
     {
       count: `${allTechItems.length}`,
       label: "Teknologi & Tools",
-      sub: "Figma · React · Laravel · Jest",
+      sub: "Next.js · Laravel · Flutter · PyTorch",
       href: "#keahlian",
       color: "#06B6D4",
       icon: Code2,
-      sheets: ["Next.js", "TypeScript", "Laravel 13"],
+      sheets: ["Next.js", "Laravel", "PyTorch"],
     },
   ]
 

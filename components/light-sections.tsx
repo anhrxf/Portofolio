@@ -8,15 +8,20 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Cpu,
   Download,
   ExternalLink,
+  FileCheck2,
+  Film,
   Mail,
   MessageSquare,
   QrCode,
   Send,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Trash2,
+  Waypoints,
   X,
 } from "lucide-react"
 import { FaGithub, FaInstagram } from "react-icons/fa"
@@ -118,12 +123,75 @@ function ProjectPreviewArt({
 }) {
   const headerPad = inModal ? "pr-12" : ""
 
+  if (project.id === "swms") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#041A16] via-[#065F46] to-[#0D9488] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <Cpu size={12} aria-hidden /> ML + FULLSTACK
+          </span>
+          <span className="font-mono text-[10px] text-[#99F6E4]">Bilcode Test</span>
+        </div>
+
+        <div className="my-auto grid grid-cols-2 gap-2.5 pt-3">
+          <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-display text-2xl font-bold leading-none">49</p>
+            <p className="mt-1 text-[10px] text-[#CCFBF1]">PHPUnit Passed</p>
+          </div>
+          <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-display text-2xl font-bold leading-none">CV</p>
+            <p className="mt-1 text-[10px] text-[#CCFBF1]">MobileNetV3</p>
+          </div>
+        </div>
+
+        <p className="font-mono text-[10px] text-[#99F6E4]">
+          Laravel · Python · Flutter · Docker
+        </p>
+      </div>
+    )
+  }
+
+  if (project.id === "rapilaporan") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0B1228] via-[#1E3A8A] to-[#2563EB] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <FileCheck2 size={12} aria-hidden /> DOCX CHECKER
+          </span>
+          <span className="font-mono text-[10px] text-[#BFDBFE]">Live</span>
+        </div>
+
+        <div className="my-auto space-y-2 rounded-xl border border-white/16 bg-white/10 p-3.5 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-[10px] text-[#DBEAFE]">
+            <span>Audit &amp; Fix OOXML</span>
+            <span className="font-mono font-semibold text-white">Before / After</span>
+          </div>
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-full rounded-full bg-white/18">
+              <div className="h-full w-11/12 rounded-full bg-[#93C5FD]" />
+            </div>
+            <div className="h-1.5 w-4/5 rounded-full bg-white/18">
+              <div className="h-full w-3/4 rounded-full bg-[#67E8F9]" />
+            </div>
+          </div>
+          <p className="text-[10px] text-white/85">
+            Margin · Font · Spasi · PDF · Gemini AI
+          </p>
+        </div>
+
+        <p className="font-mono text-[10px] text-[#BFDBFE]">
+          Next.js 16 · JSZip · Gemini API
+        </p>
+      </div>
+    )
+  }
+
   if (project.id === "sibanjir") {
     return (
       <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#07152E] via-[#0E2656] to-[#1D4ED8] p-5 text-white">
         <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
-            <ShieldCheck size={12} aria-hidden /> QA TEST REPORT
+            <ShieldCheck size={12} aria-hidden /> PETA + QA REPORT
           </span>
           <span className="font-mono text-[10px] text-[#BFDBFE]">BPBD Palembang</span>
         </div>
@@ -141,7 +209,7 @@ function ProjectPreviewArt({
 
         <div className="mt-2 flex items-center gap-2 rounded-lg bg-[#051024]/55 px-3 py-1.5 font-mono text-[10px] text-[#86EFAC]">
           <CheckCircle2 size={12} aria-hidden />
-          <span>Jest · Node.js · Unit Test Report</span>
+          <span>Next.js · Leaflet · Prisma · Jest</span>
         </div>
       </div>
     )
@@ -185,19 +253,123 @@ function ProjectPreviewArt({
     )
   }
 
+  if (project.id === "jelajahpasar") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#1C140D] via-[#78350F] to-[#D97706] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <Smartphone size={12} aria-hidden /> MOBILE APP
+          </span>
+          <span className="font-mono text-[10px] text-[#FDE68A]">Multi-OS</span>
+        </div>
+
+        <div className="my-auto flex items-center gap-3 rounded-xl border border-white/18 bg-white/10 p-3.5 backdrop-blur-sm">
+          <div className="grid h-14 w-9 shrink-0 grid-rows-3 gap-1 rounded-lg border border-white/35 bg-[#1C140D]/55 p-1.5">
+            <span className="rounded-sm bg-[#FDE68A]/75" />
+            <span className="rounded-sm bg-white/35" />
+            <span className="rounded-sm bg-white/20" />
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#FDE68A]">
+              Arsitektur Flutter
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {["Provider", "Cache", "Image Picker"].map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded bg-white/16 px-2 py-0.5 text-[10px] font-semibold"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p className="font-mono text-[10px] text-[#FDE68A]">
+          Flutter · Dart · Android / iOS / Web
+        </p>
+      </div>
+    )
+  }
+
+  if (project.id === "katalogstreaming") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#120B24] via-[#312E81] to-[#6366F1] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <Film size={12} aria-hidden /> STREAMING UI
+          </span>
+          <span className="font-mono text-[10px] text-[#C7D2FE]">Live</span>
+        </div>
+
+        <div className="my-auto grid grid-cols-3 gap-2 pt-2">
+          {["Catalog", "Detail", "API Sync"].map((item, i) => (
+            <div
+              key={item}
+              className="flex h-16 flex-col justify-end rounded-lg border border-white/18 bg-white/10 p-2 backdrop-blur-sm"
+            >
+              <span
+                className="mb-auto h-1.5 rounded-full bg-[#C7D2FE]/70"
+                style={{ width: `${62 + i * 14}%` }}
+              />
+              <span className="text-[10px] font-semibold text-white/90">{item}</span>
+            </div>
+          ))}
+        </div>
+
+        <p className="font-mono text-[10px] text-[#C7D2FE]">
+          React · Vite · Axios · React Router
+        </p>
+      </div>
+    )
+  }
+
+  if (project.id === "kapalwisata") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#061822] via-[#0F4C5C] to-[#0891B2] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <Waypoints size={12} aria-hidden /> REST API
+          </span>
+          <span className="font-mono text-[10px] text-[#A5F3FC]">Topik 35</span>
+        </div>
+
+        <div className="my-auto space-y-1.5 rounded-xl border border-white/18 bg-[#04131B]/55 p-3 font-mono text-[10px] backdrop-blur-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-[#67E8F9]">GET /kapal</span>
+            <span className="text-white/65">public</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-[#67E8F9]">GET /dermaga</span>
+            <span className="text-white/65">public</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-[#FDE68A]">POST / PUT / DEL</span>
+            <span className="text-white/75">x-api-key</span>
+          </div>
+        </div>
+
+        <p className="font-mono text-[10px] text-[#A5F3FC]">
+          Express 5 · MongoDB · JWT · bcrypt
+        </p>
+      </div>
+    )
+  }
+
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#062436] via-[#0E4F66] to-[#06B6D4] p-5 text-white">
       <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 font-mono text-[10px] font-semibold">
           <Sparkles size={12} aria-hidden /> ETIKA PESAN
         </span>
-        <span className="font-mono text-[10px] text-[#CFFAFE]">Web App</span>
+        <span className="font-mono text-[10px] text-[#CFFAFE]">Live</span>
       </div>
 
       <div className="my-auto space-y-2 rounded-xl border border-white/18 bg-white/12 p-3.5 backdrop-blur-sm">
         <div className="flex items-center justify-between text-[10px] text-[#CFFAFE]">
           <span>Analisis Struktur</span>
-          <span className="font-mono font-semibold text-white">Lokal</span>
+          <span className="font-mono font-semibold text-white">4 Persona</span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
           <div className="h-full w-4/5 rounded-full bg-[#A5F3FC]" />
@@ -220,6 +392,7 @@ const FILTER_OPTIONS: ("Semua" | ProjectCategory)[] = [
   "Web App",
   "Backend & QA",
   "UI & Frontend",
+  "Mobile",
 ]
 
 export function ProjectsSection({
@@ -420,11 +593,18 @@ export function ProjectsSection({
             {filtered.map((project, idx) => {
               const isHighlighted = idx === safeIndex && filtered.length > 1
               return (
-                <div key={project.id} className="relative flex flex-col pt-5">
-                  {/* Vertical hanger stem + clip pin directly locking card onto the wire rail */}
+                <div
+                  key={project.id}
+                  className={`relative flex flex-col ${idx < 3 ? "lg:pt-5" : "pt-0"}`}
+                >
+                  {/* Vertical hanger stem + clip pin on the top row locking onto the wire rail */}
                   <span
                     aria-hidden="true"
-                    className={`absolute left-1/2 top-0 z-10 hidden h-7 w-4 -translate-x-1/2 rounded-sm border shadow-sm lg:flex lg:flex-col lg:items-center lg:justify-between lg:py-1 ${
+                    className={`absolute left-1/2 top-0 z-10 hidden h-7 w-4 -translate-x-1/2 rounded-sm border shadow-sm ${
+                      idx < 3
+                        ? "lg:flex lg:flex-col lg:items-center lg:justify-between lg:py-1"
+                        : "lg:hidden"
+                    } ${
                       fullDarkMode
                         ? "border-[#60A5FA]/70 bg-[#0B1633]"
                         : "border-[#071127]/55 bg-white"
@@ -554,28 +734,46 @@ export function ProjectsSection({
                           />
                         </button>
 
-                        {project.repoUrl ? (
-                          <a
-                            href={project.repoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                              fullDarkMode
-                                ? "text-[#CBD5E1] hover:text-white"
-                                : "text-[#475569] hover:text-[#071127]"
-                            }`}
-                          >
-                            <FaGithub size={14} aria-hidden /> Repo
-                          </a>
-                        ) : (
-                          <span
-                            className={`font-mono text-[10px] ${
-                              fullDarkMode ? "text-[#64748B]" : "text-[#64748B]"
-                            }`}
-                          >
-                            0{idx + 1} · Proyek
-                          </span>
-                        )}
+                        <div className="flex items-center gap-3">
+                          {project.demoUrl && (
+                            <a
+                              href={project.demoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                                fullDarkMode
+                                  ? "text-[#67E8F9] hover:text-white"
+                                  : "text-[#0284C7] hover:text-[#071127]"
+                              }`}
+                            >
+                              <ExternalLink size={13} aria-hidden /> Live
+                            </a>
+                          )}
+                          {project.repoUrl ? (
+                            <a
+                              href={project.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                                fullDarkMode
+                                  ? "text-[#CBD5E1] hover:text-white"
+                                  : "text-[#475569] hover:text-[#071127]"
+                              }`}
+                            >
+                              <FaGithub size={14} aria-hidden /> Repo
+                            </a>
+                          ) : (
+                            !project.demoUrl && (
+                              <span
+                                className={`font-mono text-[10px] ${
+                                  fullDarkMode ? "text-[#64748B]" : "text-[#64748B]"
+                                }`}
+                              >
+                                0{idx + 1} · Proyek
+                              </span>
+                            )
+                          )}
+                        </div>
                       </div>
                     </div>
                   </motion.article>
