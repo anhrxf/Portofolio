@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
+import Link from "next/link"
 import {
   motion,
   AnimatePresence,
@@ -37,6 +38,7 @@ import { FaGithub, FaInstagram } from "react-icons/fa"
 import { SiGmail, SiWhatsapp } from "react-icons/si"
 import { profile, projects, type Project, type ProjectCategory } from "@/lib/data"
 import { CopyValueButton } from "@/components/interactive-ui"
+import { useLanguage } from "@/lib/i18n"
 
 const GUESTBOOK_STORAGE_KEY = "anhar-portfolio-guestbook-v1"
 const EMPTY_SNAPSHOT = "[]"
@@ -518,6 +520,7 @@ export function ProjectsSection({
 }) {
   const [modalTab, setModalTab] = useState<"summary" | "stack">("summary")
   const [focusedIndex, setFocusedIndex] = useState(0)
+  const { t } = useLanguage()
 
   const filtered =
     activeFilter === "Semua"
@@ -568,20 +571,20 @@ export function ProjectsSection({
               }`}
             >
               <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
-              03 / Selected Projects
+              {t.projects.eyebrow}
             </p>
             <h2
               className={`font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl md:text-5xl ${
                 fullDarkMode ? "text-white" : "text-[#071127]"
               }`}
             >
-              Karya &amp;{" "}
+              {t.projects.title}{" "}
               <span
                 className={`font-serif-i font-normal ${
                   fullDarkMode ? "text-[#93C5FD]" : "text-[#2563EB]"
                 }`}
               >
-                eksperimen
+                {t.projects.titleAccent}
               </span>
             </h2>
           </div>
@@ -591,8 +594,7 @@ export function ProjectsSection({
               fullDarkMode ? "text-[#9AA8C7]" : "text-[#475569]"
             }`}
           >
-            Proyek yang memadukan perancangan antarmuka, rekayasa web, dan pengujian
-            terstruktur.
+            {t.projects.subtitle}
           </p>
         </motion.div>
 
@@ -1104,30 +1106,34 @@ export function ProjectsSection({
                   )}
                 </AnimatePresence>
 
-                {(selectedProject.demoUrl || selectedProject.repoUrl) && (
-                  <div className="mt-6 flex flex-wrap gap-3 border-t border-[#071127]/10 pt-5">
-                    {selectedProject.demoUrl && (
-                      <a
-                        href={selectedProject.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
-                      >
-                        Live Demo <ExternalLink size={14} aria-hidden />
-                      </a>
-                    )}
-                    {selectedProject.repoUrl && (
-                      <a
-                        href={selectedProject.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#071127]/18 px-5 py-2 text-sm font-semibold text-[#071127] hover:bg-[#F1F5F9]"
-                      >
-                        <FaGithub size={14} aria-hidden /> Kode Sumber
-                      </a>
-                    )}
-                  </div>
-                )}
+                <div className="mt-6 flex flex-wrap gap-3 border-t border-[#071127]/10 pt-5">
+                  <Link
+                    href={`/proyek/${selectedProject.id}`}
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#071127] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                  >
+                    {t.projects.caseStudy} <ArrowUpRight size={14} aria-hidden />
+                  </Link>
+                  {selectedProject.demoUrl && (
+                    <a
+                      href={selectedProject.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
+                    >
+                      {t.projects.liveDemo} <ExternalLink size={14} aria-hidden />
+                    </a>
+                  )}
+                  {selectedProject.repoUrl && (
+                    <a
+                      href={selectedProject.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#071127]/18 px-5 py-2 text-sm font-semibold text-[#071127] hover:bg-[#F1F5F9]"
+                    >
+                      <FaGithub size={14} aria-hidden /> {t.projects.sourceCode}
+                    </a>
+                  )}
+                </div>
               </div>
             </motion.div>
           </motion.div>
@@ -1145,20 +1151,52 @@ export function ContactAndGuestbookSection({
 }: {
   fullDarkMode: boolean
 }) {
+  const { t } = useLanguage()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
+  const [contactTrap, setContactTrap] = useState("")
+  const [contactSending, setContactSending] = useState(false)
   const [contactNotice, setContactNotice] = useState("")
 
   const [gbName, setGbName] = useState("")
   const [gbMessage, setGbMessage] = useState("")
+  const [gbTrap, setGbTrap] = useState("")
+  const [gbSending, setGbSending] = useState(false)
   const [gbError, setGbError] = useState("")
+  const [gbMode, setGbMode] = useState<"local" | "live">("local")
+  const [liveEntries, setLiveEntries] = useState<GuestbookEntry[]>([])
+
   const rawEntries = useSyncExternalStore(
     subscribeGuestbook,
     getGuestbookSnapshot,
     () => EMPTY_SNAPSHOT
   )
-  const entries = parseGuestbookEntries(rawEntries)
+  const localEntries = parseGuestbookEntries(rawEntries)
+  const entries = gbMode === "live" ? liveEntries : localEntries
+
+  useEffect(() => {
+    let cancelled = false
+    fetch("/api/guestbook")
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: { mode?: "live" | "local"; entries?: GuestbookEntry[] } | null
+        ) => {
+          if (cancelled || !data) return
+          if (data.mode === "live" && Array.isArray(data.entries)) {
+            setGbMode("live")
+            setLiveEntries(data.entries)
+          }
+        }
+      )
+      .catch(() => {
+        // Fallback seamlessly to local browser storage
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const saveEntries = (next: GuestbookEntry[]) => {
     try {
@@ -1169,12 +1207,47 @@ export function ContactAndGuestbookSection({
     }
   }
 
-  const handleContactSubmit = (e: FormEvent) => {
+  const handleContactSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !email.trim() || !message.trim()) {
       setContactNotice("Lengkapi nama, email, dan pesan terlebih dahulu.")
       return
     }
+    setContactSending(true)
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          website: contactTrap,
+        }),
+      })
+      const data = (await res.json().catch(() => null)) as {
+        mode?: "live" | "mailto"
+        error?: string
+      } | null
+
+      if (!res.ok) {
+        setContactNotice(data?.error || "Gagal mengirim pesan. Coba lagi.")
+        return
+      }
+
+      if (data?.mode === "live") {
+        setName("")
+        setEmail("")
+        setMessage("")
+        setContactNotice("Pesan berhasil terkirim! Terima kasih sudah menghubungi.")
+        return
+      }
+    } catch {
+      // Network/offline fallback to mailto below
+    } finally {
+      setContactSending(false)
+    }
+
     const subject = encodeURIComponent(`Halo Anhar — dari ${name.trim()}`)
     const body = encodeURIComponent(
       `Nama: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
@@ -1183,12 +1256,49 @@ export function ContactAndGuestbookSection({
     setContactNotice("Membuka aplikasi email kamu dengan draf pesan yang sudah terisi.")
   }
 
-  const handleGuestbookSubmit = (e: FormEvent) => {
+  const handleGuestbookSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!gbName.trim() || !gbMessage.trim()) {
       setGbError("Isi nama dan pesan singkat kamu.")
       return
     }
+    setGbSending(true)
+    setGbError("")
+
+    try {
+      const res = await fetch("/api/guestbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: gbName.trim(),
+          message: gbMessage.trim(),
+          website: gbTrap,
+        }),
+      })
+      const data = (await res.json().catch(() => null)) as {
+        mode?: "live" | "local" | "spam-dropped"
+        entry?: GuestbookEntry
+        error?: string
+      } | null
+
+      if (!res.ok) {
+        setGbError(data?.error || "Gagal mengirim catatan.")
+        return
+      }
+
+      if (data?.mode === "live" && data.entry) {
+        setGbMode("live")
+        setLiveEntries((prev) => [data.entry!, ...prev])
+        setGbName("")
+        setGbMessage("")
+        return
+      }
+    } catch {
+      // Fallback to localStorage seamlessly
+    } finally {
+      setGbSending(false)
+    }
+
     const entry: GuestbookEntry = {
       id: `${Date.now()}`,
       name: gbName.trim().slice(0, 40),
@@ -1198,12 +1308,11 @@ export function ContactAndGuestbookSection({
         month: "short",
         year: "numeric",
       }),
-      color: AVATAR_COLORS[entries.length % AVATAR_COLORS.length],
+      color: AVATAR_COLORS[localEntries.length % AVATAR_COLORS.length],
     }
-    saveEntries([entry, ...entries])
+    saveEntries([entry, ...localEntries])
     setGbName("")
     setGbMessage("")
-    setGbError("")
   }
 
   const socialCards = [
@@ -1324,18 +1433,28 @@ export function ContactAndGuestbookSection({
                   <Mail size={17} aria-hidden />
                 </span>
                 <div>
-                  <h3 className="font-display text-xl font-bold">Kirim Pesan</h3>
+                  <h3 className="font-display text-xl font-bold">{t.contact.formTitle}</h3>
                   <p
                     className={`text-xs ${
                       fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
                     }`}
                   >
-                    Draf pesan akan dibuka langsung di aplikasi email kamu.
+                    {t.contact.formSub}
                   </p>
                 </div>
               </div>
 
               <form onSubmit={handleContactSubmit} className="mt-6 space-y-4">
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={contactTrap}
+                  onChange={(e) => setContactTrap(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
@@ -1408,10 +1527,11 @@ export function ContactAndGuestbookSection({
                 <div className="flex flex-wrap gap-3">
                   <button
                     type="submit"
-                    className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                    disabled={contactSending}
+                    className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-0.5 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
                   >
                     <Send size={15} aria-hidden />
-                    <span>Kirim Pesan</span>
+                    <span>{contactSending ? t.contact.sendingBtn : t.contact.sendBtn}</span>
                   </button>
                   {profile.cvUrl && (
                     <a
@@ -1526,13 +1646,15 @@ export function ContactAndGuestbookSection({
                   <MessageSquare size={17} aria-hidden />
                 </span>
                 <div>
-                  <h3 className="font-display text-xl font-bold">Buku Tamu</h3>
+                  <h3 className="font-display text-xl font-bold">{t.contact.guestbookTitle}</h3>
                   <p
                     className={`text-xs ${
                       fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
                     }`}
                   >
-                    Tersimpan lokal di browser ini.
+                    {gbMode === "live"
+                      ? t.contact.guestbookLiveSub
+                      : t.contact.guestbookLocalSub}
                   </p>
                 </div>
               </div>
@@ -1543,11 +1665,21 @@ export function ContactAndGuestbookSection({
                     : "bg-[#EFF4FF] text-[#2563EB]"
                 }`}
               >
-                {entries.length} Catatan
+                {entries.length} {t.contact.notesCount}
               </span>
             </div>
 
             <form onSubmit={handleGuestbookSubmit} className="mt-6 space-y-3">
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={gbTrap}
+                onChange={(e) => setGbTrap(e.target.value)}
+                className="hidden"
+                aria-hidden="true"
+              />
               <input
                 id="guestbook-name"
                 name="guestbookName"
@@ -1573,13 +1705,14 @@ export function ContactAndGuestbookSection({
                 />
                 <button
                   type="submit"
-                  className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center rounded-xl px-4 text-xs font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                  disabled={gbSending}
+                  className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center rounded-xl px-4 text-xs font-semibold text-white transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                     fullDarkMode
                       ? "bg-[#2563EB] hover:bg-[#3B82F6]"
                       : "bg-[#071127] hover:bg-[#2563EB]"
                   }`}
                 >
-                  Kirim
+                  {gbSending ? "..." : t.contact.sendNote}
                 </button>
               </div>
               {gbError && (
@@ -1646,16 +1779,18 @@ export function ContactAndGuestbookSection({
                         {entry.message}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        saveEntries(entries.filter((item) => item.id !== entry.id))
-                      }
-                      aria-label={`Hapus catatan dari ${entry.name}`}
-                      className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-[#94A3B8] transition-colors hover:bg-[#FEE2E2] hover:text-[#DC2626]"
-                    >
-                      <Trash2 size={13} aria-hidden />
-                    </button>
+                    {gbMode === "local" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          saveEntries(localEntries.filter((item) => item.id !== entry.id))
+                        }
+                        aria-label={`Hapus catatan dari ${entry.name}`}
+                        className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-[#94A3B8] transition-colors hover:bg-[#FEE2E2] hover:text-[#DC2626]"
+                      >
+                        <Trash2 size={13} aria-hidden />
+                      </button>
+                    )}
                   </div>
                 ))
               )}
@@ -1703,6 +1838,7 @@ export function ContactAndGuestbookSection({
    Midnight Editorial Footer (Bachtiar typography + Juan wave cap + Eka simplicity)
    ────────────────────────────────────────────────────────────────────────── */
 export function EditorialFooter() {
+  const { t } = useLanguage()
   return (
     <footer className="relative bg-[#050510] text-[#F4F7FF]">
       <div className="mx-auto max-w-6xl px-6 pb-12 pt-10 md:px-10 md:pt-14">
@@ -1728,12 +1864,12 @@ export function EditorialFooter() {
               href={`mailto:${profile.email}`}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#071127] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
             >
-              <Mail size={15} aria-hidden /> Email Saya
+              <Mail size={15} aria-hidden /> {t.footer.emailBtn}
             </a>
             <CopyValueButton
               value={profile.email}
-              label="Salin Email"
-              copiedLabel="Email tersalin"
+              label={t.about.copyEmail}
+              copiedLabel={t.about.copiedEmail}
               className="min-h-[44px] rounded-full border border-[#9AB3FF]/25 bg-white/8 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/14"
             />
             <a
@@ -1742,7 +1878,7 @@ export function EditorialFooter() {
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9AB3FF]/25 bg-white/8 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
             >
-              <SiWhatsapp size={15} aria-hidden /> WhatsApp
+              <SiWhatsapp size={15} aria-hidden /> {t.footer.waBtn}
             </a>
           </div>
         </div>

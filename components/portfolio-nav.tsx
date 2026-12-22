@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion"
-import { Menu, X, Moon, MoonStar, Sun, Sunrise, Thermometer, Search } from "lucide-react"
+import { Menu, X, Moon, MoonStar, Sun, Sunrise, Thermometer, Search, Globe } from "lucide-react"
+import { useLanguage } from "@/lib/i18n"
 
 export type ThemeMode = "night-to-day" | "day-to-night" | "full-dark" | "full-light"
 
@@ -297,6 +298,7 @@ export function PortfolioNav({
   const navRef = useRef<HTMLElement>(null)
   const wasCollapsedBeforeHoverRef = useRef(false)
   const reduceMotion = useReducedMotion()
+  const { lang, toggleLang, t } = useLanguage()
   const { scrollY, scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 160,
@@ -632,7 +634,7 @@ export function PortfolioNav({
                       </span>
                     </motion.span>
                   )}
-                  {item.label}
+                  {t.nav[item.id]}
                 </a>
               )
             })}
@@ -653,6 +655,26 @@ export function PortfolioNav({
             >
               <Search size={14} aria-hidden />
               <span className="hidden font-mono text-[10px] sm:inline">Ctrl K</span>
+            </button>
+
+            {/* Language Toggle: ID ↔ EN */}
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={
+                lang === "id"
+                  ? "Ganti bahasa ke Inggris"
+                  : "Switch language to Indonesian"
+              }
+              title={lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
+              className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2 font-mono text-[10px] font-bold uppercase tracking-[0.08em] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                isLightZone
+                  ? "border-[#071127]/12 bg-[#FFFDF9] text-[#334155] hover:border-[#2563EB] hover:text-[#071127]"
+                  : "border-white/14 bg-white/[0.06] text-[#CBD5E1] hover:border-[#60A5FA]/50 hover:text-white"
+              }`}
+            >
+              <Globe size={13} aria-hidden />
+              <span>{lang === "id" ? "ID" : "EN"}</span>
             </button>
 
             {/* 4-Mode Theme Toggle: Night · Sunrise · Full Dark · Full Light */}
@@ -745,7 +767,7 @@ export function PortfolioNav({
                           : "text-[#CBD5E1] hover:bg-white/8"
                     }`}
                   >
-                    <span>{item.label}</span>
+                    <span>{t.nav[item.id]}</span>
                     {isActive && <span className="size-1.5 rounded-full bg-white" />}
                   </a>
                 )

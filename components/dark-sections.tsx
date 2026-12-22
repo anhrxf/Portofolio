@@ -89,6 +89,7 @@ import {
 import { CopyValueButton, SpotlightCard } from "@/components/interactive-ui"
 import { HeroCharacter } from "@/components/hero-character"
 import { ProcessStepper } from "@/components/process-stepper"
+import { useLanguage } from "@/lib/i18n"
 
 const HERO_STARS = [
   { left: "7%", top: "13%", size: 2.5, delay: "0s", duration: "2.8s" },
@@ -260,6 +261,7 @@ export function HeroSection({
 }) {
   const heroRef = useRef<HTMLElement>(null)
   const reduceMotion = useReducedMotion()
+  const { t } = useLanguage()
 
   // Phase 1: Inside pinned hero stage (0 -> 1 while hero is sticky)
   const { scrollYProgress } = useScroll({
@@ -438,7 +440,7 @@ export function HeroSection({
                 : "text-[#DBEAFE] [text-shadow:0_4px_18px_rgba(2,6,23,0.95)]"
             }`}
           >
-            Welcome to my
+            {t.hero.welcome}
           </p>
           <h1
             className={`font-display mt-1 text-[clamp(2.55rem,11.8vw,10.6rem)] font-bold leading-[0.88] tracking-[-0.05em] ${
@@ -528,7 +530,7 @@ export function HeroSection({
                   : "border-white/22 bg-[#050510]/88 text-[#DBEAFE] shadow-[0_8px_24px_rgba(2,6,23,0.75)]"
               }`}
             >
-              Scroll untuk mulai
+              {t.hero.scrollCue}
             </span>
             <ArrowDown
               size={14}
@@ -565,7 +567,7 @@ export function HeroSection({
               }}
               className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-5 py-2 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.4)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
             >
-              Lihat Proyek <ArrowDown size={14} aria-hidden />
+              {t.hero.viewProjects} <ArrowDown size={14} aria-hidden />
             </a>
             <a
               href="#kontak"
@@ -581,7 +583,7 @@ export function HeroSection({
                   : "border-white/15 bg-white/[0.06] text-white hover:bg-white/14"
               }`}
             >
-              Hubungi <ArrowUpRight size={14} aria-hidden />
+              {t.hero.contact} <ArrowUpRight size={14} aria-hidden />
             </a>
           </motion.div>
         </motion.div>
@@ -730,6 +732,7 @@ function Portrait3DCard({
 }) {
   const cardRef = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
+  const { t } = useLanguage()
 
   const pointerX = useMotionValue(0)
   const pointerY = useMotionValue(0)
@@ -916,7 +919,7 @@ function Portrait3DCard({
                 className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/24 bg-[#050510]/72 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_8px_20px_rgba(2,6,23,0.45)] backdrop-blur-md"
               >
                 <RotateCw size={11} aria-hidden />
-                <span>Klik untuk balik</span>
+                <span>{t.about.flipHint}</span>
               </div>
 
               {/* Elevated 3D bottom caption */}
@@ -957,7 +960,7 @@ function Portrait3DCard({
                 <div style={{ transform: "translateZ(26px)" }}>
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/20 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#93C5FD] ring-1 ring-[#3B82F6]/30">
-                      Profil Singkat
+                      {t.about.backLabel}
                     </span>
                     <RotateCw size={14} className="text-[#93C5FD]" aria-hidden />
                   </div>
@@ -1044,6 +1047,7 @@ export function AboutSection({
   onJumpSection?: (id: string) => void
 }) {
   const [flipped, setFlipped] = useState(false)
+  const { t } = useLanguage()
 
   return (
     <section
@@ -1067,14 +1071,14 @@ export function AboutSection({
               }`}
             >
               <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
-              01 / About Me
+              {t.about.eyebrow}
             </p>
             <h2
               className={`font-display text-3xl font-bold leading-[1.1] tracking-[-0.035em] sm:text-4xl md:text-5xl ${
                 isLight ? "text-[#071127]" : "text-white"
               }`}
             >
-              Halo, saya{" "}
+              {t.about.greeting}{" "}
               <span
                 className={`bg-clip-text text-transparent ${
                   isLight
@@ -1090,7 +1094,7 @@ export function AboutSection({
                 isLight ? "text-[#334155]" : "text-[#CBD5E1]"
               }`}
             >
-              mempertemukan desain yang rapi dengan kode yang fungsional.
+              {t.about.tagline}
             </p>
 
             {/* AIR MAIL postcard-inspired bio card */}
@@ -1171,12 +1175,12 @@ export function AboutSection({
                     : "bg-white text-[#071127]"
                 }`}
               >
-                Jelajahi Proyek <ArrowUpRight size={15} aria-hidden />
+                {t.about.exploreProjects} <ArrowUpRight size={15} aria-hidden />
               </a>
               <CopyValueButton
                 value={profile.email}
-                label="Salin Email"
-                copiedLabel="Email tersalin"
+                label={t.about.copyEmail}
+                copiedLabel={t.about.copiedEmail}
                 className={`min-h-[44px] rounded-full border px-4 py-2.5 text-xs font-semibold ${
                   isLight
                     ? "border-[#071127]/15 bg-white text-[#1E293B] hover:border-[#2563EB] hover:text-[#2563EB]"
@@ -1193,7 +1197,7 @@ export function AboutSection({
                       : "border-[#9AB3FF]/25 bg-white/6 text-white hover:bg-white/12"
                   }`}
                 >
-                  Unduh CV <Download size={15} aria-hidden />
+                  {t.about.downloadCv} <Download size={15} aria-hidden />
                 </a>
               )}
               <div className="ml-1 flex items-center gap-2">

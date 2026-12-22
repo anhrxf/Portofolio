@@ -43,6 +43,16 @@ const THEME_ORDER: ThemeMode[] = [
   "full-light",
 ]
 
+const THEME_STORAGE_KEY = "anhar-portfolio-theme"
+
+const VALID_FILTERS: Array<"Semua" | ProjectCategory> = [
+  "Semua",
+  "Web App",
+  "Backend & QA",
+  "UI & Frontend",
+  "Mobile",
+]
+
 const JOURNEY_SUB = `${journeyMilestones.length} Chapter · ${softwareTools.length} Tools`
 const PROJECTS_SUB = `${projects.length} Karya Terkurasi`
 
@@ -83,9 +93,57 @@ export default function Page() {
   const handleCycleTheme = () => {
     setThemeMode((prev) => {
       const idx = THEME_ORDER.indexOf(prev)
-      return THEME_ORDER[(idx + 1) % THEME_ORDER.length]
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length]
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next)
+      } catch {
+        // Ignore storage errors
+      }
+      return next
     })
   }
+
+  const handleSetThemeMode = (mode: ThemeMode) => {
+    setThemeMode(mode)
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, mode)
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const handleProjectFilterChange = (filter: "Semua" | ProjectCategory) => {
+    setActiveProjectFilter(filter)
+    try {
+      const url = new URL(window.location.href)
+      if (filter === "Semua") {
+        url.searchParams.delete("kategori")
+      } else {
+        url.searchParams.set("kategori", filter)
+      }
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash)
+    } catch {
+      // Ignore history API errors
+    }
+  }
+
+  // Hydrate saved theme mode & URL project filter cleanly on client mount
+  useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
+      if (savedTheme && THEME_ORDER.includes(savedTheme as ThemeMode)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setThemeMode(savedTheme as ThemeMode)
+      }
+      const params = new URLSearchParams(window.location.search)
+      const cat = params.get("kategori")
+      if (cat && VALID_FILTERS.includes(cat as "Semua" | ProjectCategory)) {
+        setActiveProjectFilter(cat as "Semua" | ProjectCategory)
+      }
+    } catch {
+      // Ignore storage/URL errors
+    }
+  }, [])
 
   const handleJumpSection = (id: string) => {
     const meta = SECTION_META[id]
@@ -239,7 +297,7 @@ export default function Page() {
           open={commandOpen}
           onClose={() => setCommandOpen(false)}
           themeMode={themeMode}
-          onSetThemeMode={setThemeMode}
+          onSetThemeMode={handleSetThemeMode}
           onOpenProject={(project) => setSelectedProject(project)}
           onJumpSection={handleJumpSection}
         />
@@ -282,7 +340,7 @@ export default function Page() {
             <IntentQuickStrip
               isLight={isTopLight}
               onSelectFilter={(filter) => {
-                setActiveProjectFilter(filter)
+                handleProjectFilterChange(filter)
                 handleJumpSection("proyek")
               }}
             />
@@ -293,7 +351,7 @@ export default function Page() {
               <ProjectsSection
                 fullDarkMode={isBottomDark}
                 activeFilter={activeProjectFilter}
-                onFilterChange={setActiveProjectFilter}
+                onFilterChange={handleProjectFilterChange}
                 selectedProject={selectedProject}
                 onSelectProject={setSelectedProject}
               />

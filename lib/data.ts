@@ -61,6 +61,11 @@ export type ProjectCategory =
   | "UI & Frontend"
   | "Mobile"
 
+export type ProjectScreenshot = {
+  src: string
+  caption: string
+}
+
 export type Project = {
   id: string
   title: string
@@ -74,6 +79,7 @@ export type Project = {
   stack: string[]
   image?: string
   imageAlt?: string
+  screenshots?: ProjectScreenshot[]
   demoUrl?: string
   repoUrl?: string
 }
