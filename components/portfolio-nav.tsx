@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion"
 import { Menu, X, Moon, MoonStar, Sun, Sunrise, Thermometer, Search, Globe, Gamepad2 } from "lucide-react"
@@ -71,10 +71,12 @@ function PeekingMascot({ isLight }: { isLight: boolean }) {
 function MascotEyeTrackerOrb({
   isLight,
   interactive,
+  isMobile = false,
   onExpand,
 }: {
   isLight: boolean
   interactive: boolean
+  isMobile?: boolean
   onExpand: (fromHover?: boolean) => void
 }) {
   const orbRef = useRef<HTMLButtonElement>(null)
@@ -169,10 +171,19 @@ function MascotEyeTrackerOrb({
       onFocus={() => onExpand(false)}
       aria-label="Buka kembali navigasi utama"
       title="Arahkan kursor atau klik untuk membuka navigasi"
-      initial={{ opacity: 0, scale: 0.45, y: -6 }}
+      initial={{ opacity: 0, scale: isMobile ? 0.56 : 0.45, y: isMobile ? -4 : -6 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.45, y: -4, transition: { duration: 0.16 } }}
-      transition={{ type: "spring", stiffness: 300, damping: 22, mass: 0.7 }}
+      exit={{
+        opacity: 0,
+        scale: isMobile ? 0.56 : 0.45,
+        y: -4,
+        transition: { duration: isMobile ? 0.22 : 0.16, ease: [0.4, 0, 0.2, 1] },
+      }}
+      transition={
+        isMobile
+          ? { type: "spring", stiffness: 220, damping: 25, mass: 0.85 }
+          : { type: "spring", stiffness: 300, damping: 22, mass: 0.7 }
+      }
       className={`group relative grid size-12 cursor-pointer place-items-center rounded-full border backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
         interactive ? "pointer-events-auto" : "pointer-events-none"
       } ${
@@ -271,8 +282,45 @@ function MascotEyeTrackerOrb({
   )
 }
 
-const IDLE_COLLAPSE_MS = 900
-const LEAVE_RECOLLAPSE_MS = 140
+// Platform-aware motion & idle-collapse tokens:
+// - Desktop keeps its snappy pause (~0.9s) because mouse hover cancels collapse.
+// - Mobile/touch lacks hover and scrolls in short bursts, so it waits noticeably
+//   longer (~2.2s after scroll, +0.45s on initial hero reveal, ~3.2s after tap)
+//   with a softer morph curve so users can read & reach the upper bar comfortably.
+const NAV_COLLAPSE_TIMING = {
+  desktopIdleMs: 900,
+  desktopLeaveRecollapseMs: 140,
+  mobileIdleMs: 2200,
+  mobileRevealGraceMs: 450,
+  mobileRevealWindowMs: 1500,
+  mobileExpandHoldMs: 3200,
+} as const
+
+const MOBILE_NAV_MEDIA_QUERY = "(max-width: 767px), (hover: none), (pointer: coarse)"
+
+function subscribeMobileNavMode(callback: () => void) {
+  if (typeof window === "undefined") return () => {}
+  const media = window.matchMedia(MOBILE_NAV_MEDIA_QUERY)
+  media.addEventListener("change", callback)
+  return () => media.removeEventListener("change", callback)
+}
+
+function getMobileNavSnapshot() {
+  if (typeof window === "undefined") return false
+  return window.matchMedia(MOBILE_NAV_MEDIA_QUERY).matches
+}
+
+function getMobileNavServerSnapshot() {
+  return false
+}
+
+function useIsMobileNavMode() {
+  return useSyncExternalStore(
+    subscribeMobileNavMode,
+    getMobileNavSnapshot,
+    getMobileNavServerSnapshot
+  )
+}
 
 export function PortfolioNav({
   activeSection,
@@ -296,10 +344,16 @@ export function PortfolioNav({
   const [isIdleCompact, setIsIdleCompact] = useState(false)
   const [isNavHovered, setIsNavHovered] = useState(false)
   const [isFocusWithin, setIsFocusWithin] = useState(false)
+  const [isTouchHolding, setIsTouchHolding] = useState(false)
   const idleTimerRef = useRef<number | null>(null)
   const leaveTimerRef = useRef<number | null>(null)
   const navRef = useRef<HTMLElement>(null)
   const wasCollapsedBeforeHoverRef = useRef(false)
+  const expandedByTapRef = useRef(false)
+  const revealedAtRef = useRef(0)
+  const wasInteractiveRef = useRef(false)
+  const scheduleIdleRef = useRef<((delayMs?: number) => void) | null>(null)
+  const isMobileNav = useIsMobileNavMode()
   const reduceMotion = useReducedMotion()
   const { lang, toggleLang, t } = useLanguage()
   const { scrollY, scrollYProgress } = useScroll()
@@ -393,9 +447,9 @@ export function PortfolioNav({
     return () => window.removeEventListener("pointermove", onPointerMove)
   }, [isIdleCompact])
 
-  // Idle scroll collapse: shrink into the eye-tracking white mascot quickly (~0.9s)
-  // after scrolling stops. Hovering the orb expands the bar temporarily, and leaving
-  // the bar snaps it straight back to the orb without resetting the scroll timer.
+  // Idle scroll collapse: shrink into the eye-tracking mascot after scrolling stops.
+  // Desktop keeps a crisp pause (~0.9s) and supports hover-to-expand / leave-to-recollapse.
+  // Mobile/touch waits longer (~2.2s, ~3.2s after tap) and pauses while a finger is held down.
   useEffect(() => {
     const clearIdle = () => {
       if (idleTimerRef.current !== null) {
@@ -410,21 +464,41 @@ export function PortfolioNav({
       }
     }
 
+    if (interactive && !wasInteractiveRef.current) {
+      revealedAtRef.current = Date.now()
+    }
+    wasInteractiveRef.current = interactive
+
     if (reduceMotion || !interactive) {
       clearIdle()
       clearLeave()
+      scheduleIdleRef.current = null
       return
     }
 
-    const startIdleTimer = () => {
-      clearIdle()
-      idleTimerRef.current = window.setTimeout(() => {
-        setIsIdleCompact(true)
-        idleTimerRef.current = null
-      }, IDLE_COLLAPSE_MS)
+    const resolveIdleDelay = () => {
+      if (!isMobileNav) return NAV_COLLAPSE_TIMING.desktopIdleMs
+      if (expandedByTapRef.current) return NAV_COLLAPSE_TIMING.mobileExpandHoldMs
+      const isFreshReveal =
+        Date.now() - revealedAtRef.current < NAV_COLLAPSE_TIMING.mobileRevealWindowMs
+      return isFreshReveal
+        ? NAV_COLLAPSE_TIMING.mobileIdleMs + NAV_COLLAPSE_TIMING.mobileRevealGraceMs
+        : NAV_COLLAPSE_TIMING.mobileIdleMs
     }
 
-    if (isNavHovered || isFocusWithin || menuOpen) {
+    const startIdleTimer = (customDelayMs?: number) => {
+      clearIdle()
+      const delay = customDelayMs ?? resolveIdleDelay()
+      idleTimerRef.current = window.setTimeout(() => {
+        expandedByTapRef.current = false
+        setIsIdleCompact(true)
+        idleTimerRef.current = null
+      }, delay)
+    }
+
+    scheduleIdleRef.current = startIdleTimer
+
+    if (isNavHovered || isFocusWithin || menuOpen || (isMobileNav && isTouchHolding)) {
       clearIdle()
       clearLeave()
     } else if (wasCollapsedBeforeHoverRef.current && !isIdleCompact) {
@@ -436,7 +510,7 @@ export function PortfolioNav({
         wasCollapsedBeforeHoverRef.current = false
         setIsIdleCompact(true)
         leaveTimerRef.current = null
-      }, LEAVE_RECOLLAPSE_MS)
+      }, NAV_COLLAPSE_TIMING.desktopLeaveRecollapseMs)
     } else if (!isIdleCompact) {
       startIdleTimer()
     }
@@ -444,20 +518,51 @@ export function PortfolioNav({
     const onScroll = () => {
       clearLeave()
       wasCollapsedBeforeHoverRef.current = false
+      expandedByTapRef.current = false
       setIsIdleCompact(false)
       setMenuOpen((open) => (open ? false : open))
-      if (!isNavHovered && !isFocusWithin) {
+      if (!isNavHovered && !isFocusWithin && !(isMobileNav && isTouchHolding)) {
         startIdleTimer()
       }
     }
 
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return
+      setIsTouchHolding(true)
+    }
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return
+      setIsTouchHolding(false)
+    }
+
     window.addEventListener("scroll", onScroll, { passive: true })
+    if (isMobileNav) {
+      window.addEventListener("pointerdown", onPointerDown, { passive: true })
+      window.addEventListener("pointerup", onPointerUp, { passive: true })
+      window.addEventListener("pointercancel", onPointerUp, { passive: true })
+    }
     return () => {
       clearIdle()
       clearLeave()
+      scheduleIdleRef.current = null
       window.removeEventListener("scroll", onScroll)
+      if (isMobileNav) {
+        window.removeEventListener("pointerdown", onPointerDown)
+        window.removeEventListener("pointerup", onPointerUp)
+        window.removeEventListener("pointercancel", onPointerUp)
+      }
     }
-  }, [interactive, isIdleCompact, isNavHovered, isFocusWithin, menuOpen, reduceMotion])
+  }, [
+    interactive,
+    isIdleCompact,
+    isMobileNav,
+    isNavHovered,
+    isFocusWithin,
+    isTouchHolding,
+    menuOpen,
+    reduceMotion,
+  ])
 
   useEffect(() => {
     if (!isMenuOpen) return
@@ -471,9 +576,11 @@ export function PortfolioNav({
   const handleExpandNav = (fromHover = false) => {
     if (fromHover) {
       wasCollapsedBeforeHoverRef.current = true
+      expandedByTapRef.current = false
       setIsNavHovered(true)
     } else {
       wasCollapsedBeforeHoverRef.current = false
+      expandedByTapRef.current = isMobileNav
     }
     setIsIdleCompact(false)
   }
@@ -531,6 +638,12 @@ export function PortfolioNav({
         style={{ opacity: headerOpacity, y: headerY, scale: headerScale }}
         aria-hidden={!interactive || hidden}
         inert={!interactive || hidden ? true : undefined}
+        onClickCapture={() => {
+          if (isMobileNav && !isIdleCompact && !menuOpen && !reduceMotion) {
+            expandedByTapRef.current = true
+            scheduleIdleRef.current?.(NAV_COLLAPSE_TIMING.mobileExpandHoldMs)
+          }
+        }}
         onFocusCapture={() => {
           setIsFocusWithin(true)
           setIsIdleCompact(false)
@@ -550,6 +663,7 @@ export function PortfolioNav({
               key="mascot-orb"
               isLight={isLightZone}
               interactive={interactive}
+              isMobile={isMobileNav}
               onExpand={handleExpandNav}
             />
           ) : (
@@ -572,15 +686,26 @@ export function PortfolioNav({
                   setIsNavHovered(false)
                 }
               }}
-              initial={{ opacity: 0, scaleX: 0.28, scaleY: 0.82 }}
+              initial={{
+                opacity: 0,
+                scaleX: isMobileNav ? 0.36 : 0.28,
+                scaleY: isMobileNav ? 0.86 : 0.82,
+              }}
               animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
               exit={{
                 opacity: 0,
-                scaleX: 0.22,
-                scaleY: 0.78,
-                transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
+                scaleX: isMobileNav ? 0.34 : 0.22,
+                scaleY: isMobileNav ? 0.84 : 0.78,
+                transition: {
+                  duration: isMobileNav ? 0.36 : 0.22,
+                  ease: isMobileNav ? [0.22, 1, 0.36, 1] : [0.4, 0, 0.2, 1],
+                },
               }}
-              transition={{ type: "spring", stiffness: 280, damping: 26, mass: 0.75 }}
+              transition={
+                isMobileNav
+                  ? { type: "spring", stiffness: 230, damping: 26, mass: 0.85 }
+                  : { type: "spring", stiffness: 280, damping: 26, mass: 0.75 }
+              }
               style={{ transformOrigin: "50% 50%" }}
               className={`relative flex w-full max-w-[840px] items-center justify-between gap-2 rounded-full px-3 py-2 backdrop-blur-md transition-colors duration-300 ${
                 interactive ? "pointer-events-auto" : "pointer-events-none"
