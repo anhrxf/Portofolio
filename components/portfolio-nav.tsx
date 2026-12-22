@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
 import { Menu, X, Moon, Sun, Thermometer, Search } from "lucide-react"
 
 export const NAV_ITEMS = [
@@ -44,63 +44,171 @@ function PeekingMascot({ isLight }: { isLight: boolean }) {
 export function PortfolioNav({
   activeSection,
   isLightZone,
-  scrollProgress,
   fullDarkMode,
   onToggleFullDark,
   onOpenCommand,
 }: {
   activeSection: string
   isLightZone: boolean
-  scrollProgress: number
   fullDarkMode: boolean
   onToggleFullDark: () => void
   onOpenCommand: () => void
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [interactive, setInteractive] = useState(false)
+  const { scrollY, scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 32,
+    mass: 0.35,
+    restDelta: 0.0005,
+  })
+
+  // Continuous slow scroll-linked reveal measured directly from hero exit toward About
+  const rawReveal = useMotionValue(0)
+  const smoothReveal = useSpring(rawReveal, {
+    stiffness: 70,
+    damping: 26,
+    mass: 0.72,
+    restDelta: 0.001,
+  })
+
+  const headerOpacity = useTransform(smoothReveal, [0, 0.25, 1], [0, 0.28, 1])
+  const headerY = useTransform(smoothReveal, [0, 1], [-18, 0])
+  const headerScale = useTransform(smoothReveal, [0, 1], [0.982, 1])
+  const progressOpacity = useTransform(smoothReveal, [0.2, 1], [0, 1])
+  const mistOpacity = useTransform(smoothReveal, [0.08, 1], [0, 1])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    onScroll()
+    let revealStart = window.innerHeight * 0.85
+    let revealEnd = window.innerHeight * 2.0
+
+    const measure = () => {
+      const heroEl = document.getElementById("beranda")
+      const tentangEl = document.getElementById("tentang")
+      if (heroEl && tentangEl) {
+        const heroBottom = heroEl.offsetTop + heroEl.offsetHeight
+        // Begin whispering in gently as hero un-pins, finish softly once About settles
+        revealStart = Math.max(0, heroBottom - window.innerHeight * 0.95)
+        revealEnd = Math.max(
+          revealStart + window.innerHeight * 0.85,
+          tentangEl.offsetTop - window.innerHeight * 0.15
+        )
+      } else {
+        revealStart = window.innerHeight * 0.8
+        revealEnd = window.innerHeight * 1.9
+      }
+      const span = Math.max(1, revealEnd - revealStart)
+      const ratio = Math.min(1, Math.max(0, (window.scrollY - revealStart) / span))
+      rawReveal.set(ratio)
+    }
+
+    const update = (latestY: number) => {
+      const span = Math.max(1, revealEnd - revealStart)
+      const ratio = Math.min(1, Math.max(0, (latestY - revealStart) / span))
+      rawReveal.set(ratio)
+    }
+
+    measure()
+    const unsubscribe = scrollY.on("change", update)
+    window.addEventListener("resize", measure, { passive: true })
+    return () => {
+      unsubscribe()
+      window.removeEventListener("resize", measure)
+    }
+  }, [rawReveal, scrollY])
+
+  useMotionValueEvent(smoothReveal, "change", (latest) => {
+    const next = latest > 0.42
+    setInteractive((prev) => (prev === next ? prev : next))
+  })
+
+  const isMenuOpen = interactive && menuOpen
+
+  useEffect(() => {
+    const onScroll = () => {
+      setMenuOpen((open) => (open ? false : open))
+    }
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  useEffect(() => {
+    if (!isMenuOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [isMenuOpen])
+
   return (
     <>
-      {/* Subtle top viewport scroll progress bar (all viewports) */}
-      <div
+      {/* GPU-composited top viewport scroll progress bar — smoothly fades in with navbar */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
+        style={{ opacity: progressOpacity }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent will-change-[opacity]"
       >
-        <div
-          className="h-full bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#06B6D4] transition-[width] duration-75"
-          style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+        <motion.div
+          className="h-full w-full origin-left bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#06B6D4] will-change-transform"
+          style={{ scaleX }}
         />
-      </div>
+      </motion.div>
 
-      {/* Adaptive floating pill navbar */}
-      <header className="fixed inset-x-0 top-4 z-40 flex flex-col items-center px-4">
+      {/* Soft translucent top edge mist fading in slowly alongside the navbar */}
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: mistOpacity }}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-30 h-20 transition-colors duration-500 will-change-[opacity] ${
+          isLightZone
+            ? "bg-gradient-to-b from-[#F6F8FC]/65 via-[#F6F8FC]/28 to-transparent"
+            : "bg-gradient-to-b from-[#050510]/55 via-[#050510]/22 to-transparent"
+        }`}
+      />
+
+      {/* Backdrop dim scrim when mobile menu is open — tap anywhere outside to close */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setMenuOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 z-[35] bg-[#050510]/45 md:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Adaptive frosted-glass floating pill navbar — continuous slow scroll-linked glide */}
+      <motion.header
+        style={{ opacity: headerOpacity, y: headerY, scale: headerScale }}
+        aria-hidden={!interactive}
+        inert={!interactive ? true : undefined}
+        className={`fixed inset-x-0 top-[max(0.65rem,env(safe-area-inset-top))] z-40 flex flex-col items-center px-3.5 will-change-transform sm:top-4 sm:px-4 ${
+          interactive ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
         <nav
           aria-label="Navigasi utama"
-          className={`relative flex w-full max-w-[740px] items-center justify-between gap-2 rounded-full px-3 py-2 transition-all duration-300 ${
+          className={`relative flex w-full max-w-[840px] items-center justify-between gap-2 rounded-full px-3 py-2 backdrop-blur-md transition-colors duration-300 ${
             isLightZone
-              ? "border border-[#071127]/12 bg-white/92 text-[#071127] shadow-[0_12px_32px_rgba(7,17,39,0.12)] backdrop-blur-xl"
-              : scrolled
-                ? "border border-[#9AB3FF]/20 bg-[#0A1024]/88 text-[#F4F7FF] shadow-[0_12px_34px_rgba(2,6,23,0.52)] backdrop-blur-xl"
-                : "border border-white/16 bg-[#060B1A]/80 text-[#F4F7FF] shadow-[0_8px_28px_rgba(2,6,23,0.42)] backdrop-blur-xl"
+              ? "border border-[#071127]/10 bg-white/82 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.10),inset_0_1px_0_rgba(255,255,255,0.9)]"
+              : "border border-white/16 bg-[#0A1128]/78 text-[#F4F7FF] shadow-[0_10px_30px_rgba(2,6,23,0.42),inset_0_1px_0_rgba(255,255,255,0.12)]"
           }`}
         >
           {/* Brand mark */}
           <a
             href="#beranda"
             onClick={() => setMenuOpen(false)}
-            className={`font-display flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+            className={`font-display flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-bold tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] sm:px-3 sm:text-sm ${
               isLightZone ? "text-[#071127]" : "text-white"
             }`}
           >
-            <span className="inline-block size-2 rounded-full bg-[#2563EB] shadow-[0_0_8px_#2563EB]" />
-            <span>Anhar.</span>
+            <span className="inline-block size-2 shrink-0 rounded-full bg-[#2563EB] shadow-[0_0_8px_#2563EB]" />
+            <span className="whitespace-nowrap">M. Fadhil Anhar</span>
           </a>
 
           {/* Desktop links with gliding blue pill & peeking mascot */}
@@ -183,8 +291,8 @@ export function PortfolioNav({
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-              aria-expanded={menuOpen}
+              aria-label={isMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={isMenuOpen}
               aria-controls="mobile-nav-menu"
               className={`grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] md:hidden ${
                 isLightZone
@@ -192,24 +300,24 @@ export function PortfolioNav({
                   : "bg-white/12 text-white hover:bg-white/20"
               }`}
             >
-              {menuOpen ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+              {isMenuOpen ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
             </button>
           </div>
         </nav>
 
         {/* Mobile dropdown rendered cleanly as sibling of nav pill */}
         <AnimatePresence>
-          {menuOpen && (
+          {isMenuOpen && (
             <motion.div
               id="mobile-nav-menu"
               initial={{ opacity: 0, y: -8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.18 }}
-              className={`mt-2 w-full max-w-[740px] overflow-hidden rounded-2xl p-2 shadow-2xl md:hidden ${
+              className={`mt-1.5 w-full max-w-[840px] overflow-hidden rounded-2xl p-2 shadow-2xl backdrop-blur-md md:hidden ${
                 isLightZone
-                  ? "border border-[#071127]/12 bg-white/96 text-[#071127] backdrop-blur-xl"
-                  : "border border-[#9AB3FF]/20 bg-[#0A1024]/95 text-[#F4F7FF] backdrop-blur-xl"
+                  ? "border border-[#071127]/10 bg-white/92 text-[#071127]"
+                  : "border border-white/16 bg-[#0A1128]/90 text-[#F4F7FF]"
               }`}
             >
               {NAV_ITEMS.map((item) => {
@@ -235,7 +343,7 @@ export function PortfolioNav({
             </motion.div>
           )}
         </AnimatePresence>
-      </header>
+      </motion.header>
     </>
   )
 }
@@ -245,15 +353,25 @@ export function PortfolioNav({
 export function ScrollThermometer({
   activeSection,
   isLightZone,
-  scrollProgress,
 }: {
   activeSection: string
   isLightZone: boolean
-  scrollProgress: number
 }) {
-  // Cools gently from 28°C (warm welcome) down to 2°C (crisp midnight footer)
-  const temp = Math.round(28 - scrollProgress * 26)
-  const fillPct = Math.max(12, Math.round((1 - scrollProgress * 0.85) * 100))
+  const { scrollYProgress } = useScroll()
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 30,
+    mass: 0.35,
+    restDelta: 0.001,
+  })
+  const scaleY = useTransform(smoothProgress, [0, 1], [1, 0.14])
+  const [temp, setTemp] = useState(28)
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const nextTemp = Math.round(28 - latest * 26)
+    setTemp((prev) => (prev === nextTemp ? prev : nextTemp))
+  })
+
   const activeLabel = NAV_ITEMS.find((n) => n.id === activeSection)?.label ?? "Home"
 
   const bulbColor =
@@ -262,7 +380,7 @@ export function ScrollThermometer({
   return (
     <aside
       aria-label="Indikator suasana halaman"
-      className={`fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-2xl px-2.5 py-3.5 transition-all duration-300 min-[1380px]:flex ${
+      className={`fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-2xl px-2.5 py-3.5 transition-colors duration-300 min-[1380px]:flex ${
         isLightZone
           ? "border border-[#071127]/14 bg-white/92 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.1)] backdrop-blur-md"
           : "border border-[#9AB3FF]/20 bg-[#0A1024]/82 text-[#F4F7FF] shadow-[0_10px_28px_rgba(2,6,23,0.45)] backdrop-blur-md"
@@ -276,7 +394,7 @@ export function ScrollThermometer({
         {temp}°
       </span>
 
-      {/* Thermometer tube + bulb */}
+      {/* Thermometer tube + bulb (GPU scaleY, zero layout thrash) */}
       <div className="relative flex flex-col items-center py-0.5">
         <div
           className={`relative h-24 w-2.5 overflow-hidden rounded-full border ${
@@ -285,9 +403,9 @@ export function ScrollThermometer({
               : "border-white/15 bg-white/10"
           }`}
         >
-          <div
-            className="absolute inset-x-0 bottom-0 rounded-full bg-gradient-to-t from-[#2563EB] via-[#38BDF8] to-[#06B6D4] transition-[height] duration-150"
-            style={{ height: `${fillPct}%` }}
+          <motion.div
+            style={{ scaleY }}
+            className="absolute inset-0 origin-bottom rounded-full bg-gradient-to-t from-[#2563EB] via-[#38BDF8] to-[#06B6D4] will-change-transform"
           />
         </div>
         <span

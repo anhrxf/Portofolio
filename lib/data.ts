@@ -11,6 +11,8 @@ export type Profile = {
   photo: string
   heroAvatar: string
   heroCutout: string
+  heroCutoutBlink: string
+  heroCutoutSmile: string
   cvUrl?: string
 }
 
@@ -27,6 +29,8 @@ export const profile: Profile = {
   photo: "/foto-anhar.jpg",
   heroAvatar: "/hero-avatar.jpg",
   heroCutout: "/hero-character-cutout.png",
+  heroCutoutBlink: "/hero-character-blink.png",
+  heroCutoutSmile: "/hero-character-smile.png",
   // Isi setelah CV siap, misalnya "/cv-anhar.pdf" (simpan file di public/).
 }
 

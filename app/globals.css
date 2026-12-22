@@ -203,20 +203,210 @@
   animation: mascot-bob 3s ease-in-out infinite;
 }
 
-/* Slow ambient star twinkle (confined strictly inside Hero sky) */
-@keyframes star-twinkle {
+/* Organic idle breathing and cheerful hover/tap nod for the hero character */
+@keyframes hero-breathe {
   0%, 100% {
-    opacity: 0.25;
-    transform: scale(0.9);
+    transform: translate3d(0, 0, 0) scaleY(1);
   }
   50% {
-    opacity: 0.95;
-    transform: scale(1.18);
+    transform: translate3d(0, -3.5px, 0) scaleY(1.007);
+  }
+}
+
+.animate-hero-breathe {
+  animation: hero-breathe 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes hero-nod {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  28% {
+    transform: translate3d(0, -6px, 0) rotate(-1.6deg);
+  }
+  58% {
+    transform: translate3d(0, 1px, 0) rotate(1.1deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.animate-hero-nod {
+  animation: hero-nod 0.56s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  will-change: transform;
+}
+
+/* Ambient star twinkle (confined strictly inside Hero sky) */
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.16;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
   }
 }
 
 .animate-star-twinkle {
-  animation: star-twinkle 4.2s ease-in-out infinite;
+  animation: star-twinkle 3.4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* Smooth atmospheric moonlight halation layers (zero hard ring edges or banding) */
+.moon-glow-anchor {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.moon-glow-layer {
+  --moon-unit: max(100cqh, 56.25cqw);
+  position: absolute;
+  left: 50%;
+  top: calc(0.2877 * var(--moon-unit));
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.moon-glow-aura {
+  width: calc(0.86 * var(--moon-unit));
+  height: calc(0.86 * var(--moon-unit));
+  filter: blur(18px);
+  background: radial-gradient(
+    circle,
+    rgba(219, 234, 254, 0.2) 0%,
+    rgba(186, 230, 253, 0.145) 14%,
+    rgba(147, 197, 253, 0.1) 26%,
+    rgba(110, 168, 250, 0.064) 38%,
+    rgba(79, 134, 235, 0.036) 50%,
+    rgba(59, 130, 246, 0.017) 62%,
+    rgba(59, 130, 246, 0.005) 74%,
+    rgba(59, 130, 246, 0) 86%
+  );
+}
+
+.moon-glow-corona {
+  width: calc(0.46 * var(--moon-unit));
+  height: calc(0.46 * var(--moon-unit));
+  filter: blur(10px);
+  background: radial-gradient(
+    circle,
+    rgba(240, 249, 255, 0.24) 0%,
+    rgba(224, 242, 254, 0.21) 22%,
+    rgba(186, 230, 253, 0.165) 36%,
+    rgba(147, 197, 253, 0.11) 48%,
+    rgba(125, 185, 252, 0.06) 60%,
+    rgba(96, 165, 250, 0.025) 73%,
+    rgba(59, 130, 246, 0.006) 86%,
+    rgba(59, 130, 246, 0) 98%
+  );
+}
+
+.moon-glow-rim {
+  width: calc(0.28 * var(--moon-unit));
+  height: calc(0.28 * var(--moon-unit));
+  filter: blur(6px);
+  background: radial-gradient(
+    circle,
+    rgba(240, 249, 255, 0.2) 0%,
+    rgba(224, 242, 254, 0.17) 36%,
+    rgba(186, 230, 253, 0.115) 54%,
+    rgba(147, 197, 253, 0.05) 70%,
+    rgba(147, 197, 253, 0.012) 85%,
+    rgba(147, 197, 253, 0) 98%
+  );
+}
+
+@keyframes moon-glow-breathe {
+  0%, 100% {
+    opacity: 0.78;
+    scale: 0.99;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.028;
+  }
+}
+
+@keyframes moon-aura-breathe {
+  0%, 100% {
+    opacity: 0.74;
+    scale: 0.985;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.032;
+  }
+}
+
+.animate-moon-glow {
+  animation: moon-glow-breathe 6.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: opacity, scale;
+}
+
+.animate-moon-aura {
+  animation: moon-aura-breathe 6.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: opacity, scale;
+}
+
+/* Subtle pulsing lens reflection & starlight glint on glasses */
+@keyframes glasses-glint {
+  0%, 100% {
+    opacity: 0.06;
+    transform: rotate(8deg) scale(0.92);
+  }
+  30% {
+    opacity: 0.85;
+    transform: rotate(8deg) scale(1.04);
+  }
+  48% {
+    opacity: 0.2;
+    transform: rotate(8deg) scale(0.96);
+  }
+  65% {
+    opacity: 0.62;
+    transform: rotate(8deg) scale(1.02);
+  }
+}
+
+.animate-glasses-glint {
+  animation: glasses-glint 4.4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes lens-sparkle {
+  0%, 20%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15) rotate(22deg);
+  }
+  46% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(45deg);
+  }
+  64% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(0.85) rotate(22deg);
+  }
+  76% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25) rotate(45deg);
+  }
+}
+
+.animate-lens-sparkle {
+  animation: lens-sparkle 4.4s ease-in-out infinite;
+  will-change: opacity, transform;
 }
 
 /* Gentle float for orbiting portrait chips (inspired by Juan's snow globe) */
@@ -276,7 +466,13 @@
   .animate-marquee,
   .animate-marquee-slow,
   .animate-mascot-bob,
+  .animate-hero-breathe,
+  .animate-hero-nod,
   .animate-star-twinkle,
+  .animate-moon-glow,
+  .animate-moon-aura,
+  .animate-glasses-glint,
+  .animate-lens-sparkle,
   .animate-orbit-float {
     animation: none !important;
   }

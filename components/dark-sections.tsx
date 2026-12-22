@@ -7,6 +7,7 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion"
 import {
@@ -53,19 +54,26 @@ import {
   type ToolKey,
 } from "@/lib/data"
 import { CopyValueButton, SpotlightCard } from "@/components/interactive-ui"
+import { HeroCharacter } from "@/components/hero-character"
 import { ProcessStepper } from "@/components/process-stepper"
 
 const HERO_STARS = [
-  { left: "8%", top: "14%", size: 2, delay: "0s" },
-  { left: "18%", top: "24%", size: 2.5, delay: "1.1s" },
-  { left: "27%", top: "12%", size: 2, delay: "0.4s" },
-  { left: "38%", top: "18%", size: 1.5, delay: "2.2s" },
-  { left: "63%", top: "15%", size: 2, delay: "0.8s" },
-  { left: "72%", top: "26%", size: 2.5, delay: "1.7s" },
-  { left: "84%", top: "12%", size: 2, delay: "2.6s" },
-  { left: "92%", top: "22%", size: 2, delay: "0.3s" },
-  { left: "14%", top: "38%", size: 1.5, delay: "1.5s" },
-  { left: "88%", top: "36%", size: 1.5, delay: "2.9s" },
+  { left: "7%", top: "13%", size: 2.5, delay: "0s", duration: "2.8s" },
+  { left: "14%", top: "24%", size: 3, delay: "1.1s", duration: "3.6s" },
+  { left: "22%", top: "10%", size: 2, delay: "0.4s", duration: "2.5s" },
+  { left: "31%", top: "20%", size: 2.5, delay: "1.9s", duration: "3.9s" },
+  { left: "38%", top: "11%", size: 2, delay: "2.2s", duration: "3.1s" },
+  { left: "46%", top: "8%", size: 1.8, delay: "0.7s", duration: "2.7s" },
+  { left: "58%", top: "9%", size: 2.2, delay: "1.4s", duration: "3.3s" },
+  { left: "64%", top: "16%", size: 2.8, delay: "0.8s", duration: "2.9s" },
+  { left: "72%", top: "25%", size: 3, delay: "1.7s", duration: "4.1s" },
+  { left: "79%", top: "12%", size: 2.2, delay: "0.2s", duration: "2.6s" },
+  { left: "86%", top: "18%", size: 2.5, delay: "2.4s", duration: "3.4s" },
+  { left: "92%", top: "24%", size: 2.2, delay: "0.5s", duration: "3.0s" },
+  { left: "11%", top: "36%", size: 2, delay: "1.5s", duration: "3.7s" },
+  { left: "27%", top: "33%", size: 1.8, delay: "2.6s", duration: "3.2s" },
+  { left: "76%", top: "34%", size: 1.8, delay: "1.0s", duration: "3.5s" },
+  { left: "89%", top: "36%", size: 2.2, delay: "2.8s", duration: "2.8s" },
 ]
 
 function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
@@ -100,38 +108,41 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
   }
 }
 
-/* Clean zero-watermark vector pine forest curtain framing the hero edges at scrollY=0,
-   parting outward smoothly like Eka Wahyu's /hutan.svg as the viewer begins scrolling. */
+/* Clean zero-watermark multi-tier evergreen silhouettes anchored flush to the outer
+   edges with `meet` scaling so branches NEVER get sliced vertically on narrow mobile screens. */
+function ForestCurtainPaths() {
+  return (
+    <>
+      {/* Distant misty inner conifer (centered at x=118, fully inside 220x720) */}
+      <path
+        d="M118 300 Q108 330 98 355 L110 350 Q98 388 84 420 L100 413 Q86 456 70 492 L90 483 Q74 532 56 572 L80 560 Q62 610 44 654 L70 642 L36 720 H200 L166 642 L192 654 Q174 610 156 560 L180 572 Q162 532 146 483 L166 492 Q150 456 136 413 L152 420 Q138 388 126 350 L138 355 Q128 330 118 300 Z"
+        fill="#071022"
+        opacity="0.72"
+      />
+      {/* Tall outer foreground pine tapering cleanly from spire (0,70) to base (168,720) */}
+      <path
+        d="M0 720 V70 Q12 104 28 132 L14 128 Q30 168 48 204 L24 198 Q46 244 70 286 L36 276 Q62 328 92 376 L48 364 Q78 422 114 474 L62 458 Q96 520 136 576 L76 558 Q114 622 158 678 L168 720 H0 Z"
+        fill="#02050D"
+      />
+      {/* Soft grounded hillside bank blending smoothly into bottom #050510 vignette */}
+      <path
+        d="M0 720 V642 Q98 656 216 720 H0 Z"
+        fill="#02050D"
+      />
+    </>
+  )
+}
+
 function ForestCurtainLeft() {
   return (
     <svg
-      viewBox="0 0 360 720"
+      viewBox="0 0 220 720"
       fill="none"
-      preserveAspectRatio="xMinYMax slice"
+      preserveAspectRatio="xMinYMax meet"
       aria-hidden="true"
       className="h-full w-full"
     >
-      {/* Distant dark pine silhouettes */}
-      <path
-        d="M0 720V210l28 48h-16l34 56h-18l38 64h-20l44 74h-24l50 86h-26l54 102v80H0Z"
-        fill="#030712"
-        opacity="0.9"
-      />
-      <path
-        d="M84 720V320l22 42h-12l26 50h-14l32 58h-16l38 66h-20l42 78h-22l44 86v20H84Z"
-        fill="#050B18"
-        opacity="0.94"
-      />
-      {/* Foreground heavy mossy pine branch edge */}
-      <path
-        d="M0 720V80c18 28 32 52 50 76l-24 6c26 30 48 56 76 80l-30 8c28 34 56 62 90 92l-36 10c32 40 62 72 98 112l-40 12c34 42 66 80 100 132H0Z"
-        fill="#02050D"
-      />
-      {/* Lower edge foliage bank */}
-      <path
-        d="M0 720V605c45-16 90 12 135-8 42-18 82 14 132 22 36 6 66 36 93 101H0Z"
-        fill="#02050D"
-      />
+      <ForestCurtainPaths />
     </svg>
   )
 }
@@ -139,30 +150,15 @@ function ForestCurtainLeft() {
 function ForestCurtainRight() {
   return (
     <svg
-      viewBox="0 0 360 720"
+      viewBox="0 0 220 720"
       fill="none"
-      preserveAspectRatio="xMaxYMax slice"
+      preserveAspectRatio="xMaxYMax meet"
       aria-hidden="true"
-      className="h-full w-full scale-x-[-1]"
+      className="h-full w-full"
     >
-      <path
-        d="M0 720V210l28 48h-16l34 56h-18l38 64h-20l44 74h-24l50 86h-26l54 102v80H0Z"
-        fill="#030712"
-        opacity="0.9"
-      />
-      <path
-        d="M84 720V320l22 42h-12l26 50h-14l32 58h-16l38 66h-20l42 78h-22l44 86v20H84Z"
-        fill="#050B18"
-        opacity="0.94"
-      />
-      <path
-        d="M0 720V80c18 28 32 52 50 76l-24 6c26 30 48 56 76 80l-30 8c28 34 56 62 90 92l-36 10c32 40 62 72 98 112l-40 12c34 42 66 80 100 132H0Z"
-        fill="#02050D"
-      />
-      <path
-        d="M0 720V605c45-16 90 12 135-8 42-18 82 14 132 22 36 6 66 36 93 101H0Z"
-        fill="#02050D"
-      />
+      <g transform="translate(220 0) scale(-1 1)">
+        <ForestCurtainPaths />
+      </g>
     </svg>
   )
 }
@@ -171,52 +167,85 @@ export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null)
   const reduceMotion = useReducedMotion()
 
+  // Phase 1: Inside pinned hero stage (0 -> 1 while hero is sticky)
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end end"],
   })
 
-  // Stage A (0 -> 0.22): Foreground forest curtains part outward like stepping out of the woods
-  const leftTreeX = useTransform(scrollYProgress, [0, 0.24], ["0%", "-110%"])
-  const rightTreeX = useTransform(scrollYProgress, [0, 0.24], ["0%", "110%"])
-  const treeScale = useTransform(scrollYProgress, [0, 0.24], [1, 1.32])
-  const treeOpacity = useTransform(scrollYProgress, [0.1, 0.26], [1, 0])
+  // Phase 2: Exiting hero as RoleMarquee & About (#tentang) enter view (0 -> 1)
+  const { scrollYProgress: exitProgress } = useScroll({
+    target: heroRef,
+    offset: ["end end", "end start"],
+  })
 
-  // Subtle whisper scroll cue fades away the instant the viewer scrolls
-  const cueOpacity = useTransform(scrollYProgress, [0, 0.08], [1, 0])
+  // Silky cinematic spring smoothing wheel notches without jitter or lag
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 30,
+    mass: 0.38,
+    restDelta: 0.0005,
+  })
 
-  // Layer z-0: Sky & glowing moon gently sink downward behind peaks as you climb
-  const skyY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"])
-  const skyScale = useTransform(scrollYProgress, [0, 1], [1, 1.1])
+  const smoothExit = useSpring(exitProgress, {
+    stiffness: 130,
+    damping: 28,
+    mass: 0.42,
+    restDelta: 0.0005,
+  })
 
-  // Layer z-20: Giant "WELCOME TO MY PORTFOLIO" starts COMPLETELY HIDDEN at scrollY=0,
-  // fades in & rises dramatically right behind Anhar's cutout (0.14 -> 0.36), then drifts calmly
-  const titleOpacity = useTransform(scrollYProgress, [0.12, 0.34, 0.78, 0.94], [0, 1, 1, 0.15])
-  const titleY = useTransform(scrollYProgress, [0.12, 0.42, 1], ["38px", "0px", "-120px"])
-  const titleScale = useTransform(scrollYProgress, [0.12, 0.42], [0.92, 1])
+  // Stage A (0 -> 0.32): Foreground forest curtains part outward smoothly
+  const leftTreeX = useTransform(smoothProgress, [0, 0.32], ["0%", "-116%"])
+  const rightTreeX = useTransform(smoothProgress, [0, 0.32], ["0%", "116%"])
+  const treeScale = useTransform(smoothProgress, [0, 0.32], [1, 1.16])
+  const treeOpacity = useTransform(smoothProgress, [0.12, 0.32], [1, 0])
 
-  // Layer z-30: Anhar's cutout + dark bottom wipe apron rises smoothly across the scene
-  const charY = useTransform(scrollYProgress, [0, 0.48, 1], ["0%", "-6%", "-58%"])
-  const charScale = useTransform(scrollYProgress, [0, 0.48], [1, 1.07])
+  // Subtle whisper scroll cue fades away smoothly once scrolling starts
+  const cueOpacity = useTransform(smoothProgress, [0, 0.1], [1, 0])
+  const cueY = useTransform(smoothProgress, [0, 0.1], [0, 10])
 
-  // Layer z-35: Action pills gently reveal once the title is visible (0.28 -> 0.48)
-  const ctaOpacity = useTransform(scrollYProgress, [0.24, 0.44, 0.76, 0.9], [0, 1, 1, 0])
-  const ctaY = useTransform(scrollYProgress, [0.24, 0.44], [20, 0])
+  // Layer z-0: Sky & glowing moon gently sink downward for atmospheric depth
+  const skyY = useTransform(smoothProgress, [0, 1], ["0%", "5.5%"])
+  const skyScale = useTransform(smoothProgress, [0, 1], [1, 1.045])
+
+  // Layer z-20: Giant "WELCOME TO MY PORTFOLIO" glides up smoothly behind the character
+  const titleOpacity = useTransform(smoothProgress, [0.08, 0.34], [0, 1])
+  const titleY = useTransform(smoothProgress, [0.08, 0.4, 1], [28, 0, -14])
+  const titleScale = useTransform(smoothProgress, [0.08, 0.4], [0.95, 1])
+
+  // Layer z-30: Interactive living character gently rises for parallax depth
+  const charY = useTransform(smoothProgress, [0, 1], [0, -24])
+  const charScale = useTransform(smoothProgress, [0, 1], [1, 1.035])
+
+  // Layer z-42: Hero stays 100% BRIGHT throughout hero scroll — ONLY dims slowly
+  // once the user reaches About (#tentang) so the landing page gracefully melts away!
+  const exitVeilOpacity = useTransform(smoothExit, [0.1, 0.92], [0, 0.92])
+  const heroStageScale = useTransform(smoothExit, [0.1, 1], [1, 0.97])
+
+  // Layer z-50: Action pills stay bright through hero, fade smoothly as About enters
+  const ctaReveal = useTransform(smoothProgress, [0.24, 0.42], [0, 1])
+  const ctaExit = useTransform(smoothExit, [0, 0.42], [1, 0])
+  const ctaOpacity = useTransform([ctaReveal, ctaExit], ([r, e]: number[]) => r * e)
+  const ctaY = useTransform(smoothProgress, [0.24, 0.42], [14, 0])
+  const ctaPointer = useTransform(ctaOpacity, (v) => (v > 0.2 ? "auto" : "none"))
 
   return (
     <section
       id="beranda"
       ref={heroRef}
       className={`relative w-full bg-[#050510] ${
-        reduceMotion ? "h-[100svh]" : "h-[195svh] md:h-[225vh]"
+        reduceMotion ? "h-[100svh]" : "h-[155svh] md:h-[180vh]"
       }`}
     >
-      {/* Sticky full-viewport stage (pinned while scroll drives all 5 depth layers) */}
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#050510] select-none">
-        {/* z-0: Moonlit sky, snow mountains & twinkling stars */}
+      {/* Sticky full-viewport stage (pinned while scroll drives all depth layers) */}
+      <motion.div
+        style={reduceMotion ? undefined : { scale: heroStageScale }}
+        className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#050510] select-none will-change-transform"
+      >
+        {/* z-0: Moonlit sky lifted higher (-top-[14%] -bottom-[4%]) so moon sits proudly above character */}
         <motion.div
           style={reduceMotion ? undefined : { y: skyY, scale: skyScale }}
-          className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+          className="pointer-events-none absolute -top-[14%] -bottom-[4%] inset-x-0 z-0 will-change-transform"
         >
           <Image
             src="/hero-night-landscape.jpg"
@@ -224,105 +253,110 @@ export function HeroSection() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[50%_18%]"
+            className="object-cover object-top"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050510]/48 via-[#050510]/16 to-[#050510]/90" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_48%_36%_at_50%_22%,rgba(147,197,253,0.22),transparent_70%)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050510]/36 via-[#050510]/12 to-[#050510]/94" />
+
+          {/* Smooth atmospheric moonlight halation locked to exact moon center (50%, 28.77%) */}
+          <div aria-hidden="true" className="moon-glow-anchor">
+            <div className="moon-glow-layer moon-glow-aura animate-moon-aura" />
+            <div className="moon-glow-layer moon-glow-corona animate-moon-glow" />
+            <div className="moon-glow-layer moon-glow-rim animate-moon-glow" />
+          </div>
 
           {HERO_STARS.map((star, idx) => (
             <span
               key={idx}
               aria-hidden="true"
-              className="animate-star-twinkle absolute rounded-full bg-[#DBEAFE]"
+              className="animate-star-twinkle absolute rounded-full bg-[#EFF6FF] shadow-[0_0_8px_rgba(219,234,254,0.95),0_0_16px_rgba(147,197,253,0.65)]"
               style={{
                 left: star.left,
                 top: star.top,
                 width: `${star.size}px`,
                 height: `${star.size}px`,
                 animationDelay: star.delay,
+                animationDuration: star.duration,
               }}
             />
           ))}
         </motion.div>
 
-        {/* z-20: Giant display title — HIDDEN at scrollY=0, reveals behind character on scroll! */}
+        {/* z-20: Giant display title — name pill removed cleanly since it sat behind character */}
         <motion.div
           style={
             reduceMotion
               ? { opacity: 1, y: 0, scale: 1 }
               : { opacity: titleOpacity, y: titleY, scale: titleScale }
           }
-          className="pointer-events-none absolute inset-x-0 top-[14svh] z-20 flex flex-col items-center px-4 text-center will-change-transform sm:top-[15svh] md:top-[14svh]"
+          className="pointer-events-none absolute inset-x-0 top-[14svh] z-20 flex flex-col items-center px-4 text-center will-change-transform sm:top-[15svh] md:top-[13svh]"
         >
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.38em] text-[#DBEAFE] drop-shadow-[0_4px_18px_rgba(2,6,23,0.95)] sm:text-sm md:text-base">
+          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.34em] text-[#DBEAFE] [text-shadow:0_4px_18px_rgba(2,6,23,0.95)] sm:text-sm sm:tracking-[0.38em] md:text-base">
             Welcome to my
           </p>
-          <h1 className="font-display mt-1 text-[clamp(3.1rem,12.8vw,10.8rem)] font-bold leading-[0.88] tracking-[-0.05em] text-white drop-shadow-[0_12px_36px_rgba(2,6,23,0.92)]">
+          <h1 className="font-display mt-1 text-[clamp(2.55rem,11.8vw,10.6rem)] font-bold leading-[0.88] tracking-[-0.05em] text-white [text-shadow:0_12px_32px_rgba(2,6,23,0.92)]">
             PORTFOLIO
           </h1>
-          <p className="mt-2 font-serif-i text-lg text-[#BFDBFE] drop-shadow-[0_4px_16px_rgba(2,6,23,0.9)] sm:text-2xl">
-            {profile.name}
-          </p>
         </motion.div>
 
-        {/* z-30: Anhar's transparent cartoon character + seamless solid #050510 wipe apron below */}
+        {/* z-25: Static soft rim-glow behind character (zero per-frame drop-shadow cost) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] flex justify-center"
+        >
+          <div className="h-[58svh] w-[68svh] max-w-[98vw] translate-y-[6%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(96,165,250,0.22),transparent_68%)]" />
+        </div>
+
+        {/* z-30: Living interactive character with breathing, blinking, cursor tracking & hover smile */}
         <motion.div
           style={reduceMotion ? undefined : { y: charY, scale: charScale }}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end will-change-transform"
         >
-          <div className="relative h-[58svh] w-[48.5svh] max-h-[650px] max-w-[543px] sm:h-[64svh] sm:w-[53.5svh] md:h-[67svh] md:w-[56svh]">
-            <Image
-              src={profile.heroCutout}
-              alt={`Ilustrasi karakter ${profile.name}`}
-              fill
-              priority
-              sizes="(max-width: 640px) 390px, (max-width: 1024px) 500px, 560px"
-              className="object-contain object-bottom drop-shadow-[0_0_28px_rgba(96,165,250,0.28)]"
-            />
-          </div>
-
-          {/* Seamless dark wipe apron that sweeps upward as hero ends (Eka Wahyu h-[68vh] trick!) */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-full h-[80svh] bg-[#050510]"
-          />
+          <HeroCharacter />
         </motion.div>
 
-        {/* z-35: Smooth bottom valley vignette */}
+        {/* z-35: Smooth bottom valley vignette blending character seamlessly into RoleMarquee */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-32 bg-gradient-to-t from-[#050510] via-[#050510]/65 to-transparent sm:h-40"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-28 bg-gradient-to-t from-[#050510] via-[#050510]/68 to-transparent sm:h-40"
         />
 
-        {/* z-40: Foreground pine forest curtains framing the quiet portrait at scrollY=0,
-            zooming & parting wide open on first scroll! */}
+        {/* z-10: Organic pine silhouettes framing behind the title & character, parting smoothly on scroll */}
         {!reduceMotion && (
           <motion.div
             style={{ opacity: treeOpacity }}
-            className="pointer-events-none absolute inset-0 z-40 flex justify-between overflow-hidden"
+            className="pointer-events-none absolute inset-0 z-10 flex justify-between overflow-hidden"
           >
             <motion.div
               style={{ x: leftTreeX, scale: treeScale, transformOrigin: "left bottom" }}
-              className="h-full w-[38vw] max-w-[420px] min-w-[115px] will-change-transform"
+              className="h-full w-[38vw] max-w-[148px] sm:w-[30vw] sm:max-w-[210px] md:w-[28vw] md:max-w-[280px] will-change-transform"
             >
               <ForestCurtainLeft />
             </motion.div>
             <motion.div
               style={{ x: rightTreeX, scale: treeScale, transformOrigin: "right bottom" }}
-              className="h-full w-[38vw] max-w-[420px] min-w-[115px] will-change-transform"
+              className="h-full w-[38vw] max-w-[148px] sm:w-[30vw] sm:max-w-[210px] md:w-[28vw] md:max-w-[280px] will-change-transform"
             >
               <ForestCurtainRight />
             </motion.div>
           </motion.div>
         )}
 
-        {/* z-45: Ultra-subtle scroll cue visible ONLY at scrollY=0, vanishes immediately on scroll */}
+        {/* z-42: Gentle fade-to-night veil triggered ONLY as user reaches About (#tentang) */}
         {!reduceMotion && (
           <motion.div
-            style={{ opacity: cueOpacity }}
-            className="pointer-events-none absolute bottom-6 left-1/2 z-[45] flex -translate-x-1/2 flex-col items-center gap-1.5"
+            aria-hidden="true"
+            style={{ opacity: exitVeilOpacity }}
+            className="pointer-events-none absolute inset-0 z-[42] bg-[#050510] will-change-[opacity]"
+          />
+        )}
+
+        {/* z-45: Crisp scroll cue visible at scrollY=0, vanishes immediately on scroll (no heavy blur) */}
+        {!reduceMotion && (
+          <motion.div
+            style={{ opacity: cueOpacity, y: cueY }}
+            className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[45] flex -translate-x-1/2 flex-col items-center gap-1.5 will-change-transform"
           >
-            <span className="rounded-full border border-white/18 bg-[#050510]/65 px-3.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#DBEAFE] backdrop-blur-sm">
+            <span className="whitespace-nowrap rounded-full border border-white/22 bg-[#050510]/88 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#DBEAFE] shadow-[0_8px_24px_rgba(2,6,23,0.75)]">
               Scroll untuk mulai
             </span>
             <ArrowDown
@@ -333,27 +367,34 @@ export function HeroSection() {
           </motion.div>
         )}
 
-        {/* z-50: Compact CTAs fading in gently once the viewer triggers the scroll reveal */}
+        {/* z-50: Compact CTAs fading in gently on scroll reveal and fading out entering About */}
         <motion.div
-          style={reduceMotion ? { opacity: 1, y: 0 } : { opacity: ctaOpacity, y: ctaY }}
-          className="absolute inset-x-0 bottom-6 z-50 mx-auto flex max-w-6xl justify-center px-5"
+          style={
+            reduceMotion
+              ? { opacity: 1, y: 0 }
+              : { opacity: ctaOpacity, y: ctaY }
+          }
+          className="pointer-events-none absolute inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-6xl justify-center px-5"
         >
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/18 bg-[#070E21]/82 p-1.5 shadow-[0_14px_34px_rgba(2,6,23,0.68)] backdrop-blur-md">
+          <motion.div
+            style={reduceMotion ? { pointerEvents: "auto" } : { pointerEvents: ctaPointer }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#070E21]/88 p-1.5 shadow-[0_14px_34px_rgba(2,6,23,0.68)]"
+          >
             <a
               href="#proyek"
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-5 py-2 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.45)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
+              className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] px-5 py-2 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.45)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
             >
               Lihat Proyek <ArrowDown size={14} aria-hidden />
             </a>
             <a
               href="#kontak"
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.06] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
+              className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.06] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] sm:text-sm"
             >
               Hubungi <ArrowUpRight size={14} aria-hidden />
             </a>
-          </div>
+          </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   )
 }

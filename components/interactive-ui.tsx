@@ -8,7 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
 import {
   ArrowUp,
   ArrowUpRight,
@@ -136,16 +136,26 @@ export function CopyValueButton({
    BackToTopButton — floating circular button with live scroll progress ring
    ────────────────────────────────────────────────────────────────────────── */
 export function BackToTopButton({
-  scrollProgress,
   isLightZone,
 }: {
-  scrollProgress: number
   isLightZone: boolean
 }) {
-  const visible = scrollProgress > 0.14
+  const { scrollYProgress } = useScroll()
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 32,
+    mass: 0.35,
+  })
+  const [visible, setVisible] = useState(false)
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const next = latest > 0.14
+    setVisible((prev) => (prev === next ? prev : next))
+  })
+
   const radius = 19
   const circumference = 2 * Math.PI * radius
-  const dashOffset = circumference * (1 - scrollProgress)
+  const strokeDashoffset = useTransform(smoothProgress, [0, 1], [circumference, 0])
 
   return (
     <AnimatePresence>
@@ -155,14 +165,14 @@ export function BackToTopButton({
           initial={{ opacity: 0, scale: 0.85, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.85, y: 12 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Kembali ke atas halaman"
           title="Kembali ke atas"
-          className={`fixed bottom-5 right-5 z-30 grid size-12 cursor-pointer place-items-center rounded-full shadow-[0_10px_28px_rgba(2,6,23,0.28)] backdrop-blur-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+          className={`fixed bottom-5 right-5 z-30 grid size-12 cursor-pointer place-items-center rounded-full shadow-[0_10px_28px_rgba(2,6,23,0.28)] backdrop-blur-md transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
             isLightZone
-              ? "border border-[#071127]/14 bg-white/95 text-[#071127]"
-              : "border border-[#9AB3FF]/25 bg-[#0A1024]/92 text-white"
+              ? "border border-[#071127]/14 bg-white/92 text-[#071127]"
+              : "border border-[#9AB3FF]/25 bg-[#0A1024]/88 text-white"
           }`}
         >
           <svg
@@ -180,7 +190,7 @@ export function BackToTopButton({
               stroke={isLightZone ? "rgba(7,17,39,0.08)" : "rgba(255,255,255,0.12)"}
               strokeWidth="2.5"
             />
-            <circle
+            <motion.circle
               cx="24"
               cy="24"
               r={radius}
@@ -189,7 +199,7 @@ export function BackToTopButton({
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeDasharray={circumference}
-              strokeDashoffset={dashOffset}
+              style={{ strokeDashoffset }}
             />
           </svg>
           <ArrowUp size={17} aria-hidden />

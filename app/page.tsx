@@ -26,7 +26,6 @@ import type { Project, ProjectCategory } from "@/lib/data"
 export default function Page() {
   const [activeSection, setActiveSection] = useState<string>("beranda")
   const [enteredLightCanvas, setEnteredLightCanvas] = useState<boolean>(false)
-  const [scrollProgress, setScrollProgress] = useState<number>(0)
   const [fullDarkMode, setFullDarkMode] = useState<boolean>(false)
   const [commandOpen, setCommandOpen] = useState<boolean>(false)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
@@ -35,13 +34,11 @@ export default function Page() {
   >("Semua")
 
   useEffect(() => {
+    let rafId = 0
+
     const updateScrollState = () => {
+      rafId = 0
       const scrollY = window.scrollY
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight
-      const progress =
-        docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0
-      setScrollProgress(progress)
 
       const anchor = scrollY + window.innerHeight * 0.32
       let current: string = NAV_ITEMS[0].id
@@ -51,14 +48,22 @@ export default function Page() {
           current = item.id
         }
       }
-      setActiveSection(current)
+      setActiveSection((prev) => (prev === current ? prev : current))
 
       const proyekEl = document.getElementById("proyek")
       const footerEl = document.querySelector("footer")
       const navMidY = scrollY + 60
       const enteredLight = proyekEl ? navMidY >= proyekEl.offsetTop - 90 : false
       const enteredFooter = footerEl ? navMidY >= footerEl.offsetTop : false
-      setEnteredLightCanvas(enteredLight && !enteredFooter)
+      const nextLightZone = enteredLight && !enteredFooter
+      setEnteredLightCanvas((prev) =>
+        prev === nextLightZone ? prev : nextLightZone
+      )
+    }
+
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return
+      rafId = window.requestAnimationFrame(updateScrollState)
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -69,12 +74,13 @@ export default function Page() {
     }
 
     updateScrollState()
-    window.addEventListener("scroll", updateScrollState, { passive: true })
-    window.addEventListener("resize", updateScrollState, { passive: true })
+    window.addEventListener("scroll", scheduleUpdate, { passive: true })
+    window.addEventListener("resize", scheduleUpdate, { passive: true })
     window.addEventListener("keydown", onKeyDown)
     return () => {
-      window.removeEventListener("scroll", updateScrollState)
-      window.removeEventListener("resize", updateScrollState)
+      if (rafId !== 0) window.cancelAnimationFrame(rafId)
+      window.removeEventListener("scroll", scheduleUpdate)
+      window.removeEventListener("resize", scheduleUpdate)
       window.removeEventListener("keydown", onKeyDown)
     }
   }, [])
@@ -87,7 +93,6 @@ export default function Page() {
         <PortfolioNav
           activeSection={activeSection}
           isLightZone={isLightZone}
-          scrollProgress={scrollProgress}
           fullDarkMode={fullDarkMode}
           onToggleFullDark={() => setFullDarkMode((prev) => !prev)}
           onOpenCommand={() => setCommandOpen(true)}
@@ -95,10 +100,8 @@ export default function Page() {
         <ScrollThermometer
           activeSection={activeSection}
           isLightZone={isLightZone}
-          scrollProgress={scrollProgress}
         />
         <BackToTopButton
-          scrollProgress={scrollProgress}
           isLightZone={isLightZone}
         />
         <CommandPalette

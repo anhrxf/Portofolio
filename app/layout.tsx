@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 import { Playfair_Display, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google"
 import "./globals.css"
@@ -21,6 +21,10 @@ const playfair = Playfair_Display({
   style: ["normal", "italic"],
   variable: "--font-serif",
 })
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+}
 
 export const metadata: Metadata = {
   title: "M. Fadhil Anhar | Portfolio",
