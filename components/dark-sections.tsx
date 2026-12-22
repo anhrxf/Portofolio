@@ -14,6 +14,7 @@ import {
   ArrowDown,
   ArrowUpRight,
   BarChart3,
+  CandlestickChart,
   ChevronDown,
   Cloud,
   Code2,
@@ -39,6 +40,7 @@ import {
   SiDocker,
   SiExpress,
   SiFigma,
+  SiFlask,
   SiFlutter,
   SiFramer,
   SiGit,
@@ -53,12 +55,14 @@ import {
   SiNodedotjs,
   SiPhp,
   SiPrisma,
+  SiPwa,
   SiPython,
   SiPytorch,
   SiReact,
   SiReactrouter,
   SiShadcnui,
   SiSqlite,
+  SiSupabase,
   SiTailwindcss,
   SiTypescript,
   SiVercel,
@@ -135,6 +139,8 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
       return <SiFlutter {...props} />
     case "dart":
       return <SiDart {...props} />
+    case "pwa":
+      return <SiPwa {...props} />
     case "laravel":
       return <SiLaravel {...props} />
     case "php":
@@ -143,8 +149,12 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
       return <SiNodedotjs {...props} />
     case "express":
       return <SiExpress {...props} />
+    case "flask":
+      return <SiFlask {...props} />
     case "prisma":
       return <SiPrisma {...props} />
+    case "supabase":
+      return <SiSupabase {...props} />
     case "mongodb":
       return <SiMongodb {...props} />
     case "mysql":
@@ -161,6 +171,8 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
       return <SiPytorch {...props} />
     case "gemini":
       return <SiGooglegemini {...props} />
+    case "mql5":
+      return <CandlestickChart {...props} />
     case "jest":
       return <SiJest {...props} />
     case "phpunit":
@@ -850,7 +862,7 @@ const TOOL_FILTER_TABS = [
   "Design & Frontend",
   "Mobile",
   "Backend & DB",
-  "AI & ML",
+  "AI, ML & Algo",
   "Testing & DevOps",
 ] as const
 
@@ -883,7 +895,9 @@ function matchesToolFilter(group: string, filter: ToolFilter): boolean {
       group === "Storage"
     )
   }
-  if (filter === "AI & ML") return group === "AI & ML"
+  if (filter === "AI, ML & Algo") {
+    return group === "AI & ML" || group === "Algo & Quant"
+  }
   return (
     group === "Testing" ||
     group === "DevOps" ||
@@ -933,8 +947,8 @@ export function SkillsAndJourneySection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-7 text-[#9AA8C7] md:text-right">
-            Kombinasi pembelajaran akademik, proyek tim nyata, dan keterampilan desain hingga
-            implementasi web.
+            Rekam jejak dari desain antarmuka, fullstack web, aplikasi mobile Flutter,
+            hingga integrasi AI/ML dan pengujian otomatis.
           </p>
         </motion.div>
 
@@ -1279,11 +1293,11 @@ function GlassFoldersShowcase() {
     {
       count: `${projects.length}`,
       label: "Proyek",
-      sub: "SWMS · RapiLaporan · SiBanjir · +5",
+      sub: "SWMS · RapiLaporan · XAU · +8",
       href: "#proyek",
       color: "#2563EB",
       icon: FolderOpen,
-      sheets: ["SWMS", "RapiLaporan", "SiBanjir"],
+      sheets: ["SWMS", "RapiLaporan", "XAU Terminal"],
     },
     {
       count: `${skills.length}`,

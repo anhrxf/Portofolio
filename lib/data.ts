@@ -113,11 +113,14 @@ export type ToolKey =
   | "recharts"
   | "flutter"
   | "dart"
+  | "pwa"
   | "laravel"
   | "php"
   | "nodejs"
   | "express"
+  | "flask"
   | "prisma"
+  | "supabase"
   | "mongodb"
   | "mysql"
   | "sqlite"
@@ -126,6 +129,7 @@ export type ToolKey =
   | "python"
   | "pytorch"
   | "gemini"
+  | "mql5"
   | "jest"
   | "phpunit"
   | "docker"
@@ -215,6 +219,74 @@ export const projects: Project[] = [
     ],
     demoUrl: "https://ceklaporan.vercel.app",
     repoUrl: "https://github.com/anhrxf/docx-format-checker",
+  },
+  {
+    id: "xauterminal",
+    title: "XAU Terminal — AnalisaInvest",
+    shortTitle: "XAU Terminal",
+    role: "Fullstack & Algo Developer · Web Terminal + MT5 EA",
+    category: "Web App",
+    accent: "#D97706",
+    impactBadge: "Live · MQL5 & Flask",
+    desc: "Web terminal analisa XAUUSD yang terhubung langsung ke MetaTrader 5 desktop lokal melalui bridge EA MQL5 dan server Python Flask, lengkap dengan preset strategi dan eksekusi otomatis khusus akun demo.",
+    highlights: [
+      "Bridge data market & portofolio real-time dari MT5 (XauBridge.mq5)",
+      "Preset Scalping (M15), Day Trade (H1) & Swing (H4) berbasis ATR",
+      "Eksekusi demo-only (EksekusiXau.mq5) dengan batas rugi harian",
+    ],
+    stack: [
+      "Node.js",
+      "Python Flask",
+      "MQL5",
+      "MetaTrader 5",
+      "JavaScript",
+      "HTML/CSS",
+      "Node Test",
+    ],
+    demoUrl: "https://project-analisa-invest.vercel.app",
+    repoUrl: "https://github.com/anhrxf/project_AnalisaInvest",
+  },
+  {
+    id: "ruangberdua",
+    title: "Ruang Berdua — Private Couple App",
+    shortTitle: "Ruang Berdua",
+    role: "Fullstack & PWA Developer · Aplikasi Web Privat",
+    category: "Mobile",
+    accent: "#EC4899",
+    impactBadge: "Live · PWA & Supabase",
+    desc: "Aplikasi web privat (PWA) bergaya mobile dengan 5 tab utama dan kunci PIN yang berjalan offline via localStorage sekaligus mendukung sinkronisasi real-time lintas perangkat dengan Supabase dan Web Push.",
+    highlights: [
+      "10 fitur dalam 5 tab bawah (Home, Explore, Kenangan, Main, Rencana)",
+      "Sinkronisasi real-time 2 HP via Supabase SSR & fallback localStorage",
+      "Siap install ke layar utama HP (PWA) dengan notifikasi Web Push",
+    ],
+    stack: [
+      "Next.js 14",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "Web Push",
+      "PWA",
+    ],
+    demoUrl: "https://ruang-berdua.vercel.app",
+    repoUrl: "https://github.com/anhrxf/ruang-berdua",
+  },
+  {
+    id: "sahamvision",
+    title: "SahamVision Pro",
+    shortTitle: "SahamVision Pro",
+    role: "Fullstack Web Developer · Platform Analisa Saham",
+    category: "Web App",
+    accent: "#059669",
+    impactBadge: "Laravel · FinTech",
+    desc: "Sistem analisa saham berbasis Laravel dan PHP 8.3 dengan dashboard eksekutif untuk memantau ticker IHSG, saham bluechip (BBCA, BBRI, BMRI, TLKM), hingga saham teknologi Amerika Serikat.",
+    highlights: [
+      "Dashboard eksekutif pemantauan IHSG & saham bluechip",
+      "Arsitektur Laravel 13, Blade, Vite & PHPUnit",
+      "Dukungan pengembangan lokal cepat & dokumentasi proyek lengkap",
+    ],
+    stack: ["Laravel 13", "PHP 8.3", "Blade", "Vite", "PHPUnit"],
+    repoUrl: "https://github.com/anhrxf/Project_SahamVision",
   },
   {
     id: "sibanjir",
@@ -350,7 +422,7 @@ export const intentShortcuts: IntentShortcut[] = [
   {
     id: "webapp",
     label: "Web & Fullstack",
-    sub: "SWMS, RapiLaporan & SIPP",
+    sub: "SWMS, RapiLaporan, XAU & +2",
     filter: "Web App",
     accent: "#4F46E5",
   },
@@ -370,8 +442,8 @@ export const intentShortcuts: IntentShortcut[] = [
   },
   {
     id: "mobile",
-    label: "Mobile App",
-    sub: "Flutter & Dart",
+    label: "Mobile & PWA",
+    sub: "Ruang Berdua & Flutter",
     filter: "Mobile",
     accent: "#D97706",
   },
@@ -415,7 +487,9 @@ export const skills: SkillGroup[] = [
       "PHP 8.3",
       "Node.js",
       "Express.js",
+      "Python Flask",
       "Prisma ORM",
+      "Supabase (SSR & Realtime)",
       "MongoDB & Mongoose",
       "MySQL & SQLite",
       "JWT & Sanctum",
@@ -424,10 +498,10 @@ export const skills: SkillGroup[] = [
     accent: "#4F46E5",
   },
   {
-    name: "Mobile Development",
-    subtitle: "Flutter · Cross-Platform",
-    desc: "Mengembangkan aplikasi mobile lintas platform dengan state management terstruktur, penyimpanan lokal, caching gambar, dan kamera.",
-    outputFocus: "Aplikasi Flutter Multi-Platform",
+    name: "Mobile & PWA",
+    subtitle: "Flutter · PWA · Web Push",
+    desc: "Mengembangkan aplikasi mobile lintas platform dengan Flutter serta Progressive Web App real-time yang bisa dipasang langsung di perangkat.",
+    outputFocus: "Aplikasi Flutter & PWA Real-Time",
     items: [
       "Flutter",
       "Dart",
@@ -435,19 +509,22 @@ export const skills: SkillGroup[] = [
       "Shared Preferences",
       "Cached Network Image",
       "Image Picker",
+      "PWA",
+      "Web Push",
     ],
     accent: "#38BDF8",
   },
   {
-    name: "AI, ML & Dokumen",
-    subtitle: "Python · Vision · OOXML",
-    desc: "Mengintegrasikan model computer vision, layanan LLM untuk audit dan asisten cerdas, serta pengolahan otomatis dokumen akademik.",
-    outputFocus: "ML Microservice, AI & Mesin .docx",
+    name: "AI, ML, Algo & Dokumen",
+    subtitle: "Python · MQL5 · OOXML",
+    desc: "Mengintegrasikan model computer vision, layanan LLM, otomasi trading MetaTrader 5 (akun demo), serta pengolahan otomatis dokumen akademik.",
+    outputFocus: "ML, Algo MT5, AI & Mesin .docx",
     items: [
       "Python 3.12",
       "PyTorch (MobileNetV3)",
       "Computer Vision API",
       "Gemini API",
+      "MQL5 / MetaTrader 5",
       "OOXML / .docx (JSZip)",
       "docx-preview",
       "jsPDF",
@@ -497,19 +574,19 @@ export const processSteps: ProcessStep[] = [
     id: "dev",
     step: "03",
     title: "Implementasi & Integrasi",
-    shortLabel: "Build Web",
-    desc: "Mewujudkan desain ke kode yang rapi, responsif di mobile maupun desktop, serta terhubung dengan logika backend bila diperlukan.",
-    deliverables: ["UI responsif", "Arsitektur modular", "Integrasi backend/DB"],
-    tools: ["React", "Next.js", "TypeScript", "Laravel 13"],
+    shortLabel: "Build App",
+    desc: "Mewujudkan desain ke web atau aplikasi mobile yang responsif, modular, serta terhubung dengan REST API, database, maupun layanan AI/ML.",
+    deliverables: ["Web / mobile responsif", "REST API & skema DB", "Integrasi AI & storage"],
+    tools: ["Next.js", "Laravel", "Express", "Flutter", "Python"],
   },
   {
     id: "uji",
     step: "04",
-    title: "Pengujian & Penyempurnaan",
-    shortLabel: "QA & Polish",
-    desc: "Menjalankan skenario uji fungsional, mengecek detail tampilan di berbagai ukuran layar, dan merapikan interaksi hingga nyaman dipakai.",
-    deliverables: ["Test case & E2E", "Unit test report", "Audit responsif & UX"],
-    tools: ["Jest", "Node.js", "DevTools"],
+    title: "Pengujian & Deployment",
+    shortLabel: "QA & Deploy",
+    desc: "Menjalankan pengujian otomatis, audit responsif lintas layar, kontainerisasi, hingga deployment ke cloud agar siap digunakan.",
+    deliverables: ["Test case & unit test", "Regression check", "Build & deploy produksi"],
+    tools: ["Jest", "PHPUnit", "Docker", "Vercel"],
   },
 ]
 
@@ -547,11 +624,14 @@ export const softwareTools: SoftwareTool[] = [
   { key: "recharts", name: "Recharts", group: "Data Viz", color: "#38BDF8" },
   { key: "flutter", name: "Flutter", group: "Mobile", color: "#38BDF8" },
   { key: "dart", name: "Dart", group: "Mobile", color: "#0EA5E9" },
+  { key: "pwa", name: "PWA & Web Push", group: "Mobile", color: "#A78BFA" },
   { key: "laravel", name: "Laravel 11/13", group: "Backend", color: "#F87171" },
   { key: "php", name: "PHP 8.3", group: "Backend", color: "#818CF8" },
   { key: "nodejs", name: "Node.js", group: "Runtime", color: "#4ADE80" },
   { key: "express", name: "Express.js", group: "Backend", color: "#CBD5E1" },
+  { key: "flask", name: "Flask", group: "Backend", color: "#E2E8F0" },
   { key: "prisma", name: "Prisma ORM", group: "Database", color: "#2DD4BF" },
+  { key: "supabase", name: "Supabase", group: "Database", color: "#3ECF8E" },
   { key: "mongodb", name: "MongoDB", group: "Database", color: "#34D399" },
   { key: "mysql", name: "MySQL", group: "Database", color: "#60A5FA" },
   { key: "sqlite", name: "SQLite", group: "Database", color: "#93C5FD" },
@@ -560,6 +640,7 @@ export const softwareTools: SoftwareTool[] = [
   { key: "python", name: "Python 3.12", group: "AI & ML", color: "#FACC15" },
   { key: "pytorch", name: "PyTorch", group: "AI & ML", color: "#F97316" },
   { key: "gemini", name: "Gemini API", group: "AI & ML", color: "#60A5FA" },
+  { key: "mql5", name: "MQL5 / MT5", group: "Algo & Quant", color: "#F59E0B" },
   { key: "jest", name: "Jest", group: "Testing", color: "#FB7185" },
   { key: "phpunit", name: "PHPUnit", group: "Testing", color: "#818CF8" },
   { key: "docker", name: "Docker", group: "DevOps", color: "#38BDF8" },
@@ -575,65 +656,97 @@ export const journeyMilestones: JourneyItem[] = [
   {
     chapter: "CH-01",
     tag: "Studi",
-    title: "Mahasiswa Sistem Informasi",
-    context: "Fokus UI Design & Web Development",
+    title: "Mahasiswa Sistem Informasi — UMDP",
+    context: "Universitas Multi Data Palembang",
     summary:
-      "Mempelajari pertemuan antara analisis sistem, perancangan antarmuka berbasis pengguna, dan rekayasa aplikasi web.",
+      "Membangun fondasi analisis sistem, UI design, rekayasa perangkat lunak, serta pemrograman web dan basis data.",
     metrics: [
-      { label: "Bidang", value: "SI" },
-      { label: "Fokus", value: "UI × Web" },
+      { label: "Kampus", value: "UMDP" },
+      { label: "Fokus", value: "UI × Fullstack" },
     ],
     details: [
       "Merangkai kebutuhan pengguna menjadi wireframe, alur interaksi, dan design system konsisten.",
-      "Menerjemahkan rancangan menjadi halaman web responsif dengan HTML, CSS, TypeScript, dan React.",
+      "Menerjemahkan rancangan menjadi antarmuka web responsif serta layanan backend terstruktur.",
     ],
   },
   {
     chapter: "CH-02",
     tag: "RPL",
-    title: "Pengujian & Kualitas — SiBanjir",
+    title: "Peta Banjir & QA — SiBanjir",
     context: "Proyek kelompok BPBD Kota Palembang",
     summary:
-      "Menyusun test plan 59 test case, 4 skenario end-to-end, dan laporan unit test berbasis Node.js & Jest.",
+      "Membangun platform pelaporan banjir berbasis peta (Next.js 15 & Leaflet), API Express + Prisma ORM, serta 59 test case & 4 skenario E2E (Jest).",
     metrics: [
       { label: "Test Case", value: "59" },
       { label: "E2E Flow", value: "4" },
     ],
     details: [
-      "Memusatkan alur pelaporan banjir warga agar lebih mudah diterima dan ditindaklanjuti.",
-      "Mendokumentasikan kasus uji fungsional, skenario end-to-end, serta laporan unit test dengan Jest.",
+      "Antarmuka publik & dashboard warga dengan visualisasi peta banjir, map picker laporan, dan navigasi rute aman.",
+      "Backend TypeScript (Express, Prisma ORM, JWT, Multer) dilengkapi dokumentasi kasus uji dan unit test report Jest.",
     ],
   },
   {
     chapter: "CH-03",
     tag: "PAW II",
-    title: "Ketua Tim & Backend — SIPP",
-    context: "Proyek Akhir Pengembangan Aplikasi Web II",
+    title: "Backend & Lead — SIPP & REST API",
+    context: "Laravel 13 · Express 5 · MongoDB",
     summary:
-      "Memimpin tim dalam merancang arsitektur pemesanan tiket travel antarkota dengan Laravel 13, MongoDB, dan e-tiket QR Code.",
+      "Memimpin tim pada sistem pemesanan tiket travel QR Code (SIPP) serta membangun REST API Kapal Wisata Sungai dengan proteksi x-api-key & JWT.",
     metrics: [
       { label: "Peran", value: "Lead + BE" },
-      { label: "Stack", value: "Laravel 13" },
+      { label: "Sistem", value: "2 Backend" },
     ],
     details: [
-      "Merancang fitur pemilihan kursi, simulasi pembayaran, dan penerbitan e-tiket QR Code.",
-      "Menambahkan validasi tiket & status perjalanan driver, daftar tunggu otomatis, serta dasbor admin.",
+      "SIPP: pemilihan kursi, simulasi pembayaran, e-tiket QR Code, validasi driver, auto waitlist, dan dasbor admin.",
+      "API Kapal Wisata Sungai: relasi Kapal & Dermaga, bcrypt/JWT, seeding data, dan pengujian dengan Node Test Runner.",
     ],
   },
   {
     chapter: "CH-04",
-    tag: "Web App",
-    title: "Eksplorasi Frontend — SapaKampus",
-    context: "React · TypeScript · Vite",
+    tag: "Frontend",
+    title: "Web App Live — SapaKampus & Streaming UI",
+    context: "React · TypeScript · Vite · Vercel",
     summary:
-      "Membangun alat bantu komunikasi mahasiswa–dosen dengan analisis struktur lokal, template, dan panduan etika.",
+      "Merilis dua aplikasi frontend ke Vercel: alat latihan etika pesan dosen (SapaKampus) dan SPA Katalog Streaming berbasis React Router & Axios.",
     metrics: [
-      { label: "Engine", value: "Lokal" },
-      { label: "Stack", value: "React + TS" },
+      { label: "Status", value: "Live" },
+      { label: "Persona", value: "4 Dosen" },
     ],
     details: [
-      "Analisis struktur pesan berbasis aturan lokal tanpa mengirim teks pengguna ke server eksternal.",
-      "Dilengkapi saran diksi sopan, template berbagai keperluan akademik, dan panduan etika komunikasi.",
+      "SapaKampus memproses analisis pesan secara lokal tanpa mengirim teks ke server, dilengkapi 4 persona dosen fiktif & template akademik.",
+      "Katalog Streaming dibangun sebagai SPA dengan React, Vite, Axios, dan navigasi React Router.",
+    ],
+  },
+  {
+    chapter: "CH-05",
+    tag: "Mobile & PWA",
+    title: "Jelajah Pasar & Ruang Berdua",
+    context: "Flutter · Dart · Supabase · Web Push",
+    summary:
+      "Membangun aplikasi mobile Flutter lintas platform serta PWA privat (Ruang Berdua) dengan sinkronisasi real-time Supabase dan notifikasi Web Push.",
+    metrics: [
+      { label: "Stack", value: "Flutter + PWA" },
+      { label: "Realtime", value: "Supabase" },
+    ],
+    details: [
+      "Jelajah Pasar Tradisional: Flutter/Dart dengan Provider, Shared Preferences, Cached Network Image, dan Image Picker.",
+      "Ruang Berdua (ruang-berdua.vercel.app): PWA Next.js 14 dengan 5 tab mobile, kunci PIN, Supabase SSR sync & Web Push.",
+    ],
+  },
+  {
+    chapter: "CH-06",
+    tag: "AI, ML & FinTech",
+    title: "SWMS, RapiLaporan, XAU & SahamVision",
+    context: "PyTorch · Gemini · MQL5/MT5 · Laravel",
+    summary:
+      "Mengintegrasikan ML & LLM (SWMS, RapiLaporan) serta mengembangkan sistem finansial: bridge web terminal MT5 (XAU Terminal) dan dashboard saham (SahamVision Pro).",
+    metrics: [
+      { label: "PHPUnit", value: "49 Pass" },
+      { label: "Live Apps", value: "4+ Web" },
+    ],
+    details: [
+      "SWMS (Bilcode Test): Laravel, Flutter, Python PyTorch MobileNetV3, Docker & AWS S3. RapiLaporan: audit .docx OOXML + Gemini AI.",
+      "XAU Terminal (Node + Flask + EA MQL5/MT5 untuk akun demo) dan SahamVision Pro (Laravel 13 dashboard IHSG & bluechip).",
     ],
   },
 ]
@@ -642,12 +755,13 @@ export const marqueeRoles = [
   "UI/UX DESIGN",
   "WEB DEVELOPMENT",
   "FLUTTER & DART",
+  "SUPABASE & PWA",
   "LARAVEL & EXPRESS",
   "NEXT.JS & REACT",
   "AI & PYTORCH",
+  "MQL5 & FINTECH",
   "DOCKER & VERCEL",
   "TESTING & QA",
-  "SISTEM INFORMASI",
 ]
 
 export const allTechItems = softwareTools.map((t) => t.name)

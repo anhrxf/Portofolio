@@ -47,12 +47,14 @@ export function PortfolioNav({
   fullDarkMode,
   onToggleFullDark,
   onOpenCommand,
+  onJumpSection,
 }: {
   activeSection: string
   isLightZone: boolean
   fullDarkMode: boolean
   onToggleFullDark: () => void
   onOpenCommand: () => void
+  onJumpSection?: (id: string) => void
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [interactive, setInteractive] = useState(false)
@@ -202,7 +204,10 @@ export function PortfolioNav({
           {/* Brand mark */}
           <a
             href="#beranda"
-            onClick={() => setMenuOpen(false)}
+            onClick={() => {
+              setMenuOpen(false)
+              onJumpSection?.("beranda")
+            }}
             className={`font-display flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-bold tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] sm:px-3 sm:text-sm ${
               isLightZone ? "text-[#071127]" : "text-white"
             }`}
@@ -219,6 +224,7 @@ export function PortfolioNav({
                 <a
                   key={item.id}
                   href={`#${item.id}`}
+                  onClick={() => onJumpSection?.(item.id)}
                   className={`relative rounded-full px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                     isActive
                       ? "text-white"
@@ -326,7 +332,10 @@ export function PortfolioNav({
                   <a
                     key={item.id}
                     href={`#${item.id}`}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={() => {
+                      setMenuOpen(false)
+                      onJumpSection?.(item.id)
+                    }}
                     className={`flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
                       isActive
                         ? "bg-gradient-to-r from-[#2563EB] to-[#4F46E5] text-white"

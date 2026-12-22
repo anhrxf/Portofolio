@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { MotionConfig } from "framer-motion"
 import {
   AboutSection,
@@ -13,8 +13,12 @@ import {
   ContactAndGuestbookSection,
   EditorialFooter,
   ProjectsSection,
-  ThemeTransitionBand,
 } from "@/components/light-sections"
+import {
+  ChapterDivider,
+  HorizonTransitionBand,
+  SectionJumpIndicator,
+} from "@/components/section-transitions"
 import {
   NAV_ITEMS,
   PortfolioNav,
@@ -22,6 +26,14 @@ import {
 } from "@/components/portfolio-nav"
 import { BackToTopButton, CommandPalette } from "@/components/interactive-ui"
 import type { Project, ProjectCategory } from "@/lib/data"
+
+const SECTION_META: Record<string, { code: string; label: string }> = {
+  beranda: { code: "00", label: "Home" },
+  tentang: { code: "01", label: "About" },
+  keahlian: { code: "02", label: "Perjalanan & Keahlian" },
+  proyek: { code: "03", label: "Selected Projects" },
+  kontak: { code: "04", label: "Contact" },
+}
 
 export default function Page() {
   const [activeSection, setActiveSection] = useState<string>("beranda")
@@ -32,6 +44,35 @@ export default function Page() {
   const [activeProjectFilter, setActiveProjectFilter] = useState<
     "Semua" | ProjectCategory
   >("Semua")
+  const [jumpNotice, setJumpNotice] = useState<{
+    id: string
+    code: string
+    label: string
+    tick: number
+  } | null>(null)
+  const jumpTimerRef = useRef<number | null>(null)
+
+  const handleJumpSection = (id: string) => {
+    const meta = SECTION_META[id]
+    if (!meta) return
+    setJumpNotice((prev) => ({
+      id,
+      code: meta.code,
+      label: meta.label,
+      tick: (prev?.tick ?? 0) + 1,
+    }))
+    if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current)
+    jumpTimerRef.current = window.setTimeout(() => {
+      setJumpNotice(null)
+      jumpTimerRef.current = null
+    }, 950)
+  }
+
+  useEffect(() => {
+    return () => {
+      if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     let rafId = 0
@@ -96,7 +137,9 @@ export default function Page() {
           fullDarkMode={fullDarkMode}
           onToggleFullDark={() => setFullDarkMode((prev) => !prev)}
           onOpenCommand={() => setCommandOpen(true)}
+          onJumpSection={handleJumpSection}
         />
+        <SectionJumpIndicator notice={jumpNotice} />
         <ScrollThermometer
           activeSection={activeSection}
           isLightZone={isLightZone}
@@ -116,14 +159,23 @@ export default function Page() {
           <HeroSection />
           <RoleMarquee />
           <div className="topo-dark">
+            <ChapterDivider from="00" to="01" label="Tentang Saya" tone="dark" />
             <AboutSection />
-            <div className="mx-auto max-w-6xl px-6 md:px-10">
-              <div className="h-px w-full bg-gradient-to-r from-transparent via-[#9AB3FF]/20 to-transparent" />
-            </div>
+            <ChapterDivider
+              from="01"
+              to="02"
+              label="Perjalanan & Keahlian"
+              tone="dark"
+            />
             <SkillsAndJourneySection />
-            <IntentQuickStrip onSelectFilter={setActiveProjectFilter} />
+            <IntentQuickStrip
+              onSelectFilter={(filter) => {
+                setActiveProjectFilter(filter)
+                handleJumpSection("proyek")
+              }}
+            />
           </div>
-          <ThemeTransitionBand fullDarkMode={fullDarkMode} />
+          <HorizonTransitionBand fullDarkMode={fullDarkMode} />
           <div className={fullDarkMode ? "topo-dark" : "topo-light"}>
             <ProjectsSection
               fullDarkMode={fullDarkMode}
@@ -131,6 +183,12 @@ export default function Page() {
               onFilterChange={setActiveProjectFilter}
               selectedProject={selectedProject}
               onSelectProject={setSelectedProject}
+            />
+            <ChapterDivider
+              from="03"
+              to="04"
+              label="Mari Terhubung"
+              tone={fullDarkMode ? "dark" : "light"}
             />
             <ContactAndGuestbookSection fullDarkMode={fullDarkMode} />
           </div>

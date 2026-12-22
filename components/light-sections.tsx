@@ -1,10 +1,17 @@
 "use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion"
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion"
 import {
   ArrowRight,
   ArrowUpRight,
+  CandlestickChart,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -13,6 +20,7 @@ import {
   ExternalLink,
   FileCheck2,
   Film,
+  Heart,
   Mail,
   MessageSquare,
   QrCode,
@@ -21,6 +29,7 @@ import {
   Smartphone,
   Sparkles,
   Trash2,
+  TrendingUp,
   Waypoints,
   X,
 } from "lucide-react"
@@ -181,6 +190,105 @@ function ProjectPreviewArt({
 
         <p className="font-mono text-[10px] text-[#BFDBFE]">
           Next.js 16 · JSZip · Gemini API
+        </p>
+      </div>
+    )
+  }
+
+  if (project.id === "xauterminal") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#1A1308] via-[#452C0A] to-[#B45309] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <CandlestickChart size={12} aria-hidden /> XAUUSD · MT5
+          </span>
+          <span className="font-mono text-[10px] text-[#FDE68A]">Live</span>
+        </div>
+
+        <div className="my-auto grid grid-cols-3 gap-2 pt-2">
+          {[
+            { mode: "Scalp", tf: "M15 · 1.5R" },
+            { mode: "Day", tf: "H1 · 2R" },
+            { mode: "Swing", tf: "H4 · 3R" },
+          ].map((preset) => (
+            <div
+              key={preset.mode}
+              className="rounded-lg border border-white/16 bg-[#110C04]/55 p-2.5 backdrop-blur-sm"
+            >
+              <p className="font-display text-sm font-bold text-[#FDE68A]">
+                {preset.mode}
+              </p>
+              <p className="mt-0.5 font-mono text-[9px] text-white/80">
+                {preset.tf}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <p className="font-mono text-[10px] text-[#FDE68A]">
+          Node.js · Python Flask · MQL5 (Demo)
+        </p>
+      </div>
+    )
+  }
+
+  if (project.id === "ruangberdua") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#230B1B] via-[#6B1D47] to-[#DB2777] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/16 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <Heart size={12} aria-hidden /> PRIVATE PWA
+          </span>
+          <span className="font-mono text-[10px] text-[#FBCFE8]">Live</span>
+        </div>
+
+        <div className="my-auto space-y-2 rounded-xl border border-white/18 bg-white/10 p-3.5 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-[10px] text-[#FCE7F3]">
+            <span>Real-time Sync</span>
+            <span className="font-mono font-semibold text-white">10 Fitur</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {["Home", "Explore", "Kenangan", "Main", "Rencana"].map((tab) => (
+              <span
+                key={tab}
+                className="rounded bg-white/16 px-2 py-0.5 text-[10px] font-semibold"
+              >
+                {tab}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <p className="font-mono text-[10px] text-[#FBCFE8]">
+          Next.js 14 · Supabase · Web Push
+        </p>
+      </div>
+    )
+  }
+
+  if (project.id === "sahamvision") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#061A14] via-[#065F46] to-[#059669] p-5 text-white">
+        <div className={`flex items-center justify-between gap-2 ${headerPad}`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 font-mono text-[10px] font-semibold">
+            <TrendingUp size={12} aria-hidden /> MARKET WATCH
+          </span>
+          <span className="font-mono text-[10px] text-[#A7F3D0]">FinTech</span>
+        </div>
+
+        <div className="my-auto grid grid-cols-2 gap-2.5 pt-2">
+          <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-display text-xl font-bold leading-none">IHSG</p>
+            <p className="mt-1 text-[10px] text-[#D1FAE5]">Ticker &amp; Bluechip</p>
+          </div>
+          <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-display text-xl font-bold leading-none">US</p>
+            <p className="mt-1 text-[10px] text-[#D1FAE5]">Tech &amp; Executive UI</p>
+          </div>
+        </div>
+
+        <p className="font-mono text-[10px] text-[#A7F3D0]">
+          Laravel 13 · PHP 8.3 · Blade · Vite
         </p>
       </div>
     )
@@ -1137,9 +1245,19 @@ export function ContactAndGuestbookSection({
     ? "border-white/14 bg-[#070D1E] text-white placeholder:text-[#64748B] focus:border-[#3B82F6] focus:bg-[#091228] focus:ring-[#3B82F6]/25"
     : "border-[#071127]/15 bg-[#F8FAFC] text-[#071127] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:ring-[#2563EB]/20"
 
+  const contactRef = useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress: footerWaveProgress } = useScroll({
+    target: contactRef,
+    offset: ["end end", "end start"],
+  })
+  const waveBackX = useTransform(footerWaveProgress, [0, 1], ["-3%", "3%"])
+  const waveFrontX = useTransform(footerWaveProgress, [0, 1], ["2.5%", "-2.5%"])
+
   return (
     <section
       id="kontak"
+      ref={contactRef}
       className={`relative scroll-mt-20 px-6 pb-32 pt-8 transition-colors duration-500 md:px-10 md:pb-40 ${
         fullDarkMode ? "text-[#F4F7FF]" : "text-[#071127]"
       }`}
@@ -1546,22 +1664,36 @@ export function ContactAndGuestbookSection({
         </div>
       </div>
 
-      {/* Seamless organic wave divider directly over bottom edge (zero seams above/below) */}
+      {/* Layered parallax wave divider bridging smoothly into EditorialFooter */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -bottom-[2px] z-10 w-full overflow-hidden leading-none"
       >
-        <svg
+        <motion.svg
+          viewBox="0 0 1440 84"
+          fill="none"
+          preserveAspectRatio="none"
+          style={reduceMotion ? undefined : { x: waveBackX }}
+          className="absolute -left-[6%] bottom-0 block h-14 w-[112%] will-change-transform md:h-20"
+        >
+          <path
+            d="M0 32C280 78 560 4 860 36C1120 64 1280 14 1440 40V84H0V32Z"
+            fill="#1D4ED8"
+            fillOpacity={fullDarkMode ? "0.2" : "0.14"}
+          />
+        </motion.svg>
+        <motion.svg
           viewBox="0 0 1440 76"
           fill="none"
           preserveAspectRatio="none"
-          className="block h-12 w-full md:h-16"
+          style={reduceMotion ? undefined : { x: waveFrontX }}
+          className="relative -left-[5%] block h-12 w-[110%] will-change-transform md:h-16"
         >
           <path
             d="M0 36C240 78 480 0 720 30C960 60 1200 12 1440 42V76H0V36Z"
             fill="#050510"
           />
-        </svg>
+        </motion.svg>
       </div>
     </section>
   )
