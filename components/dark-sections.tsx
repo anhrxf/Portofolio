@@ -1163,43 +1163,58 @@ function IlluminatedTimelineItem({
   const end = Math.min(1, start + 0.24)
 
   const litOpacity = useTransform(progress, [start, end], [0.34, 1])
-  const litScale = useTransform(progress, [start, end], [0.968, 1])
-  const litY = useTransform(progress, [start, end], [16, 0])
-  const veilOpacity = useTransform(progress, [start, end], [0.56, 0])
+  const litScale = useTransform(progress, [start, end], [0.962, 1])
+  const litY = useTransform(progress, [start, end], [18, 0])
+  const blurValue = useTransform(
+    progress,
+    [start, end],
+    ["blur(1.5px)", "blur(0px)"]
+  )
+  const veilOpacity = useTransform(progress, [start, end], [0.48, 0])
   const barScaleX = useTransform(progress, [start, end], [0, 1])
+  // Dot sits dark until the vertical beam line touches `start`, then lights up & glows brightly
+  const dotLitOpacity = useTransform(progress, [start - 0.015, start + 0.055], [0, 1])
   const dotScale = useTransform(
     progress,
-    [start, (start + end) * 0.5, end],
-    [0.75, 1.38, 1]
+    [start - 0.01, start + 0.06, end],
+    [0.88, 1.48, 1.1]
   )
   const glowOpacity = useTransform(
     progress,
     [start, (start + end) * 0.55, end, Math.min(1, end + 0.16)],
-    [0, 0.85, 0.42, 0.22]
+    [0, 0.95, 0.5, 0.25]
   )
 
   return (
     <div className="relative md:grid md:grid-cols-2 md:items-start md:gap-10">
-      {/* Scroll-ignited timeline node dot */}
+      {/* Timeline node: DARK/unlit before beam touches it, bright glowing core + halo once touched */}
       <motion.span
         aria-hidden="true"
-        style={
-          reduceMotion
-            ? undefined
-            : { scale: dotScale, opacity: litOpacity }
-        }
-        className={`absolute -left-[22px] top-7 z-10 size-3 rounded-full border-2 bg-[#2563EB] shadow-[0_0_16px_rgba(59,130,246,0.9)] will-change-transform md:left-1/2 md:-translate-x-1/2 ${
-          isLight ? "border-[#F6F8FC]" : "border-[#050510]"
+        style={reduceMotion ? undefined : { scale: dotScale }}
+        className={`absolute -left-[22px] top-7 z-10 size-3.5 rounded-full border-2 will-change-transform md:left-1/2 md:-translate-x-1/2 ${
+          isLight
+            ? "border-[#94A3B8] bg-[#E2E8F0]"
+            : "border-white/20 bg-[#0A1020]"
         }`}
-      />
+      >
+        <motion.span
+          style={reduceMotion ? { opacity: 1 } : { opacity: dotLitOpacity }}
+          className="absolute -inset-[2px] rounded-full bg-[#3B82F6] shadow-[0_0_10px_#3B82F6,0_0_22px_rgba(59,130,246,0.95),0_0_34px_rgba(96,165,250,0.65)] ring-2 ring-[#DBEAFE]"
+        />
+      </motion.span>
 
       <motion.article
         style={
           reduceMotion
             ? undefined
-            : { opacity: litOpacity, scale: litScale, y: litY }
+            : {
+                opacity: litOpacity,
+                scale: litScale,
+                y: litY,
+                filter: blurValue,
+              }
         }
-        className={`group relative overflow-hidden rounded-2xl p-6 transition-colors will-change-transform ${
+        className={`group relative overflow-hidden rounded-2xl p-6 transition-colors will-change-[transform,opacity,filter] ${
           isLight
             ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.08)] hover:border-[#2563EB]/45"
             : "glass-night hover:border-[#3B82F6]/45"
@@ -1374,26 +1389,52 @@ function SkillFlowStepDot({
   isLight: boolean
 }) {
   const reduceMotion = useReducedMotion()
-  const start = (idx / total) * 0.78
-  const end = Math.min(1, start + 0.18)
-  const opacity = useTransform(progress, [start, end], [0.35, 1])
-  const scale = useTransform(progress, [start, (start + end) * 0.5, end], [0.9, 1.15, 1])
+  const touch = (idx / total) * 0.78
+  const litEnd = Math.min(1, touch + 0.08)
+  const litOpacity = useTransform(progress, [touch - 0.015, litEnd], [0, 1])
+  const scale = useTransform(
+    progress,
+    [touch - 0.01, touch + 0.06, Math.min(1, touch + 0.18)],
+    [0.92, 1.24, 1.04]
+  )
 
   return (
     <motion.span
-      style={reduceMotion ? undefined : { opacity, scale }}
-      className={`relative z-10 inline-flex size-7 items-center justify-center rounded-full border font-mono text-[10px] font-bold transition-colors will-change-transform ${
+      style={reduceMotion ? undefined : { scale }}
+      className={`relative z-10 inline-flex size-8 items-center justify-center rounded-full border font-mono text-[10px] font-bold will-change-transform ${
         isLight
-          ? "border-[#071127]/15 bg-white text-[#071127] shadow-sm"
-          : "border-white/18 bg-[#081126] text-white"
+          ? "border-[#CBD5E1] bg-[#E2E8F0] text-[#64748B]"
+          : "border-white/15 bg-[#080E1E] text-[#475569]"
       }`}
     >
-      <span
+      {/* Bright glowing fill + luminous ring ignited ONLY once the beam touches this dot */}
+      <motion.span
         aria-hidden="true"
-        className="absolute inset-0 rounded-full opacity-25"
-        style={{ backgroundColor: accent }}
+        style={
+          reduceMotion
+            ? {
+                opacity: 1,
+                backgroundColor: accent,
+                boxShadow: `0 0 16px ${accent}, 0 0 28px ${accent}99`,
+              }
+            : {
+                opacity: litOpacity,
+                backgroundColor: accent,
+                boxShadow: `0 0 16px ${accent}, 0 0 28px ${accent}aa`,
+              }
+        }
+        className="absolute -inset-[1px] rounded-full ring-2 ring-white/80"
       />
-      <span className="relative">0{idx + 1}</span>
+      {/* Dim label (before touch) */}
+      <span className="relative z-10">0{idx + 1}</span>
+      {/* Crisp illuminated label (after touch) */}
+      <motion.span
+        aria-hidden="true"
+        style={reduceMotion ? { opacity: 1 } : { opacity: litOpacity }}
+        className="absolute inset-0 z-20 inline-flex items-center justify-center font-bold text-[#050A18]"
+      >
+        0{idx + 1}
+      </motion.span>
     </motion.span>
   )
 }
@@ -1419,22 +1460,32 @@ function IlluminatedSkillCard({
   const peak = Math.min(1, start + 0.17)
   const settle = Math.min(1, start + 0.28)
 
-  const cardOpacity = useTransform(progress, [start, peak], [0.32, 1])
-  const cardScale = useTransform(progress, [start, peak, settle], [0.955, 1.012, 1])
-  const cardY = useTransform(progress, [start, peak], [22, 0])
-  const veilOpacity = useTransform(progress, [start, peak], [0.62, 0])
+  const cardOpacity = useTransform(progress, [start, peak], [0.34, 1])
+  const cardScale = useTransform(progress, [start, peak, settle], [0.952, 1.012, 1])
+  const cardY = useTransform(progress, [start, peak], [20, 0])
+  const cardBlur = useTransform(
+    progress,
+    [start, peak],
+    ["blur(1.5px)", "blur(0px)"]
+  )
+  const veilOpacity = useTransform(progress, [start, peak], [0.48, 0])
   const barScaleX = useTransform(progress, [start, peak], [0, 1])
-  const haloOpacity = useTransform(progress, [start, peak, settle], [0, 0.92, 0.34])
-  const iconScale = useTransform(progress, [start, peak, settle], [0.85, 1.12, 1])
+  const haloOpacity = useTransform(progress, [start, peak, settle], [0, 1, 0.38])
+  const iconScale = useTransform(progress, [start, peak, settle], [0.82, 1.15, 1])
 
   return (
     <motion.div
       style={
         reduceMotion
           ? undefined
-          : { opacity: cardOpacity, scale: cardScale, y: cardY }
+          : {
+              opacity: cardOpacity,
+              scale: cardScale,
+              y: cardY,
+              filter: cardBlur,
+            }
       }
-      className="relative will-change-transform"
+      className="relative will-change-[transform,opacity,filter]"
     >
       {/* Ambient edge bloom behind each card lighting up with its signature accent */}
       <motion.span

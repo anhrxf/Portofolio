@@ -2,22 +2,30 @@
 
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
-import { Menu, X, Moon, MoonStar, Sunrise, Thermometer, Search } from "lucide-react"
+import { Menu, X, Moon, MoonStar, Sun, Sunrise, Thermometer, Search } from "lucide-react"
 
-export type ThemeMode = "night-to-day" | "day-to-night" | "full-dark"
+export type ThemeMode = "night-to-day" | "day-to-night" | "full-dark" | "full-light"
 
-const THEME_LABELS: Record<ThemeMode, { label: string; next: string }> = {
+const THEME_LABELS: Record<ThemeMode, { label: string; next: string; short: string }> = {
   "night-to-day": {
     label: "Mode Malam → Siang",
     next: "klik untuk Siang (Sunrise) → Malam",
+    short: "Night",
   },
   "day-to-night": {
     label: "Mode Siang (Sunrise) → Malam",
     next: "klik untuk Gelap Penuh",
+    short: "Sunrise",
   },
   "full-dark": {
     label: "Mode Gelap Penuh",
+    next: "klik untuk Terang Penuh",
+    short: "Full Dark",
+  },
+  "full-light": {
+    label: "Mode Terang Penuh",
     next: "klik untuk Malam → Siang",
+    short: "Full Light",
   },
 }
 
@@ -106,12 +114,13 @@ export function PortfolioNav({
       const heroEl = document.getElementById("beranda")
       const tentangEl = document.getElementById("tentang")
       if (heroEl && tentangEl) {
-        const heroBottom = heroEl.offsetTop + heroEl.offsetHeight
+        const heroBottom = heroEl.getBoundingClientRect().bottom + window.scrollY
+        const tentangTop = tentangEl.getBoundingClientRect().top + window.scrollY
         // Begin whispering in gently as hero un-pins, finish softly once About settles
         revealStart = Math.max(0, heroBottom - window.innerHeight * 0.95)
         revealEnd = Math.max(
           revealStart + window.innerHeight * 0.85,
-          tentangEl.offsetTop - window.innerHeight * 0.15
+          tentangTop - window.innerHeight * 0.15
         )
       } else {
         revealStart = window.innerHeight * 0.8
@@ -292,7 +301,7 @@ export function PortfolioNav({
               <span className="hidden font-mono text-[10px] sm:inline">Ctrl K</span>
             </button>
 
-            {/* 3-Mode Polarity Theme Toggle: Malam→Siang · Siang(Sunrise)→Malam · Full Dark */}
+            {/* 4-Mode Theme Toggle: Night · Sunrise · Full Dark · Full Light */}
             <button
               type="button"
               onClick={onCycleTheme}
@@ -302,7 +311,9 @@ export function PortfolioNav({
                 isLightZone
                   ? themeMode === "day-to-night"
                     ? "border-[#D97706]/35 bg-[#FEF3C7]/85 text-[#B45309] hover:bg-[#FDE68A]/80"
-                    : "border-[#071127]/12 bg-[#EFF4FF] text-[#2563EB] hover:bg-[#DBEAFE]"
+                    : themeMode === "full-light"
+                      ? "border-[#0284C7]/30 bg-[#E0F2FE]/85 text-[#0369A1] hover:bg-[#BAE6FD]/80"
+                      : "border-[#071127]/12 bg-[#EFF4FF] text-[#2563EB] hover:bg-[#DBEAFE]"
                   : themeMode === "full-dark"
                     ? "border-[#60A5FA]/40 bg-[#2563EB]/25 text-[#93C5FD] hover:bg-[#2563EB]/35"
                     : "border-white/15 bg-white/8 text-[#93C5FD] hover:bg-white/16"
@@ -312,15 +323,13 @@ export function PortfolioNav({
                 <Sunrise size={15} aria-hidden />
               ) : themeMode === "full-dark" ? (
                 <MoonStar size={15} aria-hidden />
+              ) : themeMode === "full-light" ? (
+                <Sun size={15} aria-hidden />
               ) : (
                 <Moon size={15} aria-hidden />
               )}
               <span className="hidden font-mono text-[10px] font-semibold lg:inline">
-                {themeMode === "day-to-night"
-                  ? "Sunrise"
-                  : themeMode === "full-dark"
-                    ? "Full Dark"
-                    : "Night"}
+                {THEME_LABELS[themeMode].short}
               </span>
             </button>
 

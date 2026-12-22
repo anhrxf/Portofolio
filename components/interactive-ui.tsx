@@ -20,6 +20,7 @@ import {
   MoonStar,
   Search,
   Sparkles,
+  Sun,
   Sunrise,
   User,
   Wrench,
@@ -233,8 +234,10 @@ export function CommandPalette({
 }: {
   open: boolean
   onClose: () => void
-  themeMode: "night-to-day" | "day-to-night" | "full-dark"
-  onSetThemeMode: (mode: "night-to-day" | "day-to-night" | "full-dark") => void
+  themeMode: "night-to-day" | "day-to-night" | "full-dark" | "full-light"
+  onSetThemeMode: (
+    mode: "night-to-day" | "day-to-night" | "full-dark" | "full-light"
+  ) => void
   onOpenProject: (project: Project) => void
   onJumpSection?: (id: string) => void
 }) {
@@ -373,6 +376,18 @@ export function CommandPalette({
         icon: <MoonStar size={15} aria-hidden />,
         action: () => {
           onSetThemeMode("full-dark")
+          onClose()
+        },
+      },
+      {
+        id: "act-theme-full-light",
+        group: "Aksi Cepat",
+        label: "Tema: Terang Penuh (Full Light)",
+        hint: themeMode === "full-light" ? "Aktif" : "Full Light",
+        keywords: "theme full light mode terang penuh cerah putih",
+        icon: <Sun size={15} aria-hidden />,
+        action: () => {
+          onSetThemeMode("full-light")
           onClose()
         },
       },

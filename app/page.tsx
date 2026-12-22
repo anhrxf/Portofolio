@@ -30,7 +30,12 @@ import {
 import { BackToTopButton, CommandPalette } from "@/components/interactive-ui"
 import type { Project, ProjectCategory } from "@/lib/data"
 
-const THEME_ORDER: ThemeMode[] = ["night-to-day", "day-to-night", "full-dark"]
+const THEME_ORDER: ThemeMode[] = [
+  "night-to-day",
+  "day-to-night",
+  "full-dark",
+  "full-light",
+]
 
 const SECTION_META: Record<
   string,
@@ -129,13 +134,14 @@ export default function Page() {
 
     const updateScrollState = () => {
       rafId = 0
-      const scrollY = window.scrollY
 
-      const anchor = scrollY + window.innerHeight * 0.32
+      // Use getBoundingClientRect() instead of offsetTop because SectionRevealStage
+      // applies CSS transforms (will-change-transform) that reset offsetParent.
+      const anchorY = window.innerHeight * 0.32
       let current: string = NAV_ITEMS[0].id
       for (const item of NAV_ITEMS) {
         const el = document.getElementById(item.id)
-        if (el && el.offsetTop <= anchor) {
+        if (el && el.getBoundingClientRect().top <= anchorY) {
           current = item.id
         }
       }
@@ -143,9 +149,13 @@ export default function Page() {
 
       const proyekEl = document.getElementById("proyek")
       const footerEl = document.querySelector("footer")
-      const navMidY = scrollY + 60
-      const enteredBottom = proyekEl ? navMidY >= proyekEl.offsetTop - 90 : false
-      const enteredFooter = footerEl ? navMidY >= footerEl.offsetTop : false
+      const navMidY = 60
+      const enteredBottom = proyekEl
+        ? proyekEl.getBoundingClientRect().top <= navMidY + 90
+        : false
+      const enteredFooter = footerEl
+        ? footerEl.getBoundingClientRect().top <= navMidY
+        : false
       const nextZone: "top" | "bottom" | "footer" = enteredFooter
         ? "footer"
         : enteredBottom
@@ -178,11 +188,13 @@ export default function Page() {
     }
   }, [])
 
-  // Polarity mapping across all 3 theme modes:
+  // Polarity mapping across all 4 theme modes:
   // - night-to-day: Top Dark  -> Bottom Light
   // - day-to-night: Top Light -> Bottom Dark (Sunrise morning to Midnight!)
   // - full-dark:    Top Dark  -> Bottom Dark
-  const isTopLight = themeMode === "day-to-night"
+  // - full-light:   Top Light -> Bottom Light
+  const isTopLight =
+    themeMode === "day-to-night" || themeMode === "full-light"
   const isBottomDark = themeMode === "day-to-night" || themeMode === "full-dark"
   const isLightZone =
     zonePosition === "footer"
@@ -226,7 +238,15 @@ export default function Page() {
         <main>
           <HeroSection isLight={isTopLight} onJumpSection={handleJumpSection} />
           <RoleMarquee isLight={isTopLight} />
-          <div className={isTopLight ? "topo-sunrise" : "topo-dark"}>
+          <div
+            className={
+              themeMode === "full-light"
+                ? "topo-light"
+                : isTopLight
+                  ? "topo-sunrise"
+                  : "topo-dark"
+            }
+          >
             <ChapterDivider
               from="00"
               to="01"

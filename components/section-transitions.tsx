@@ -328,7 +328,7 @@ export function SectionRevealStage({
 export function HorizonTransitionBand({
   themeMode,
 }: {
-  themeMode: "night-to-day" | "day-to-night" | "full-dark"
+  themeMode: "night-to-day" | "day-to-night" | "full-dark" | "full-light"
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
@@ -345,6 +345,7 @@ export function HorizonTransitionBand({
 
   const isDayToNight = themeMode === "day-to-night"
   const isFullDark = themeMode === "full-dark"
+  const isFullLight = themeMode === "full-light"
 
   const topX = useTransform(smooth, [0, 1], ["8%", "-8%"])
   const midX = useTransform(smooth, [0, 1], ["-6%", "6%"])
@@ -368,12 +369,17 @@ export function HorizonTransitionBand({
               background:
                 "linear-gradient(to bottom, #F6F8FC 0%, #FFEDD5 22%, #FDBA74 38%, #6366F1 64%, #1E1B4B 82%, #050510 100%)",
             }
-          : undefined
+          : isFullLight
+            ? {
+                background:
+                  "linear-gradient(to bottom, #F6F8FC 0%, #E0F2FE 32%, #FFEDD5 62%, #F6F8FC 100%)",
+              }
+            : undefined
       }
       className={`relative overflow-hidden py-28 transition-colors duration-500 md:py-40 ${
         isFullDark
           ? "bg-gradient-to-b from-[#050510] via-[#0B1740] to-[#050510]"
-          : isDayToNight
+          : isDayToNight || isFullLight
             ? ""
             : "bg-gradient-to-b from-[#050510] via-[#0E2154] to-[#2563EB]/90"
       }`}
@@ -381,7 +387,7 @@ export function HorizonTransitionBand({
       {/* Subtle architectural perspective grid */}
       <div
         className={`pointer-events-none absolute inset-0 bg-[size:72px_72px] [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_76%)] ${
-          isDayToNight
+          isDayToNight || isFullLight
             ? "bg-[linear-gradient(to_right,rgba(7,17,39,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(7,17,39,0.06)_1px,transparent_1px)]"
             : "bg-[linear-gradient(to_right,rgba(191,219,254,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(191,219,254,0.06)_1px,transparent_1px)]"
         }`}
@@ -399,7 +405,9 @@ export function HorizonTransitionBand({
             ? "bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.45),rgba(79,70,229,0.2)_48%,transparent_76%)]"
             : isDayToNight
               ? "bg-[radial-gradient(ellipse_at_center,rgba(253,186,116,0.68),rgba(249,115,22,0.28)_42%,rgba(79,70,229,0.22)_64%,transparent_78%)]"
-              : "bg-[radial-gradient(ellipse_at_center,rgba(240,249,255,0.68),rgba(147,197,253,0.34)_44%,rgba(37,99,235,0.14)_62%,transparent_78%)]"
+              : isFullLight
+                ? "bg-[radial-gradient(ellipse_at_center,rgba(254,215,170,0.62),rgba(147,197,253,0.42)_46%,transparent_76%)]"
+                : "bg-[radial-gradient(ellipse_at_center,rgba(240,249,255,0.68),rgba(147,197,253,0.34)_44%,rgba(37,99,235,0.14)_62%,transparent_78%)]"
         }`}
       />
 
@@ -410,7 +418,7 @@ export function HorizonTransitionBand({
       >
         <span
           className={`font-display text-[clamp(1.4rem,4.4vw,3.4rem)] font-bold uppercase tracking-[0.28em] opacity-70 ${
-            isDayToNight ? "text-outline-dark" : "text-outline-light"
+            isDayToNight || isFullLight ? "text-outline-dark" : "text-outline-light"
           }`}
         >
           Design · Fullstack · Mobile · AI/ML · FinTech
@@ -423,12 +431,14 @@ export function HorizonTransitionBand({
         className="relative z-10 flex select-none items-center justify-center whitespace-nowrap will-change-transform"
       >
         <span
-          className={`font-display bg-clip-text text-[clamp(4rem,16.5vw,13.8rem)] font-bold leading-[0.88] tracking-[-0.06em] text-transparent drop-shadow-[0_18px_40px_rgba(2,6,23,0.35)] ${
+          className={`font-display bg-clip-text text-[clamp(4rem,16.5vw,13.8rem)] font-bold leading-[0.88] tracking-[-0.06em] text-transparent drop-shadow-[0_18px_40px_rgba(2,6,23,0.24)] ${
             isFullDark
               ? "bg-gradient-to-b from-white via-[#60A5FA] to-[#1E3A8A]"
               : isDayToNight
                 ? "bg-gradient-to-b from-[#071127] via-[#1E3A8A] to-[#FDBA74]"
-                : "bg-gradient-to-b from-white via-[#E0F2FE] to-[#BFDBFE]"
+                : isFullLight
+                  ? "bg-gradient-to-b from-[#071127] via-[#2563EB] to-[#60A5FA]"
+                  : "bg-gradient-to-b from-white via-[#E0F2FE] to-[#BFDBFE]"
           }`}
         >
           PORTFOLIO
@@ -442,7 +452,11 @@ export function HorizonTransitionBand({
       >
         <span
           className={`font-mono text-[11px] font-semibold uppercase tracking-[0.34em] sm:text-xs md:text-sm ${
-            isDayToNight ? "text-[#FDE68A]/90" : "text-[#DBEAFE]/80"
+            isDayToNight
+              ? "text-[#FDE68A]/90"
+              : isFullLight
+                ? "text-[#1E3A8A]/75"
+                : "text-[#DBEAFE]/80"
           }`}
         >
           Next.js · Laravel · Express · Flutter · PyTorch · Supabase · MQL5
@@ -456,14 +470,24 @@ export function HorizonTransitionBand({
       >
         <motion.div
           style={reduceMotion ? undefined : { scaleX: ruleScale }}
-          className="h-px w-full origin-center bg-gradient-to-r from-transparent via-white/70 to-transparent"
+          className={`h-px w-full origin-center bg-gradient-to-r from-transparent to-transparent ${
+            isFullLight ? "via-[#2563EB]/45" : "via-white/70"
+          }`}
         />
-        <span className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#050A18]/72 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F0F9FF] shadow-[0_10px_28px_rgba(2,6,23,0.45)] backdrop-blur-md">
+        <span
+          className={`inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] backdrop-blur-md ${
+            isFullLight
+              ? "border-[#071127]/12 bg-white/88 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.1)]"
+              : "border-white/25 bg-[#050A18]/72 text-[#F0F9FF] shadow-[0_10px_28px_rgba(2,6,23,0.45)]"
+          }`}
+        >
           <span
             className={`size-1.5 rounded-full ${
               isDayToNight
                 ? "bg-[#FBBF24] shadow-[0_0_8px_#FBBF24]"
-                : "bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"
+                : isFullLight
+                  ? "bg-[#2563EB]"
+                  : "bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"
             }`}
           />
           <span>
