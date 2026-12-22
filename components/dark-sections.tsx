@@ -5,6 +5,8 @@ import Image from "next/image"
 import {
   AnimatePresence,
   motion,
+  useMotionTemplate,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -632,9 +634,7 @@ export function IntentQuickStrip({
       <div className="mx-auto max-w-6xl">
         <div
           className={`rounded-2xl p-6 sm:p-8 ${
-            isLight
-              ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.06)]"
-              : "glass-night"
+            isLight ? "glass-day" : "glass-night"
           }`}
         >
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
@@ -719,6 +719,292 @@ export function IntentQuickStrip({
   )
 }
 
+function Portrait3DCard({
+  flipped,
+  onToggleFlip,
+  isLight,
+}: {
+  flipped: boolean
+  onToggleFlip: () => void
+  isLight: boolean
+}) {
+  const cardRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
+
+  const smoothX = useSpring(pointerX, { stiffness: 220, damping: 24, mass: 0.55 })
+  const smoothY = useSpring(pointerY, { stiffness: 220, damping: 24, mass: 0.55 })
+
+  const tiltY = useTransform(smoothX, [-0.5, 0.5], [-13, 13])
+  const tiltX = useTransform(smoothY, [-0.5, 0.5], [11, -11])
+
+  const glareX = useTransform(smoothX, [-0.5, 0.5], [18, 82])
+  const glareY = useTransform(smoothY, [-0.5, 0.5], [18, 82])
+  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.28), rgba(255,255,255,0.08) 28%, transparent 60%)`
+  const glareOpacity = useMotionValue(0)
+  const smoothGlareOpacity = useSpring(glareOpacity, {
+    stiffness: 180,
+    damping: 26,
+  })
+
+  // Opposite parallax shift on orbiting badges so they float genuinely ahead of the card
+  const chipLeftX = useTransform(smoothX, [-0.5, 0.5], [-12, 12])
+  const chipLeftY = useTransform(smoothY, [-0.5, 0.5], [-10, 10])
+  const chipRightX = useTransform(smoothX, [-0.5, 0.5], [-16, 16])
+  const chipRightY = useTransform(smoothY, [-0.5, 0.5], [-12, 12])
+  const chipBottomX = useTransform(smoothX, [-0.5, 0.5], [-10, 10])
+  const chipBottomY = useTransform(smoothY, [-0.5, 0.5], [-8, 8])
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (reduceMotion) return
+    const rect = cardRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5))
+    const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5))
+    pointerX.set(nx)
+    pointerY.set(ny)
+    glareOpacity.set(1)
+  }
+
+  const handleLeave = () => {
+    pointerX.set(0)
+    pointerY.set(0)
+    glareOpacity.set(0)
+  }
+
+  return (
+    <motion.div
+      ref={cardRef}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.65, delay: 0.1 }}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      className="relative mx-auto w-full max-w-[360px]"
+    >
+      {/* Orbiting discipline pills with live cursor parallax */}
+      <motion.span
+        aria-hidden="true"
+        style={reduceMotion ? undefined : { x: chipLeftX, y: chipLeftY }}
+        className={`pointer-events-none absolute -left-6 top-14 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md will-change-transform sm:inline-flex ${
+          isLight
+            ? "shadow-day-card-sm border-[#0284C7]/30 bg-[#FFFDF9]/95 text-[#0369A1]"
+            : "border-[#38BDF8]/45 bg-[#081228]/95 text-[#7DD3FC] shadow-[0_10px_24px_rgba(2,6,23,0.65)]"
+        }`}
+      >
+        <span className="animate-orbit-float inline-block">UI Design</span>
+      </motion.span>
+      <motion.span
+        aria-hidden="true"
+        style={reduceMotion ? undefined : { x: chipRightX, y: chipRightY }}
+        className={`pointer-events-none absolute -right-6 top-1/3 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md will-change-transform sm:inline-flex ${
+          isLight
+            ? "shadow-day-card-sm border-[#4F46E5]/30 bg-[#FFFDF9]/95 text-[#4338CA]"
+            : "border-[#818CF8]/45 bg-[#081228]/95 text-[#C7D2FE] shadow-[0_10px_24px_rgba(2,6,23,0.65)]"
+        }`}
+      >
+        <span
+          className="animate-orbit-float inline-block"
+          style={{ animationDelay: "1.4s" }}
+        >
+          Next.js
+        </span>
+      </motion.span>
+      <motion.span
+        aria-hidden="true"
+        style={reduceMotion ? undefined : { x: chipBottomX, y: chipBottomY }}
+        className={`pointer-events-none absolute -right-5 bottom-16 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md will-change-transform sm:inline-flex ${
+          isLight
+            ? "shadow-day-card-sm border-[#0891B2]/30 bg-[#FFFDF9]/95 text-[#0E7490]"
+            : "border-[#22D3EE]/45 bg-[#081228]/95 text-[#67E8F9] shadow-[0_10px_24px_rgba(2,6,23,0.65)]"
+        }`}
+      >
+        <span
+          className="animate-orbit-float inline-block"
+          style={{ animationDelay: "2.4s" }}
+        >
+          QA Testing
+        </span>
+      </motion.span>
+
+      <div className="perspective-1200 relative">
+        {/* Soft colored ambient halo beneath card */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute -inset-3 rounded-[2.1rem] blur-2xl ${
+            isLight
+              ? "bg-gradient-to-br from-[#2563EB]/20 via-[#0F172A]/12 to-[#06B6D4]/16"
+              : "bg-gradient-to-br from-[#2563EB]/28 via-[#4F46E5]/12 to-[#06B6D4]/22"
+          }`}
+        />
+
+        {/* Interactive 3D tilt frame */}
+        <motion.div
+          style={
+            reduceMotion
+              ? undefined
+              : {
+                  rotateX: tiltX,
+                  rotateY: tiltY,
+                  transformStyle: "preserve-3d",
+                }
+          }
+          className="relative will-change-transform"
+        >
+          {/* Physical 3D card edge/slab backing visible when tilted */}
+          <div
+            aria-hidden="true"
+            style={{ transform: "translateZ(-12px)" }}
+            className={`pointer-events-none absolute inset-0 rounded-[1.75rem] border ${
+              isLight
+                ? "border-[#1E293B]/20 bg-gradient-to-br from-[#334155] via-[#1E293B] to-[#0F172A] shadow-[0_28px_54px_-14px_rgba(7,17,39,0.34),0_12px_24px_-8px_rgba(15,23,42,0.2)]"
+                : "border-[#60A5FA]/20 bg-gradient-to-br from-[#172554] via-[#0B1224] to-[#020617] shadow-[0_32px_68px_-10px_rgba(2,6,23,0.78)]"
+            }`}
+          />
+
+          <button
+            type="button"
+            onClick={onToggleFlip}
+            aria-pressed={flipped}
+            aria-label={
+              flipped
+                ? "Kartu profil belakang sedang tampil. Klik untuk melihat foto."
+                : "Klik untuk membalik kartu foto profil."
+            }
+            className="preserve-3d relative block aspect-[4/5] w-full cursor-pointer rounded-[1.75rem] text-left transition-transform duration-700 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#60A5FA]"
+            style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
+          >
+            {/* Front Face */}
+            <div
+              className="backface-hidden preserve-3d absolute inset-0 rounded-[1.75rem]"
+            >
+              {/* Clipped photo & gradient backdrop */}
+              <div
+                className={`absolute inset-0 overflow-hidden rounded-[1.75rem] border bg-[#0B1224] ${
+                  isLight
+                    ? "border-[#071127]/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_26px_54px_-14px_rgba(7,17,39,0.34),0_10px_22px_-8px_rgba(15,23,42,0.18)]"
+                    : "border-[#9AB3FF]/28 shadow-[0_24px_60px_rgba(2,6,23,0.65)]"
+                }`}
+              >
+                <Image
+                  src={profile.photo}
+                  alt={`Foto ${profile.name}`}
+                  fill
+                  sizes="(max-width: 768px) 90vw, 360px"
+                  className="object-cover object-[22%_34%] transition-transform duration-500 hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050510]/92 via-[#050510]/18 to-transparent" />
+                {/* Glossy specular sheen tracking cursor */}
+                {!reduceMotion && (
+                  <motion.div
+                    aria-hidden="true"
+                    style={{
+                      background: glareBg,
+                      opacity: smoothGlareOpacity,
+                    }}
+                    className="pointer-events-none absolute inset-0 mix-blend-soft-light"
+                  />
+                )}
+              </div>
+
+              {/* Elevated 3D top badge */}
+              <div
+                style={{ transform: "translateZ(34px)" }}
+                className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/24 bg-[#050510]/72 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_8px_20px_rgba(2,6,23,0.45)] backdrop-blur-md"
+              >
+                <RotateCw size={11} aria-hidden />
+                <span>Klik untuk balik</span>
+              </div>
+
+              {/* Elevated 3D bottom caption */}
+              <div
+                style={{ transform: "translateZ(42px)" }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 p-5"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#93C5FD] [text-shadow:0_2px_10px_rgba(2,6,23,0.65)]">
+                  DESIGN × CODE
+                </p>
+                <p className="font-display mt-1 text-xl font-bold text-white [text-shadow:0_4px_14px_rgba(2,6,23,0.7)]">
+                  {profile.shortName}.
+                </p>
+                <p className="text-xs text-[#CBD5E1] [text-shadow:0_2px_10px_rgba(2,6,23,0.65)]">
+                  {profile.role}
+                </p>
+              </div>
+            </div>
+
+            {/* Back Face */}
+            <div className="backface-hidden rotate-y-180 preserve-3d absolute inset-0 rounded-[1.75rem]">
+              {/* Clipped card background */}
+              <div className="absolute inset-0 overflow-hidden rounded-[1.75rem] border border-[#3B82F6]/40 bg-gradient-to-br from-[#0D1633] via-[#091127] to-[#050814] shadow-[0_24px_60px_rgba(37,99,235,0.28)]">
+                {!reduceMotion && (
+                  <motion.div
+                    aria-hidden="true"
+                    style={{
+                      background: glareBg,
+                      opacity: smoothGlareOpacity,
+                    }}
+                    className="pointer-events-none absolute inset-0 mix-blend-soft-light"
+                  />
+                )}
+              </div>
+
+              {/* Elevated 3D content layers */}
+              <div className="preserve-3d relative flex h-full flex-col justify-between p-7">
+                <div style={{ transform: "translateZ(26px)" }}>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/20 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#93C5FD] ring-1 ring-[#3B82F6]/30">
+                      Profil Singkat
+                    </span>
+                    <RotateCw size={14} className="text-[#93C5FD]" aria-hidden />
+                  </div>
+
+                  <h3 className="font-display mt-6 text-2xl font-bold text-white">
+                    {profile.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#93C5FD]">{profile.studyFocus}</p>
+
+                  <div className="mt-6 space-y-3 border-t border-white/10 pt-5">
+                    {[
+                      ["Peran utama", "UI Design & Web Development"],
+                      ["Pendekatan", "User-centered & teruji"],
+                      ["Kolaborasi", profile.availability],
+                    ].map(([k, v]) => (
+                      <div key={k}>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94A3B8]">
+                          {k}
+                        </p>
+                        <p className="mt-0.5 text-sm font-medium text-white">{v}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  style={{ transform: "translateZ(34px)" }}
+                  className="flex flex-wrap gap-1.5 border-t border-white/10 pt-4"
+                >
+                  {["Figma", "Next.js", "TypeScript", "Laravel 13"].map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-md border border-[#9AB3FF]/20 bg-white/6 px-2.5 py-1 font-mono text-[10px] text-[#E2E8F0]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </button>
+        </motion.div>
+      </div>
+    </motion.div>
+  )
+}
+
 export function AboutSection({ isLight = false }: { isLight?: boolean }) {
   const [flipped, setFlipped] = useState(false)
 
@@ -774,7 +1060,7 @@ export function AboutSection({ isLight = false }: { isLight?: boolean }) {
             <div
               className={`relative mt-7 overflow-hidden rounded-2xl border ${
                 isLight
-                  ? "glass-day border-[#071127]/12 shadow-[0_16px_40px_rgba(7,17,39,0.08)]"
+                  ? "glass-day border-[#071127]/12"
                   : "glass-night border-[#9AB3FF]/25"
               }`}
             >
@@ -913,138 +1199,12 @@ export function AboutSection({ isLight = false }: { isLight?: boolean }) {
             </div>
           </motion.div>
 
-          {/* Interactive 3D Flip-Card Portrait + Orbiting Role Chips */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-            className="relative mx-auto w-full max-w-[360px]"
-          >
-            {/* Subtle orbiting discipline pills around frame edges */}
-            <span
-              aria-hidden="true"
-              className={`animate-orbit-float pointer-events-none absolute -left-6 top-14 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md sm:inline-flex ${
-                isLight
-                  ? "border-[#0284C7]/30 bg-white/95 text-[#0369A1] shadow-[0_8px_22px_rgba(7,17,39,0.12)]"
-                  : "border-[#38BDF8]/45 bg-[#081228]/95 text-[#7DD3FC] shadow-[0_8px_22px_rgba(2,6,23,0.65)]"
-              }`}
-            >
-              UI Design
-            </span>
-            <span
-              aria-hidden="true"
-              className={`animate-orbit-float pointer-events-none absolute -right-6 top-1/3 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md sm:inline-flex ${
-                isLight
-                  ? "border-[#4F46E5]/30 bg-white/95 text-[#4338CA] shadow-[0_8px_22px_rgba(7,17,39,0.12)]"
-                  : "border-[#818CF8]/45 bg-[#081228]/95 text-[#C7D2FE] shadow-[0_8px_22px_rgba(2,6,23,0.65)]"
-              }`}
-              style={{ animationDelay: "1.4s" }}
-            >
-              Next.js
-            </span>
-            <span
-              aria-hidden="true"
-              className={`animate-orbit-float pointer-events-none absolute -right-5 bottom-16 z-30 hidden rounded-full border px-3 py-1 font-mono text-[10px] font-bold backdrop-blur-md sm:inline-flex ${
-                isLight
-                  ? "border-[#0891B2]/30 bg-white/95 text-[#0E7490] shadow-[0_8px_22px_rgba(7,17,39,0.12)]"
-                  : "border-[#22D3EE]/45 bg-[#081228]/95 text-[#67E8F9] shadow-[0_8px_22px_rgba(2,6,23,0.65)]"
-              }`}
-              style={{ animationDelay: "2.4s" }}
-            >
-              QA Testing
-            </span>
-
-            <div className="perspective-1200 relative">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[#2563EB]/25 via-[#4F46E5]/10 to-[#06B6D4]/20 blur-xl"
-              />
-
-              <button
-                type="button"
-                onClick={() => setFlipped((f) => !f)}
-                aria-pressed={flipped}
-                aria-label={
-                  flipped
-                    ? "Kartu profil belakang sedang tampil. Klik untuk melihat foto."
-                    : "Klik untuk membalik kartu foto profil."
-                }
-                className="preserve-3d relative block aspect-[4/5] w-full cursor-pointer rounded-[1.75rem] text-left transition-transform duration-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#60A5FA]"
-                style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
-              >
-                {/* Front Face */}
-                <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[1.75rem] border border-[#9AB3FF]/28 bg-[#0B1224] shadow-[0_24px_60px_rgba(2,6,23,0.65)]">
-                  <Image
-                    src={profile.photo}
-                    alt={`Foto ${profile.name}`}
-                    fill
-                    sizes="(max-width: 768px) 90vw, 360px"
-                    className="object-cover object-[22%_34%] transition-transform duration-500 hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#050510]/92 via-[#050510]/18 to-transparent" />
-
-                  <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#050510]/68 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md">
-                    <RotateCw size={11} aria-hidden />
-                    <span>Klik untuk balik</span>
-                  </div>
-
-                  <div className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#93C5FD]">
-                      DESIGN × CODE
-                    </p>
-                    <p className="font-display mt-1 text-xl font-bold text-white">
-                      {profile.shortName}.
-                    </p>
-                    <p className="text-xs text-[#CBD5E1]">{profile.role}</p>
-                  </div>
-                </div>
-
-                {/* Back Face */}
-                <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[1.75rem] border border-[#3B82F6]/40 bg-gradient-to-br from-[#0D1633] via-[#091127] to-[#050814] p-7 shadow-[0_24px_60px_rgba(37,99,235,0.28)]">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/20 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#93C5FD] ring-1 ring-[#3B82F6]/30">
-                        Profil Singkat
-                      </span>
-                      <RotateCw size={14} className="text-[#93C5FD]" aria-hidden />
-                    </div>
-
-                    <h3 className="font-display mt-6 text-2xl font-bold text-white">
-                      {profile.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#93C5FD]">{profile.studyFocus}</p>
-
-                    <div className="mt-6 space-y-3 border-t border-white/10 pt-5">
-                      {[
-                        ["Peran utama", "UI Design & Web Development"],
-                        ["Pendekatan", "User-centered & teruji"],
-                        ["Kolaborasi", profile.availability],
-                      ].map(([k, v]) => (
-                        <div key={k}>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94A3B8]">
-                            {k}
-                          </p>
-                          <p className="mt-0.5 text-sm font-medium text-white">{v}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
-                    {["Figma", "Next.js", "TypeScript", "Laravel 13"].map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-md border border-[#9AB3FF]/20 bg-white/6 px-2.5 py-1 font-mono text-[10px] text-[#E2E8F0]"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </button>
-            </div>
-          </motion.div>
+          {/* Interactive 3D Tilt + Flip-Card Portrait + Parallax Orbiting Chips */}
+          <Portrait3DCard
+            flipped={flipped}
+            onToggleFlip={() => setFlipped((f) => !f)}
+            isLight={isLight}
+          />
         </div>
 
         {/* Summary strip */}
@@ -1054,9 +1214,7 @@ export function AboutSection({ isLight = false }: { isLight?: boolean }) {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55 }}
           className={`mt-14 grid gap-6 rounded-2xl p-6 sm:grid-cols-3 sm:p-8 ${
-            isLight
-              ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.06)]"
-              : "glass-night"
+            isLight ? "glass-day" : "glass-night"
           }`}
         >
           {[
@@ -1219,7 +1377,7 @@ function IlluminatedTimelineItem({
         }
         className={`group relative overflow-hidden rounded-2xl p-6 transition-colors will-change-[transform,opacity,filter] ${
           isLight
-            ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.08)] hover:border-[#2563EB]/45"
+            ? "glass-day hover:border-[#2563EB]/45"
             : "glass-night hover:border-[#3B82F6]/45"
         } ${isLeft ? "md:col-start-1" : "md:col-start-2"}`}
       >
@@ -1507,7 +1665,7 @@ function IlluminatedSkillCard({
         spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
         className={`group relative h-full rounded-2xl transition-transform duration-300 hover:-translate-y-1 ${
           isLight
-            ? "glass-day shadow-[0_14px_34px_rgba(7,17,39,0.08)] hover:border-[#2563EB]/45"
+            ? "glass-day hover:border-[#2563EB]/45"
             : "glass-night hover:border-[#3B82F6]/45"
         }`}
       >
@@ -1788,9 +1946,7 @@ export function SkillsAndJourneySection({
           <SpotlightCard
             spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
             className={`rounded-2xl p-6 md:col-span-5 ${
-              isLight
-                ? "glass-day shadow-[0_12px_28px_rgba(7,17,39,0.05)]"
-                : "glass-night"
+              isLight ? "glass-day" : "glass-night"
             }`}
           >
             <p
@@ -1836,9 +1992,7 @@ export function SkillsAndJourneySection({
           <SpotlightCard
             spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
             className={`rounded-2xl p-6 md:col-span-4 ${
-              isLight
-                ? "glass-day shadow-[0_12px_28px_rgba(7,17,39,0.05)]"
-                : "glass-night"
+              isLight ? "glass-day" : "glass-night"
             }`}
           >
             <p
@@ -1926,7 +2080,7 @@ export function SkillsAndJourneySection({
         <div
           className={`mt-10 rounded-2xl border p-5 sm:p-6 ${
             isLight
-              ? "border-[#071127]/12 bg-white/95 shadow-[0_14px_34px_rgba(7,17,39,0.06)]"
+              ? "shadow-day-card border-[#071127]/11 bg-[#FFFDF9]/95"
               : "border-[#9AB3FF]/16 bg-[#080F22]/85"
           }`}
         >

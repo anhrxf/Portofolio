@@ -739,8 +739,8 @@ export function ProjectsSection({
                           ? "border-[#60A5FA] bg-[#0B1328] shadow-[6px_6px_0_#2563EB]"
                           : "border-white/14 bg-[#0B1328] shadow-[0_14px_34px_rgba(2,6,23,0.45)] hover:border-[#60A5FA] hover:shadow-[6px_6px_0_#2563EB]"
                         : isHighlighted
-                          ? "border-[#071127] bg-white shadow-[6px_6px_0_#2563EB]"
-                          : "border-[#071127]/14 bg-white shadow-[0_10px_30px_rgba(7,17,39,0.06)] hover:border-[#071127] hover:shadow-[6px_6px_0_#2563EB]"
+                          ? "border-[#071127] bg-[#FFFDF9] shadow-[6px_6px_0_#2563EB]"
+                          : "shadow-day-card border-[#071127]/12 bg-[#FFFDF9] hover:border-[#071127] hover:shadow-[6px_6px_0_#2563EB]"
                     }`}
                   >
                     {/* Visual schematic header */}
@@ -896,7 +896,7 @@ export function ProjectsSection({
           className={`mt-14 flex flex-col items-center justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:px-7 ${
             fullDarkMode
               ? "border-[#9AB3FF]/18 bg-[#0B1328]/88"
-              : "border-[#071127]/12 bg-white shadow-[0_10px_28px_rgba(7,17,39,0.05)]"
+              : "shadow-day-card-sm border-[#071127]/11 bg-[#FFFDF9]"
           }`}
         >
           <p
@@ -1239,7 +1239,7 @@ export function ContactAndGuestbookSection({
 
   const cardClass = fullDarkMode
     ? "border-[#9AB3FF]/18 bg-[#0B1328]/92 text-[#F4F7FF] shadow-[0_18px_42px_rgba(2,6,23,0.5)]"
-    : "border-[#071127]/14 bg-white text-[#071127] shadow-[0_14px_38px_rgba(7,17,39,0.06)]"
+    : "shadow-day-card border-[#071127]/12 bg-[#FFFDF9] text-[#071127]"
 
   const inputClass = fullDarkMode
     ? "border-white/14 bg-[#070D1E] text-white placeholder:text-[#64748B] focus:border-[#3B82F6] focus:bg-[#091228] focus:ring-[#3B82F6]/25"

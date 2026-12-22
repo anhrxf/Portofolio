@@ -124,7 +124,7 @@ export function ProcessStepper({ isLight = false }: { isLight?: boolean }) {
         }
         className={`mt-4 rounded-2xl border ${
           isLight
-            ? "glass-day border-[#071127]/12 shadow-[0_14px_34px_rgba(7,17,39,0.06)]"
+            ? "glass-day border-[#071127]/12"
             : "glass-night border-[#9AB3FF]/20"
         }`}
       >
