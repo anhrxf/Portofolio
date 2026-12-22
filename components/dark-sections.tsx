@@ -200,11 +200,10 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
 function ForestCurtainPaths({ isLight = false }: { isLight?: boolean }) {
   return (
     <>
-      {/* Distant misty inner conifer */}
+      {/* Inner conifer (solid silhouette matching foreground pines) */}
       <path
         d="M118 300 Q108 330 98 355 L110 350 Q98 388 84 420 L100 413 Q86 456 70 492 L90 483 Q74 532 56 572 L80 560 Q62 610 44 654 L70 642 L36 720 H200 L166 642 L192 654 Q174 610 156 560 L180 572 Q162 532 146 483 L166 492 Q150 456 136 413 L152 420 Q138 388 126 350 L138 355 Q128 330 118 300 Z"
-        fill={isLight ? "#2E4E73" : "#071022"}
-        opacity={isLight ? "0.62" : "0.72"}
+        fill={isLight ? "#142942" : "#02050D"}
       />
       {/* Tall outer foreground pine */}
       <path
@@ -327,14 +326,14 @@ export function HeroSection({
       id="beranda"
       ref={heroRef}
       className={`relative w-full transition-colors duration-500 ${
-        isLight ? "bg-[#F6F8FC]" : "bg-[#050510]"
+        isLight ? "bg-[#FAF7F2]" : "bg-[#050510]"
       } ${reduceMotion ? "h-[100svh]" : "h-[155svh] md:h-[180vh]"}`}
     >
       {/* Sticky full-viewport stage (pinned while scroll drives all depth layers) */}
       <motion.div
         style={reduceMotion ? undefined : { scale: heroStageScale }}
         className={`sticky top-0 h-[100svh] w-full overflow-hidden select-none transition-colors duration-500 will-change-transform ${
-          isLight ? "bg-[#F6F8FC]" : "bg-[#050510]"
+          isLight ? "bg-[#FAF7F2]" : "bg-[#050510]"
         }`}
       >
         {/* z-0: Pixel-aligned Night Moon / Morning Sunrise sky crossfade */}
@@ -377,18 +376,22 @@ export function HeroSection({
           <div
             className={`absolute inset-0 transition-opacity duration-700 ${
               isLight
-                ? "bg-gradient-to-b from-[#38BDF8]/10 via-transparent to-[#F6F8FC]/92"
+                ? "bg-gradient-to-b from-[#0284C7]/14 via-transparent to-[#FAF7F2]/88"
                 : "bg-gradient-to-b from-[#050510]/36 via-[#050510]/12 to-[#050510]/94"
             }`}
           />
 
-          {/* Smooth atmospheric moon / sun halation locked to exact celestial center (50%, 28.77%) */}
-          <div aria-hidden="true" className="moon-glow-anchor">
+          {/* Smooth atmospheric moon / sun halation locked to exact celestial center (50%, 28.8%) */}
+          <div
+            aria-hidden="true"
+            className={isLight ? "sun-glow-anchor" : "moon-glow-anchor"}
+          >
             {isLight ? (
               <>
                 <div className="moon-glow-layer sun-glow-aura animate-moon-aura" />
                 <div className="moon-glow-layer sun-glow-corona animate-moon-glow" />
                 <div className="moon-glow-layer sun-glow-rim animate-moon-glow" />
+                <div className="moon-glow-layer sun-disc" />
               </>
             ) : (
               <>
@@ -473,7 +476,7 @@ export function HeroSection({
           aria-hidden="true"
           className={`pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-28 sm:h-40 ${
             isLight
-              ? "bg-gradient-to-t from-[#F6F8FC] via-[#F6F8FC]/68 to-transparent"
+              ? "bg-gradient-to-t from-[#FAF7F2] via-[#FAF7F2]/68 to-transparent"
               : "bg-gradient-to-t from-[#050510] via-[#050510]/68 to-transparent"
           }`}
         />
@@ -505,7 +508,7 @@ export function HeroSection({
             aria-hidden="true"
             style={{ opacity: exitVeilOpacity }}
             className={`pointer-events-none absolute inset-0 z-[42] will-change-[opacity] ${
-              isLight ? "bg-[#F6F8FC]" : "bg-[#050510]"
+              isLight ? "bg-[#FAF7F2]" : "bg-[#050510]"
             }`}
           />
         )}
@@ -546,7 +549,7 @@ export function HeroSection({
             style={reduceMotion ? { pointerEvents: "auto" } : { pointerEvents: ctaPointer }}
             className={`inline-flex items-center gap-2 rounded-full border p-1.5 ${
               isLight
-                ? "border-[#071127]/12 bg-white/92 shadow-[0_14px_32px_rgba(15,36,62,0.18)]"
+                ? "border-[#071127]/12 bg-[#FFFDF9]/92 shadow-[0_14px_32px_rgba(15,36,62,0.18)]"
                 : "border-white/18 bg-[#070E21]/88 shadow-[0_14px_34px_rgba(2,6,23,0.68)]"
             }`}
           >
@@ -592,7 +595,7 @@ export function RoleMarquee({ isLight = false }: { isLight?: boolean }) {
       aria-label="Fokus keahlian"
       className={`relative overflow-hidden border-y py-4 transition-colors duration-500 ${
         isLight
-          ? "border-[#071127]/10 bg-[#EEF3FA]"
+          ? "border-[#071127]/10 bg-[#F4EFE6]"
           : "border-[#9AB3FF]/14 bg-[#070B1A]"
       }`}
     >

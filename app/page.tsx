@@ -208,7 +208,7 @@ export default function Page() {
       <div
         className={`relative min-h-screen transition-colors duration-500 ${
           isTopLight
-            ? "bg-[#F6F8FC] text-[#071127]"
+            ? "bg-[#FAF7F2] text-[#071127]"
             : "bg-[#050510] text-[#F4F7FF]"
         }`}
       >

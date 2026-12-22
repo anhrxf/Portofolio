@@ -243,7 +243,7 @@ export function ChapterDivider({
             className={`relative z-10 grid size-9 shrink-0 place-items-center rounded-xl border will-change-transform ${
               isDark
                 ? "border-[#60A5FA]/55 bg-[#050510] text-[#7DD3FC] shadow-[0_0_24px_rgba(59,130,246,0.34)]"
-                : "border-[#2563EB]/40 bg-[#F6F8FC] text-[#2563EB] shadow-[0_6px_18px_rgba(37,99,235,0.16)]"
+                : "border-[#2563EB]/40 bg-[#FAF7F2] text-[#2563EB] shadow-[0_6px_18px_rgba(37,99,235,0.16)]"
             }`}
           >
             <span className="size-2.5 rotate-45 rounded-[2px] border border-current" />
@@ -367,12 +367,12 @@ export function HorizonTransitionBand({
         isDayToNight
           ? {
               background:
-                "linear-gradient(to bottom, #F6F8FC 0%, #FFEDD5 22%, #FDBA74 38%, #6366F1 64%, #1E1B4B 82%, #050510 100%)",
+                "linear-gradient(to bottom, #FAF7F2 0%, #FFEDD5 22%, #FDBA74 38%, #6366F1 64%, #1E1B4B 82%, #050510 100%)",
             }
           : isFullLight
             ? {
                 background:
-                  "linear-gradient(to bottom, #F6F8FC 0%, #E0F2FE 32%, #FFEDD5 62%, #F6F8FC 100%)",
+                  "linear-gradient(to bottom, #FAF7F2 0%, #E0F2FE 32%, #FFEDD5 62%, #FAF7F2 100%)",
               }
             : undefined
       }
@@ -509,8 +509,8 @@ export function HorizonTransitionBand({
         >
           <path
             d="M0 120V60C260 6 580 88 900 34C1140 -6 1310 52 1440 28V120H0Z"
-            fill={isFullDark || isDayToNight ? "#1E3A8A" : "#DBEAFE"}
-            fillOpacity={isFullDark || isDayToNight ? "0.34" : "0.26"}
+            fill={isFullDark || isDayToNight ? "#1E3A8A" : "#EBE3D5"}
+            fillOpacity={isFullDark || isDayToNight ? "0.34" : "0.42"}
           />
         </motion.svg>
         <motion.svg
@@ -522,8 +522,8 @@ export function HorizonTransitionBand({
         >
           <path
             d="M0 120V74C300 22 640 94 1020 40C1200 14 1340 58 1440 44V120H0Z"
-            fill={isFullDark || isDayToNight ? "#0B1633" : "#EFF6FF"}
-            fillOpacity={isFullDark || isDayToNight ? "0.68" : "0.52"}
+            fill={isFullDark || isDayToNight ? "#0B1633" : "#F5EFE4"}
+            fillOpacity={isFullDark || isDayToNight ? "0.68" : "0.68"}
           />
         </motion.svg>
         <svg
@@ -534,7 +534,7 @@ export function HorizonTransitionBand({
         >
           <path
             d="M0 120V86C340 34 720 100 1080 54C1250 32 1360 64 1440 58V120H0Z"
-            fill={isFullDark || isDayToNight ? "#050510" : "#F6F8FC"}
+            fill={isFullDark || isDayToNight ? "#050510" : "#FAF7F2"}
           />
         </svg>
       </div>

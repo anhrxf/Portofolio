@@ -190,7 +190,7 @@ export function PortfolioNav({
         style={{ opacity: mistOpacity }}
         className={`pointer-events-none fixed inset-x-0 top-0 z-30 h-20 transition-colors duration-500 will-change-[opacity] ${
           isLightZone
-            ? "bg-gradient-to-b from-[#F6F8FC]/65 via-[#F6F8FC]/28 to-transparent"
+            ? "bg-gradient-to-b from-[#FAF7F2]/65 via-[#FAF7F2]/28 to-transparent"
             : "bg-gradient-to-b from-[#050510]/55 via-[#050510]/22 to-transparent"
         }`}
       />
@@ -223,7 +223,7 @@ export function PortfolioNav({
           aria-label="Navigasi utama"
           className={`relative flex w-full max-w-[840px] items-center justify-between gap-2 rounded-full px-3 py-2 backdrop-blur-md transition-colors duration-300 ${
             isLightZone
-              ? "border border-[#071127]/10 bg-white/82 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.10),inset_0_1px_0_rgba(255,255,255,0.9)]"
+              ? "border border-[#071127]/10 bg-[#FFFDF9]/84 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.10),inset_0_1px_0_rgba(255,253,249,0.92)]"
               : "border border-white/16 bg-[#0A1128]/78 text-[#F4F7FF] shadow-[0_10px_30px_rgba(2,6,23,0.42),inset_0_1px_0_rgba(255,255,255,0.12)]"
           }`}
         >
@@ -362,7 +362,7 @@ export function PortfolioNav({
               transition={{ duration: 0.18 }}
               className={`mt-1.5 w-full max-w-[840px] overflow-hidden rounded-2xl p-2 shadow-2xl backdrop-blur-md md:hidden ${
                 isLightZone
-                  ? "border border-[#071127]/10 bg-white/92 text-[#071127]"
+                  ? "border border-[#071127]/10 bg-[#FFFDF9]/92 text-[#071127]"
                   : "border border-white/16 bg-[#0A1128]/90 text-[#F4F7FF]"
               }`}
             >
@@ -434,7 +434,7 @@ export function ScrollThermometer({
       aria-label="Indikator suasana halaman"
       className={`fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-2xl px-2.5 py-3.5 transition-colors duration-300 min-[1380px]:flex ${
         isLightZone
-          ? "border border-[#071127]/14 bg-white/92 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.1)] backdrop-blur-md"
+          ? "border border-[#071127]/14 bg-[#FFFDF9]/92 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.1)] backdrop-blur-md"
           : "border border-[#9AB3FF]/20 bg-[#0A1024]/82 text-[#F4F7FF] shadow-[0_10px_28px_rgba(2,6,23,0.45)] backdrop-blur-md"
       }`}
     >

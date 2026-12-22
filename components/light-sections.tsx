@@ -99,7 +99,7 @@ export function ThemeTransitionBand({ fullDarkMode }: { fullDarkMode: boolean })
       className={`relative overflow-hidden py-20 transition-colors duration-500 md:py-28 ${
         fullDarkMode
           ? "bg-gradient-to-b from-[#050510] via-[#0B1430] to-[#050510]"
-          : "bg-gradient-to-b from-[#050510] via-[#0F1B3B] to-[#F6F8FC]"
+          : "bg-gradient-to-b from-[#050510] via-[#0F1B3B] to-[#FAF7F2]"
       }`}
     >
       <motion.div

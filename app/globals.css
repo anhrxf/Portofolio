@@ -65,11 +65,11 @@
   --night-muted: #9aa8c7;
   --night-line: rgba(154, 179, 255, 0.16);
 
-  --day-bg: #f6f8fc;
-  --day-surface: #ffffff;
+  --day-bg: #faf7f2;
+  --day-surface: #fffdf9;
   --day-text: #071127;
   --day-muted: #4b5c78;
-  --day-line: rgba(7, 17, 39, 0.12);
+  --day-line: rgba(7, 17, 39, 0.11);
 
   --brand-blue: #2563eb;
   --brand-blue-soft: #3b82f6;
@@ -130,20 +130,20 @@
 .topo-light {
   background-color: var(--day-bg);
   background-image:
-    radial-gradient(ellipse 60% 40% at 82% 8%, rgba(37, 99, 235, 0.08), transparent 62%),
-    radial-gradient(ellipse 50% 40% at 12% 72%, rgba(6, 182, 212, 0.06), transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none'%3E%3Cg stroke='rgba(7,17,39,0.06)' stroke-width='1.15'%3E%3Cpath d='M-40 90 C 80 40, 170 150, 310 110 S 520 30, 680 95'/%3E%3Cpath d='M-40 160 C 90 105, 195 220, 335 170 S 545 85, 680 165'/%3E%3Cpath d='M-40 245 C 120 190, 210 300, 360 240 S 560 175, 680 250'/%3E%3Cpath d='M-40 340 C 110 290, 235 410, 385 335 S 565 265, 680 345'/%3E%3Cpath d='M-40 430 C 130 375, 220 495, 390 425 S 580 360, 680 435'/%3E%3Cpath d='M-40 530 C 95 475, 240 580, 410 515 S 570 465, 680 535'/%3E%3Cpath d='M-40 610 C 120 565, 250 660, 420 595 S 590 560, 680 615'/%3E%3Ccircle cx='490' cy='180' r='74'/%3E%3Ccircle cx='490' cy='180' r='44'/%3E%3Ccircle cx='145' cy='460' r='88'/%3E%3Ccircle cx='145' cy='460' r='52'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(ellipse 60% 40% at 82% 8%, rgba(251, 191, 36, 0.08), transparent 62%),
+    radial-gradient(ellipse 52% 40% at 14% 72%, rgba(37, 99, 235, 0.055), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none'%3E%3Cg stroke='rgba(41,37,36,0.055)' stroke-width='1.15'%3E%3Cpath d='M-40 90 C 80 40, 170 150, 310 110 S 520 30, 680 95'/%3E%3Cpath d='M-40 160 C 90 105, 195 220, 335 170 S 545 85, 680 165'/%3E%3Cpath d='M-40 245 C 120 190, 210 300, 360 240 S 560 175, 680 250'/%3E%3Cpath d='M-40 340 C 110 290, 235 410, 385 335 S 565 265, 680 345'/%3E%3Cpath d='M-40 430 C 130 375, 220 495, 390 425 S 580 360, 680 435'/%3E%3Cpath d='M-40 530 C 95 475, 240 580, 410 515 S 570 465, 680 535'/%3E%3Cpath d='M-40 610 C 120 565, 250 660, 420 595 S 590 560, 680 615'/%3E%3Ccircle cx='490' cy='180' r='74'/%3E%3Ccircle cx='490' cy='180' r='44'/%3E%3Ccircle cx='145' cy='460' r='88'/%3E%3Ccircle cx='145' cy='460' r='52'/%3E%3C/g%3E%3C/svg%3E");
   background-size: auto, auto, 640px 640px;
 }
 
 /* Sunrise / Morning daylight topographic canvas for inverted light-top theme */
 .topo-sunrise {
-  background-color: #f6f8fc;
+  background-color: var(--day-bg);
   background-image:
     radial-gradient(ellipse 68% 42% at 50% 0%, rgba(254, 215, 170, 0.34), transparent 62%),
-    radial-gradient(ellipse 55% 38% at 86% 24%, rgba(59, 130, 246, 0.1), transparent 64%),
-    radial-gradient(ellipse 50% 36% at 14% 76%, rgba(6, 182, 212, 0.08), transparent 64%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none'%3E%3Cg stroke='rgba(15,36,62,0.065)' stroke-width='1.15'%3E%3Cpath d='M-40 90 C 80 40, 170 150, 310 110 S 520 30, 680 95'/%3E%3Cpath d='M-40 160 C 90 105, 195 220, 335 170 S 545 85, 680 165'/%3E%3Cpath d='M-40 245 C 120 190, 210 300, 360 240 S 560 175, 680 250'/%3E%3Cpath d='M-40 340 C 110 290, 235 410, 385 335 S 565 265, 680 345'/%3E%3Cpath d='M-40 430 C 130 375, 220 495, 390 425 S 580 360, 680 435'/%3E%3Cpath d='M-40 530 C 95 475, 240 580, 410 515 S 570 465, 680 535'/%3E%3Cpath d='M-40 610 C 120 565, 250 660, 420 595 S 590 560, 680 615'/%3E%3Ccircle cx='490' cy='180' r='74'/%3E%3Ccircle cx='490' cy='180' r='44'/%3E%3Ccircle cx='145' cy='460' r='88'/%3E%3Ccircle cx='145' cy='460' r='52'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(ellipse 55% 38% at 86% 24%, rgba(59, 130, 246, 0.08), transparent 64%),
+    radial-gradient(ellipse 50% 36% at 14% 76%, rgba(251, 191, 36, 0.08), transparent 64%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none'%3E%3Cg stroke='rgba(41,37,36,0.06)' stroke-width='1.15'%3E%3Cpath d='M-40 90 C 80 40, 170 150, 310 110 S 520 30, 680 95'/%3E%3Cpath d='M-40 160 C 90 105, 195 220, 335 170 S 545 85, 680 165'/%3E%3Cpath d='M-40 245 C 120 190, 210 300, 360 240 S 560 175, 680 250'/%3E%3Cpath d='M-40 340 C 110 290, 235 410, 385 335 S 565 265, 680 345'/%3E%3Cpath d='M-40 430 C 130 375, 220 495, 390 425 S 580 360, 680 435'/%3E%3Cpath d='M-40 530 C 95 475, 240 580, 410 515 S 570 465, 680 535'/%3E%3Cpath d='M-40 610 C 120 565, 250 660, 420 595 S 590 560, 680 615'/%3E%3Ccircle cx='490' cy='180' r='74'/%3E%3Ccircle cx='490' cy='180' r='44'/%3E%3Ccircle cx='145' cy='460' r='88'/%3E%3Ccircle cx='145' cy='460' r='52'/%3E%3C/g%3E%3C/svg%3E");
   background-size: auto, auto, auto, 640px 640px;
 }
 
@@ -194,8 +194,8 @@
 }
 
 .glass-day {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(7, 17, 39, 0.12);
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(7, 17, 39, 0.11);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -336,46 +336,69 @@
   );
 }
 
-/* Sunrise warm halation layers (mirrors moon-glow-anchor when theme is day-to-night) */
+/* Sunrise golden sun anchor (normal blend mode so the sun reads crisply against a bright sky) */
+.sun-glow-anchor {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  mix-blend-mode: normal;
+}
+
 .sun-glow-aura {
-  width: calc(0.95 * var(--moon-unit));
-  height: calc(0.95 * var(--moon-unit));
-  filter: blur(24px);
+  width: calc(0.68 * var(--moon-unit));
+  height: calc(0.68 * var(--moon-unit));
+  filter: blur(22px);
   background: radial-gradient(
     circle,
-    rgba(255, 251, 235, 0.56) 0%,
-    rgba(254, 215, 170, 0.4) 18%,
-    rgba(251, 191, 36, 0.22) 34%,
-    rgba(251, 146, 60, 0.1) 52%,
-    rgba(251, 146, 60, 0) 78%
+    rgba(251, 191, 36, 0.26) 0%,
+    rgba(245, 158, 11, 0.15) 24%,
+    rgba(249, 115, 22, 0.07) 46%,
+    rgba(251, 146, 60, 0) 76%
   );
 }
 
 .sun-glow-corona {
-  width: calc(0.48 * var(--moon-unit));
-  height: calc(0.48 * var(--moon-unit));
-  filter: blur(12px);
+  width: calc(0.3 * var(--moon-unit));
+  height: calc(0.3 * var(--moon-unit));
+  filter: blur(10px);
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(254, 243, 199, 0.45) 26%,
-    rgba(254, 215, 170, 0.26) 46%,
-    rgba(253, 186, 116, 0.1) 66%,
-    rgba(253, 186, 116, 0) 90%
+    rgba(254, 243, 199, 0.44) 0%,
+    rgba(251, 191, 36, 0.24) 36%,
+    rgba(245, 158, 11, 0.1) 62%,
+    rgba(245, 158, 11, 0) 90%
   );
 }
 
 .sun-glow-rim {
-  width: calc(0.26 * var(--moon-unit));
-  height: calc(0.26 * var(--moon-unit));
-  filter: blur(6px);
+  width: calc(0.17 * var(--moon-unit));
+  height: calc(0.17 * var(--moon-unit));
+  filter: blur(5px);
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 247, 237, 0.52) 42%,
-    rgba(254, 215, 170, 0.24) 68%,
-    rgba(254, 215, 170, 0) 96%
+    rgba(255, 251, 235, 0.5) 0%,
+    rgba(252, 211, 77, 0.3) 50%,
+    rgba(245, 158, 11, 0.12) 76%,
+    rgba(245, 158, 11, 0) 98%
   );
+}
+
+.sun-disc {
+  width: calc(0.114 * var(--moon-unit));
+  height: calc(0.114 * var(--moon-unit));
+  opacity: 0.88;
+  background: radial-gradient(
+    circle,
+    #fffdf5 0%,
+    #fef3c7 45%,
+    #fcd34d 80%,
+    rgba(245, 158, 11, 0.82) 100%
+  );
+  box-shadow:
+    0 0 14px rgba(251, 191, 36, 0.42),
+    0 0 34px rgba(245, 158, 11, 0.24),
+    0 0 64px rgba(249, 115, 22, 0.12);
 }
 
 @keyframes moon-glow-breathe {
