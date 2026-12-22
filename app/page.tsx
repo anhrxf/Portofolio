@@ -17,7 +17,9 @@ import {
 import {
   ChapterDivider,
   HorizonTransitionBand,
-  SectionJumpIndicator,
+  SectionCurtainOverlay,
+  SectionRevealStage,
+  type CurtainState,
 } from "@/components/section-transitions"
 import {
   NAV_ITEMS,
@@ -27,12 +29,23 @@ import {
 import { BackToTopButton, CommandPalette } from "@/components/interactive-ui"
 import type { Project, ProjectCategory } from "@/lib/data"
 
-const SECTION_META: Record<string, { code: string; label: string }> = {
-  beranda: { code: "00", label: "Home" },
-  tentang: { code: "01", label: "About" },
-  keahlian: { code: "02", label: "Perjalanan & Keahlian" },
-  proyek: { code: "03", label: "Selected Projects" },
-  kontak: { code: "04", label: "Contact" },
+const SECTION_META: Record<
+  string,
+  { code: string; label: string; sub: string }
+> = {
+  beranda: { code: "00", label: "Home", sub: "Hero & Interaktif" },
+  tentang: { code: "01", label: "About", sub: "Profil & Pendekatan" },
+  keahlian: {
+    code: "02",
+    label: "Perjalanan & Keahlian",
+    sub: "6 Chapter · 41 Tools",
+  },
+  proyek: {
+    code: "03",
+    label: "Selected Projects",
+    sub: "11 Karya Terkurasi",
+  },
+  kontak: { code: "04", label: "Contact", sub: "Kolaborasi & Buku Tamu" },
 }
 
 export default function Page() {
@@ -44,33 +57,59 @@ export default function Page() {
   const [activeProjectFilter, setActiveProjectFilter] = useState<
     "Semua" | ProjectCategory
   >("Semua")
-  const [jumpNotice, setJumpNotice] = useState<{
-    id: string
-    code: string
-    label: string
-    tick: number
-  } | null>(null)
-  const jumpTimerRef = useRef<number | null>(null)
+  const [curtain, setCurtain] = useState<CurtainState>(null)
+  const curtainJumpRef = useRef<number | null>(null)
+  const curtainClearRef = useRef<number | null>(null)
 
   const handleJumpSection = (id: string) => {
     const meta = SECTION_META[id]
-    if (!meta) return
-    setJumpNotice((prev) => ({
+    const targetEl = document.getElementById(id)
+    if (!meta || !targetEl) return
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    if (prefersReduced) {
+      targetEl.scrollIntoView({ behavior: "auto" })
+      return
+    }
+
+    if (curtainJumpRef.current !== null)
+      window.clearTimeout(curtainJumpRef.current)
+    if (curtainClearRef.current !== null)
+      window.clearTimeout(curtainClearRef.current)
+
+    setCurtain((prev) => ({
       id,
       code: meta.code,
       label: meta.label,
+      sub: meta.sub,
       tick: (prev?.tick ?? 0) + 1,
     }))
-    if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current)
-    jumpTimerRef.current = window.setTimeout(() => {
-      setJumpNotice(null)
-      jumpTimerRef.current = null
-    }, 950)
+
+    // Jump instantly while viewport is fully veiled behind the architectural curtain
+    curtainJumpRef.current = window.setTimeout(() => {
+      const el = document.getElementById(id)
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY
+        window.scrollTo({ top: Math.max(0, y), behavior: "instant" })
+      }
+      curtainJumpRef.current = null
+    }, 310)
+
+    curtainClearRef.current = window.setTimeout(() => {
+      setCurtain(null)
+      curtainClearRef.current = null
+    }, 900)
   }
 
   useEffect(() => {
     return () => {
-      if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current)
+      if (curtainJumpRef.current !== null)
+        window.clearTimeout(curtainJumpRef.current)
+      if (curtainClearRef.current !== null)
+        window.clearTimeout(curtainClearRef.current)
     }
   }, [])
 
@@ -139,7 +178,7 @@ export default function Page() {
           onOpenCommand={() => setCommandOpen(true)}
           onJumpSection={handleJumpSection}
         />
-        <SectionJumpIndicator notice={jumpNotice} />
+        <SectionCurtainOverlay curtain={curtain} />
         <ScrollThermometer
           activeSection={activeSection}
           isLightZone={isLightZone}
@@ -153,21 +192,33 @@ export default function Page() {
           fullDarkMode={fullDarkMode}
           onToggleFullDark={() => setFullDarkMode((prev) => !prev)}
           onOpenProject={(project) => setSelectedProject(project)}
+          onJumpSection={handleJumpSection}
         />
 
         <main>
           <HeroSection />
           <RoleMarquee />
           <div className="topo-dark">
-            <ChapterDivider from="00" to="01" label="Tentang Saya" tone="dark" />
-            <AboutSection />
+            <ChapterDivider
+              from="00"
+              to="01"
+              label="Tentang Saya"
+              sub="Profil & Pendekatan"
+              tone="dark"
+            />
+            <SectionRevealStage>
+              <AboutSection />
+            </SectionRevealStage>
             <ChapterDivider
               from="01"
               to="02"
               label="Perjalanan & Keahlian"
+              sub="6 Chapter · 41 Tools"
               tone="dark"
             />
-            <SkillsAndJourneySection />
+            <SectionRevealStage>
+              <SkillsAndJourneySection />
+            </SectionRevealStage>
             <IntentQuickStrip
               onSelectFilter={(filter) => {
                 setActiveProjectFilter(filter)
@@ -177,20 +228,25 @@ export default function Page() {
           </div>
           <HorizonTransitionBand fullDarkMode={fullDarkMode} />
           <div className={fullDarkMode ? "topo-dark" : "topo-light"}>
-            <ProjectsSection
-              fullDarkMode={fullDarkMode}
-              activeFilter={activeProjectFilter}
-              onFilterChange={setActiveProjectFilter}
-              selectedProject={selectedProject}
-              onSelectProject={setSelectedProject}
-            />
+            <SectionRevealStage>
+              <ProjectsSection
+                fullDarkMode={fullDarkMode}
+                activeFilter={activeProjectFilter}
+                onFilterChange={setActiveProjectFilter}
+                selectedProject={selectedProject}
+                onSelectProject={setSelectedProject}
+              />
+            </SectionRevealStage>
             <ChapterDivider
               from="03"
               to="04"
               label="Mari Terhubung"
+              sub="Kolaborasi & Buku Tamu"
               tone={fullDarkMode ? "dark" : "light"}
             />
-            <ContactAndGuestbookSection fullDarkMode={fullDarkMode} />
+            <SectionRevealStage>
+              <ContactAndGuestbookSection fullDarkMode={fullDarkMode} />
+            </SectionRevealStage>
           </div>
         </main>
 

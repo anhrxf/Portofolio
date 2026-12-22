@@ -228,12 +228,14 @@ export function CommandPalette({
   fullDarkMode,
   onToggleFullDark,
   onOpenProject,
+  onJumpSection,
 }: {
   open: boolean
   onClose: () => void
   fullDarkMode: boolean
   onToggleFullDark: () => void
   onOpenProject: (project: Project) => void
+  onJumpSection?: (id: string) => void
 }) {
   const [query, setQuery] = useState("")
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -254,6 +256,10 @@ export function CommandPalette({
 
   const jumpTo = (id: string) => {
     onClose()
+    if (onJumpSection) {
+      onJumpSection(id)
+      return
+    }
     const el = document.getElementById(id)
     if (el) el.scrollIntoView({ behavior: "smooth" })
   }

@@ -516,8 +516,6 @@ export function IntentQuickStrip({
 }) {
   const handlePick = (filter: "Semua" | ProjectCategory) => {
     onSelectFilter(filter)
-    const target = document.getElementById("proyek")
-    if (target) target.scrollIntoView({ behavior: "smooth" })
   }
 
   return (
