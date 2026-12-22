@@ -58,7 +58,7 @@ export function SpotlightCard({
       ref={cardRef}
       onMouseMove={handleMove}
       onMouseLeave={() => setCoords((prev) => ({ ...prev, active: false }))}
-      className={`relative overflow-hidden ${className}`}
+      className={`glass-sheen relative overflow-hidden ${className}`}
     >
       <div
         aria-hidden="true"

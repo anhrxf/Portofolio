@@ -733,14 +733,14 @@ export function ProjectsSection({
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.35, delay: idx * 0.05 }}
                     onMouseEnter={() => setFocusedIndex(idx)}
-                    className={`group flex flex-1 flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1.5 ${
+                    className={`glass-sheen group flex flex-1 flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1.5 ${
                       fullDarkMode
                         ? isHighlighted
                           ? "border-[#60A5FA] bg-[#0B1328] shadow-[6px_6px_0_#2563EB]"
                           : "border-white/14 bg-[#0B1328] shadow-[0_14px_34px_rgba(2,6,23,0.45)] hover:border-[#60A5FA] hover:shadow-[6px_6px_0_#2563EB]"
                         : isHighlighted
-                          ? "border-[#071127] bg-[#FFFDF9] shadow-[6px_6px_0_#2563EB]"
-                          : "shadow-day-card border-[#071127]/12 bg-[#FFFDF9] hover:border-[#071127] hover:shadow-[6px_6px_0_#2563EB]"
+                          ? "glass-sheen-light border-[#071127] bg-[#FFFDF9] shadow-[6px_6px_0_#2563EB]"
+                          : "glass-sheen-light shadow-day-card border-[#071127]/12 bg-[#FFFDF9] hover:border-[#071127] hover:shadow-[6px_6px_0_#2563EB]"
                     }`}
                   >
                     {/* Visual schematic header */}
@@ -893,10 +893,10 @@ export function ProjectsSection({
 
         {/* Bachtiar-inspired "CONNECT & DISCOVER MORE" pill bar */}
         <div
-          className={`mt-14 flex flex-col items-center justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:px-7 ${
+          className={`glass-sheen mt-14 flex flex-col items-center justify-between gap-4 overflow-hidden rounded-2xl border p-5 sm:flex-row sm:px-7 ${
             fullDarkMode
               ? "border-[#9AB3FF]/18 bg-[#0B1328]/88"
-              : "shadow-day-card-sm border-[#071127]/11 bg-[#FFFDF9]"
+              : "glass-sheen-light shadow-day-card-sm border-[#071127]/11 bg-[#FFFDF9]"
           }`}
         >
           <p
@@ -1238,8 +1238,8 @@ export function ContactAndGuestbookSection({
   ]
 
   const cardClass = fullDarkMode
-    ? "border-[#9AB3FF]/18 bg-[#0B1328]/92 text-[#F4F7FF] shadow-[0_18px_42px_rgba(2,6,23,0.5)]"
-    : "shadow-day-card border-[#071127]/12 bg-[#FFFDF9] text-[#071127]"
+    ? "glass-sheen overflow-hidden border-[#9AB3FF]/18 bg-[#0B1328]/92 text-[#F4F7FF] shadow-[0_18px_42px_rgba(2,6,23,0.5)]"
+    : "glass-sheen glass-sheen-light overflow-hidden shadow-day-card border-[#071127]/12 bg-[#FFFDF9] text-[#071127]"
 
   const inputClass = fullDarkMode
     ? "border-white/14 bg-[#070D1E] text-white placeholder:text-[#64748B] focus:border-[#3B82F6] focus:bg-[#091228] focus:ring-[#3B82F6]/25"

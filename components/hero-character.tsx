@@ -32,8 +32,8 @@ const CLICK_REACTIONS: ReactionConfig[] = [
     id: "wink",
     src: profile.heroCutoutWink,
     aura: "radial-gradient(circle, rgba(125,211,252,0.22) 0%, rgba(59,130,246,0.09) 48%, transparent 76%)",
-    springTarget: { y: -3.5, rotate: 1.0, scale: 1.012 },
-    springConfig: { stiffness: 165, damping: 24, mass: 0.78 },
+    springTarget: { y: -4.5, rotate: 1.3, scale: 1.015 },
+    springConfig: { stiffness: 120, damping: 19, mass: 0.92 },
     messages: [
       "Lagi mampir lihat karya ya? Santai aja.",
       "Kalau ada ide menarik, ngobrol yuk.",
@@ -43,8 +43,8 @@ const CLICK_REACTIONS: ReactionConfig[] = [
     id: "cool",
     src: profile.heroCutoutCool,
     aura: "radial-gradient(circle, rgba(147,197,253,0.22) 0%, rgba(79,70,229,0.09) 48%, transparent 76%)",
-    springTarget: { y: -2.5, rotate: -0.8, scale: 1.01 },
-    springConfig: { stiffness: 160, damping: 25, mass: 0.82 },
+    springTarget: { y: -3.2, rotate: -1.1, scale: 1.012 },
+    springConfig: { stiffness: 112, damping: 20, mass: 0.96 },
     messages: [
       "Tampilan rapi penting, kode juga harus bersih.",
       "Biasanya hal kecil yang paling kerasa bedanya.",
@@ -54,8 +54,8 @@ const CLICK_REACTIONS: ReactionConfig[] = [
     id: "think",
     src: profile.heroCutoutThink,
     aura: "radial-gradient(circle, rgba(165,180,252,0.2) 0%, rgba(99,102,241,0.08) 48%, transparent 76%)",
-    springTarget: { y: -2, rotate: -1.1, scale: 1.006 },
-    springConfig: { stiffness: 145, damping: 26, mass: 0.86 },
+    springTarget: { y: -2.4, rotate: -1.4, scale: 1.008 },
+    springConfig: { stiffness: 102, damping: 20, mass: 1.04 },
     messages: [
       "Hmm, proyek berikutnya enaknya bikin apa ya?",
       "Lagi nyari referensi atau mau kolaborasi?",
@@ -65,8 +65,8 @@ const CLICK_REACTIONS: ReactionConfig[] = [
     id: "excited",
     src: profile.heroCutoutExcited,
     aura: "radial-gradient(circle, rgba(110,231,183,0.18) 0%, rgba(56,189,248,0.08) 48%, transparent 76%)",
-    springTarget: { y: -5, rotate: 0.2, scale: 1.015 },
-    springConfig: { stiffness: 180, damping: 24, mass: 0.72 },
+    springTarget: { y: -6, rotate: 0.4, scale: 1.018 },
+    springConfig: { stiffness: 132, damping: 18, mass: 0.88 },
     messages: [
       "Asyik! Ayo bangun sesuatu yang kepakai.",
       "Kalau cocok, kita eksekusi bareng.",
@@ -76,8 +76,8 @@ const CLICK_REACTIONS: ReactionConfig[] = [
     id: "surprised",
     src: profile.heroCutoutSurprised,
     aura: "radial-gradient(circle, rgba(253,230,138,0.16) 0%, rgba(147,197,253,0.08) 48%, transparent 76%)",
-    springTarget: { y: -4, rotate: -0.5, scale: 1.011 },
-    springConfig: { stiffness: 175, damping: 26, mass: 0.76 },
+    springTarget: { y: -5, rotate: -0.7, scale: 1.014 },
+    springConfig: { stiffness: 128, damping: 19, mass: 0.9 },
     messages: [
       "Eh, kaget — ternyata ada yang klik juga.",
       "Pelan-pelan, kacamatanya hampir melorot.",
@@ -85,9 +85,10 @@ const CLICK_REACTIONS: ReactionConfig[] = [
   },
 ]
 
-const HOVER_SPRING_TARGET = { y: -3, rotate: -0.8, scale: 1.01 }
+const HOVER_SPRING_TARGET = { y: -3.5, rotate: -0.9, scale: 1.012 }
 const IDLE_SPRING_TARGET = { y: 0, rotate: 0, scale: 1 }
-const DEFAULT_SPRING_CONFIG = { stiffness: 160, damping: 25, mass: 0.8 }
+const DEFAULT_SPRING_CONFIG = { stiffness: 112, damping: 20, mass: 0.95 }
+const POSE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const DEFAULT_AURA_DARK =
   "radial-gradient(circle, rgba(125,211,252,0.22) 0%, rgba(59,130,246,0.1) 46%, transparent 76%)"
@@ -337,94 +338,172 @@ export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
             }`}
             style={{ transformOrigin: "50% 92%" }}
           >
-            {/* Base neutral frame */}
-            <Image
-              src={profile.heroCutout}
-              alt={`Ilustrasi karakter ${profile.name}`}
-              fill
-              priority
-              sizes="(max-width: 640px) 400px, (max-width: 1024px) 540px, 600px"
-              className={`pointer-events-none select-none object-contain object-bottom transition-opacity duration-200 ease-out ${
-                showNeutral ? "opacity-100" : "opacity-0"
+            {/* Base neutral frame (layered beneath active reactions for zero-dip crossfade) */}
+            <motion.div
+              initial={false}
+              animate={
+                reduceMotion
+                  ? { opacity: showNeutral ? 1 : 0 }
+                  : {
+                      opacity: showNeutral ? 1 : 0,
+                      scale: showNeutral ? 1 : 0.99,
+                    }
+              }
+              transition={{
+                duration: reduceMotion ? 0.1 : showNeutral ? 0.42 : 0.48,
+                ease: POSE_EASE,
+              }}
+              className={`pointer-events-none absolute inset-0 will-change-[opacity,transform] ${
+                showNeutral ? "z-10" : "z-0"
               }`}
-              draggable={false}
-            />
-
-            {/* Natural eye-blink frame */}
-            <Image
-              src={profile.heroCutoutBlink}
-              alt=""
-              aria-hidden="true"
-              fill
-              priority
-              sizes="(max-width: 640px) 400px, (max-width: 1024px) 540px, 600px"
-              className={`pointer-events-none select-none object-contain object-bottom transition-opacity duration-[70ms] ease-out ${
-                showBlink ? "opacity-100" : "opacity-0"
-              }`}
-              draggable={false}
-            />
-
-            {/* Hover-only smile frame (strictly excluded from click cycle) */}
-            <Image
-              src={profile.heroCutoutSmile}
-              alt=""
-              aria-hidden="true"
-              fill
-              priority
-              sizes="(max-width: 640px) 400px, (max-width: 1024px) 540px, 600px"
-              className={`pointer-events-none select-none object-contain object-bottom transition-opacity duration-200 ease-out ${
-                showHoverSmile ? "opacity-100" : "opacity-0"
-              }`}
-              draggable={false}
-            />
-
-            {/* Preloaded click reaction frames (5 distinct poses, smooth crossfade) */}
-            {CLICK_REACTIONS.map((style) => (
+              style={{ transformOrigin: "50% 90%" }}
+            >
               <Image
-                key={style.id}
-                src={style.src}
+                src={profile.heroCutout}
+                alt={`Ilustrasi karakter ${profile.name}`}
+                fill
+                priority
+                sizes="(max-width: 640px) 400px, (max-width: 1024px) 540px, 600px"
+                className="pointer-events-none select-none object-contain object-bottom"
+                draggable={false}
+              />
+            </motion.div>
+
+            {/* Natural eye-blink frame (snappy blink transition) */}
+            <motion.div
+              initial={false}
+              animate={{ opacity: showBlink ? 1 : 0 }}
+              transition={{
+                duration: showBlink ? 0.085 : 0.11,
+                ease: "easeInOut",
+              }}
+              className="pointer-events-none absolute inset-0 z-[12] will-change-[opacity]"
+            >
+              <Image
+                src={profile.heroCutoutBlink}
                 alt=""
                 aria-hidden="true"
                 fill
                 priority
                 sizes="(max-width: 640px) 400px, (max-width: 1024px) 540px, 600px"
-                className={`pointer-events-none select-none object-contain object-bottom transition-opacity duration-200 ease-out ${
-                  activeReaction?.id === style.id ? "opacity-100" : "opacity-0"
-                }`}
+                className="pointer-events-none select-none object-contain object-bottom"
                 draggable={false}
               />
-            ))}
+            </motion.div>
 
-            {/* Pointer-tracking glasses reflections (only on reference-aligned frames) */}
-            {showRefGlassesGlint && (
-              <motion.div
+            {/* Hover-only smile frame (soft welcoming dissolve) */}
+            <motion.div
+              initial={false}
+              animate={
+                reduceMotion
+                  ? { opacity: showHoverSmile ? 1 : 0 }
+                  : {
+                      opacity: showHoverSmile ? 1 : 0,
+                      scale: showHoverSmile ? 1 : 0.99,
+                      y: showHoverSmile ? 0 : 4,
+                    }
+              }
+              transition={{
+                duration: reduceMotion ? 0.1 : showHoverSmile ? 0.36 : 0.32,
+                ease: POSE_EASE,
+              }}
+              className={`pointer-events-none absolute inset-0 will-change-[opacity,transform] ${
+                showHoverSmile ? "z-[15]" : "z-[5]"
+              }`}
+              style={{ transformOrigin: "50% 90%" }}
+            >
+              <Image
+                src={profile.heroCutoutSmile}
+                alt=""
                 aria-hidden="true"
-                style={reduceMotion ? undefined : { x: glintShiftX, y: glintShiftY }}
-                className="pointer-events-none absolute inset-0"
-              >
-                <div
-                  className={`animate-glasses-glint pointer-events-none absolute left-[46.6%] top-[22.2%] h-[6.2%] w-[11.6%] rounded-[38%] bg-[radial-gradient(ellipse_at_38%_34%,rgba(239,246,255,0.78)_0%,rgba(147,197,253,0.3)_44%,transparent_76%)] mix-blend-screen transition-opacity duration-200 ${
-                    isReacting ? "opacity-85" : "opacity-70"
+                fill
+                priority
+                sizes="(max-width: 640px) 400px, (max-width: 1024px) 540px, 600px"
+                className="pointer-events-none select-none object-contain object-bottom"
+                draggable={false}
+              />
+            </motion.div>
+
+            {/* Preloaded click reaction frames (layered silky cross-dissolve with gentle settle) */}
+            {CLICK_REACTIONS.map((style) => {
+              const isCurrent = activeReaction?.id === style.id
+              return (
+                <motion.div
+                  key={style.id}
+                  initial={false}
+                  animate={
+                    reduceMotion
+                      ? { opacity: isCurrent ? 1 : 0 }
+                      : {
+                          opacity: isCurrent ? 1 : 0,
+                          scale: isCurrent ? 1 : 0.985,
+                          y: isCurrent ? 0 : 6,
+                        }
+                  }
+                  transition={{
+                    opacity: {
+                      duration: reduceMotion ? 0.1 : isCurrent ? 0.42 : 0.36,
+                      ease: POSE_EASE,
+                    },
+                    scale: {
+                      duration: isCurrent ? 0.52 : 0.38,
+                      ease: POSE_EASE,
+                    },
+                    y: {
+                      duration: isCurrent ? 0.52 : 0.38,
+                      ease: POSE_EASE,
+                    },
+                  }}
+                  className={`pointer-events-none absolute inset-0 will-change-[opacity,transform] ${
+                    isCurrent ? "z-20" : "z-[6]"
                   }`}
-                />
-                <div
-                  style={{ animationDelay: "0.14s" }}
-                  className={`animate-glasses-glint pointer-events-none absolute left-[60.2%] top-[23.6%] h-[5.9%] w-[9.6%] rounded-[38%] bg-[radial-gradient(ellipse_at_36%_34%,rgba(239,246,255,0.74)_0%,rgba(147,197,253,0.28)_44%,transparent_76%)] mix-blend-screen transition-opacity duration-200 ${
-                    isReacting ? "opacity-85" : "opacity-70"
-                  }`}
-                />
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="animate-lens-sparkle pointer-events-none absolute left-[48.2%] top-[23.0%] h-[4%] w-[4.8%] text-[#F0F9FF] drop-shadow-[0_0_5px_rgba(186,230,253,0.85)]"
+                  style={{ transformOrigin: "50% 90%" }}
                 >
-                  <path
-                    d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"
-                    fill="currentColor"
+                  <Image
+                    src={style.src}
+                    alt=""
+                    aria-hidden="true"
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 400px, (max-width: 1024px) 540px, 600px"
+                    className="pointer-events-none select-none object-contain object-bottom"
+                    draggable={false}
                   />
-                </svg>
-              </motion.div>
-            )}
+                </motion.div>
+              )
+            })}
+
+            {/* Pointer-tracking glasses reflections (smoothly faded instead of hard mount/unmount) */}
+            <motion.div
+              aria-hidden="true"
+              initial={false}
+              animate={{ opacity: showRefGlassesGlint ? 1 : 0 }}
+              transition={{ duration: 0.35, ease: POSE_EASE }}
+              style={reduceMotion ? undefined : { x: glintShiftX, y: glintShiftY }}
+              className="pointer-events-none absolute inset-0 z-[22] will-change-[opacity,transform]"
+            >
+              <div
+                className={`animate-glasses-glint pointer-events-none absolute left-[46.6%] top-[22.2%] h-[6.2%] w-[11.6%] rounded-[38%] bg-[radial-gradient(ellipse_at_38%_34%,rgba(239,246,255,0.78)_0%,rgba(147,197,253,0.3)_44%,transparent_76%)] mix-blend-screen transition-opacity duration-300 ${
+                  isReacting ? "opacity-85" : "opacity-70"
+                }`}
+              />
+              <div
+                style={{ animationDelay: "0.14s" }}
+                className={`animate-glasses-glint pointer-events-none absolute left-[60.2%] top-[23.6%] h-[5.9%] w-[9.6%] rounded-[38%] bg-[radial-gradient(ellipse_at_36%_34%,rgba(239,246,255,0.74)_0%,rgba(147,197,253,0.28)_44%,transparent_76%)] mix-blend-screen transition-opacity duration-300 ${
+                  isReacting ? "opacity-85" : "opacity-70"
+                }`}
+              />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="animate-lens-sparkle pointer-events-none absolute left-[48.2%] top-[23.0%] h-[4%] w-[4.8%] text-[#F0F9FF] drop-shadow-[0_0_5px_rgba(186,230,253,0.85)]"
+              >
+                <path
+                  d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </motion.div>
 
             {/* Subtle diagonal lens glint strictly on the glasses-adjust pose */}
             <AnimatePresence mode="wait">
@@ -463,7 +542,7 @@ export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
               }}
               onClick={triggerReactionCycle}
               aria-label={`Sapa karakter ${profile.shortName}, klik untuk ganti ekspresi dan kalimat`}
-              className="pointer-events-auto absolute bottom-[6%] left-[12%] right-[12%] top-[4%] cursor-pointer rounded-t-[48%] bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#93C5FD]"
+              className="pointer-events-auto absolute bottom-[6%] left-[12%] right-[12%] top-[4%] z-30 cursor-pointer rounded-t-[48%] bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#93C5FD]"
             />
           </div>
         </motion.div>
@@ -478,17 +557,26 @@ export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
             key={`bubble-${reactionTick}`}
             aria-hidden="true"
             initial={
-              reduceMotion ? { opacity: 0 } : { opacity: 0, y: 5, scale: 0.97 }
+              reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.94 }
             }
             animate={
               reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }
             }
             exit={
               reduceMotion
-                ? { opacity: 0, transition: { duration: 0.08 } }
-                : { opacity: 0, scale: 0.98, transition: { duration: 0.08 } }
+                ? { opacity: 0, transition: { duration: 0.12 } }
+                : {
+                    opacity: 0,
+                    y: -6,
+                    scale: 0.96,
+                    transition: { duration: 0.18, ease: POSE_EASE },
+                  }
             }
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={
+              reduceMotion
+                ? { duration: 0.16 }
+                : { type: "spring", stiffness: 240, damping: 24, mass: 0.75 }
+            }
             className={`pointer-events-none absolute bottom-[calc(100%+16px)] left-1/2 z-40 w-[min(calc(100vw-2.5rem),256px)] -translate-x-1/2 rounded-2xl border px-4 py-2.5 text-center shadow-[0_10px_28px_rgba(2,6,23,0.32)] lg:bottom-auto lg:left-[calc(78%+30px)] lg:top-[18%] lg:w-max lg:max-w-[248px] lg:translate-x-0 lg:text-left ${
               isLight
                 ? "border-[#0F172A]/15 bg-[#0F172A] text-[#F8FAFC]"
@@ -513,17 +601,26 @@ export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
               key="bubble-hover"
               aria-hidden="true"
               initial={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.97 }
+                reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.95 }
               }
               animate={
                 reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }
               }
               exit={
                 reduceMotion
-                  ? { opacity: 0, transition: { duration: 0.08 } }
-                  : { opacity: 0, scale: 0.98, transition: { duration: 0.08 } }
+                  ? { opacity: 0, transition: { duration: 0.12 } }
+                  : {
+                      opacity: 0,
+                      y: -4,
+                      scale: 0.96,
+                      transition: { duration: 0.16, ease: POSE_EASE },
+                    }
               }
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              transition={
+                reduceMotion
+                  ? { duration: 0.16 }
+                  : { type: "spring", stiffness: 240, damping: 24, mass: 0.75 }
+              }
               className={`pointer-events-none absolute bottom-[calc(100%+16px)] left-1/2 z-40 w-max -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium shadow-[0_8px_22px_rgba(2,6,23,0.3)] lg:bottom-auto lg:left-[calc(78%+30px)] lg:top-[20%] lg:translate-x-0 ${
                 isLight
                   ? "border-[#0F172A]/15 bg-[#0F172A] text-[#F8FAFC]"

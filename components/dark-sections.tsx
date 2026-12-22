@@ -1058,7 +1058,7 @@ export function AboutSection({ isLight = false }: { isLight?: boolean }) {
 
             {/* AIR MAIL postcard-inspired bio card */}
             <div
-              className={`relative mt-7 overflow-hidden rounded-2xl border ${
+              className={`glass-sheen relative mt-7 overflow-hidden rounded-2xl border ${
                 isLight
                   ? "glass-day border-[#071127]/12"
                   : "glass-night border-[#9AB3FF]/25"
@@ -1213,7 +1213,7 @@ export function AboutSection({ isLight = false }: { isLight?: boolean }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55 }}
-          className={`mt-14 grid gap-6 rounded-2xl p-6 sm:grid-cols-3 sm:p-8 ${
+          className={`glass-sheen mt-14 grid gap-6 overflow-hidden rounded-2xl p-6 sm:grid-cols-3 sm:p-8 ${
             isLight ? "glass-day" : "glass-night"
           }`}
         >
@@ -1375,7 +1375,7 @@ function IlluminatedTimelineItem({
                 filter: blurValue,
               }
         }
-        className={`group relative overflow-hidden rounded-2xl p-6 transition-colors will-change-[transform,opacity,filter] ${
+        className={`glass-sheen group relative overflow-hidden rounded-2xl p-6 transition-colors will-change-[transform,opacity,filter] ${
           isLight
             ? "glass-day hover:border-[#2563EB]/45"
             : "glass-night hover:border-[#3B82F6]/45"
@@ -2078,9 +2078,9 @@ export function SkillsAndJourneySection({
 
         {/* Interactive Filterable Tech Stack Panel + smooth marquee */}
         <div
-          className={`mt-10 rounded-2xl border p-5 sm:p-6 ${
+          className={`glass-sheen mt-10 overflow-hidden rounded-2xl border p-5 sm:p-6 ${
             isLight
-              ? "shadow-day-card border-[#071127]/11 bg-[#FFFDF9]/95"
+              ? "glass-sheen-light shadow-day-card border-[#071127]/11 bg-[#FFFDF9]/95"
               : "border-[#9AB3FF]/16 bg-[#080F22]/85"
           }`}
         >
