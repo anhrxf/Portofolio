@@ -28,7 +28,13 @@ import {
   type ThemeMode,
 } from "@/components/portfolio-nav"
 import { BackToTopButton, CommandPalette } from "@/components/interactive-ui"
-import type { Project, ProjectCategory } from "@/lib/data"
+import {
+  journeyMilestones,
+  projects,
+  softwareTools,
+  type Project,
+  type ProjectCategory,
+} from "@/lib/data"
 
 const THEME_ORDER: ThemeMode[] = [
   "night-to-day",
@@ -36,6 +42,9 @@ const THEME_ORDER: ThemeMode[] = [
   "full-dark",
   "full-light",
 ]
+
+const JOURNEY_SUB = `${journeyMilestones.length} Chapter · ${softwareTools.length} Tools`
+const PROJECTS_SUB = `${projects.length} Karya Terkurasi`
 
 const SECTION_META: Record<
   string,
@@ -46,12 +55,12 @@ const SECTION_META: Record<
   keahlian: {
     code: "02",
     label: "Perjalanan & Keahlian",
-    sub: "6 Chapter · 41 Tools",
+    sub: JOURNEY_SUB,
   },
   proyek: {
     code: "03",
     label: "Selected Projects",
-    sub: "11 Karya Terkurasi",
+    sub: PROJECTS_SUB,
   },
   kontak: { code: "04", label: "Contact", sub: "Kolaborasi & Buku Tamu" },
 }
@@ -255,13 +264,16 @@ export default function Page() {
               tone={isTopLight ? "light" : "dark"}
             />
             <SectionRevealStage>
-              <AboutSection isLight={isTopLight} />
+              <AboutSection
+                isLight={isTopLight}
+                onJumpSection={handleJumpSection}
+              />
             </SectionRevealStage>
             <ChapterDivider
               from="01"
               to="02"
               label="Perjalanan & Keahlian"
-              sub="6 Chapter · 41 Tools"
+              sub={JOURNEY_SUB}
               tone={isTopLight ? "light" : "dark"}
             />
             <SectionRevealStage>

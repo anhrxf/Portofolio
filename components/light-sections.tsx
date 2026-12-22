@@ -877,7 +877,7 @@ export function ProjectsSection({
                                   fullDarkMode ? "text-[#64748B]" : "text-[#64748B]"
                                 }`}
                               >
-                                0{idx + 1} · Proyek
+                                {String(idx + 1).padStart(2, "0")} · Proyek
                               </span>
                             )
                           )}

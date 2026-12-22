@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
+import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion"
 import { Menu, X, Moon, MoonStar, Sun, Sunrise, Thermometer, Search } from "lucide-react"
 
 export type ThemeMode = "night-to-day" | "day-to-night" | "full-dark" | "full-light"
@@ -66,6 +66,212 @@ function PeekingMascot({ isLight }: { isLight: boolean }) {
   )
 }
 
+function MascotEyeTrackerOrb({
+  isLight,
+  interactive,
+  onExpand,
+}: {
+  isLight: boolean
+  interactive: boolean
+  onExpand: (fromHover?: boolean) => void
+}) {
+  const orbRef = useRef<HTMLButtonElement>(null)
+  const reduceMotion = useReducedMotion()
+  const [blinking, setBlinking] = useState(false)
+
+  const eyeX = useMotionValue(0)
+  const eyeY = useMotionValue(0)
+  const smoothEyeX = useSpring(eyeX, { stiffness: 260, damping: 24, mass: 0.4 })
+  const smoothEyeY = useSpring(eyeY, { stiffness: 260, damping: 24, mass: 0.4 })
+
+  // Subtle 2.5D parallax so cheeks & smile shift slightly with the gaze
+  const faceX = useTransform(smoothEyeX, (v) => v * 0.35)
+  const faceY = useTransform(smoothEyeY, (v) => v * 0.35)
+
+  useEffect(() => {
+    if (reduceMotion) return
+    let rafId = 0
+    let lastX = 0
+    let lastY = 0
+
+    const updateGaze = () => {
+      rafId = 0
+      const el = orbRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const cx = rect.left + rect.width * 0.5
+      const cy = rect.top + rect.height * 0.5
+      const dx = lastX - cx
+      const dy = lastY - cy
+      const dist = Math.hypot(dx, dy)
+      // Smooth normalized clamping so eyes track naturally close or far
+      const strength = Math.min(1, dist / 180)
+      const angle = Math.atan2(dy, dx)
+      eyeX.set(Math.cos(angle) * strength * 2.4)
+      eyeY.set(Math.sin(angle) * strength * 1.9)
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      lastX = e.clientX
+      lastY = e.clientY
+      if (rafId === 0) rafId = window.requestAnimationFrame(updateGaze)
+    }
+
+    const onLeave = () => {
+      eyeX.set(0)
+      eyeY.set(0)
+    }
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true })
+    document.addEventListener("mouseleave", onLeave)
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId)
+      window.removeEventListener("pointermove", onPointerMove)
+      document.removeEventListener("mouseleave", onLeave)
+    }
+  }, [eyeX, eyeY, reduceMotion])
+
+  // Gentle periodic blink while idling as the mini mascot
+  useEffect(() => {
+    if (reduceMotion) return
+    let active = true
+    let tid = 0
+
+    const schedule = (delay: number) => {
+      tid = window.setTimeout(() => {
+        if (!active) return
+        setBlinking(true)
+        tid = window.setTimeout(() => {
+          if (!active) return
+          setBlinking(false)
+          schedule(2800 + Math.random() * 2600)
+        }, 125)
+      }, delay)
+    }
+
+    schedule(1800)
+    return () => {
+      active = false
+      window.clearTimeout(tid)
+    }
+  }, [reduceMotion])
+
+  return (
+    <motion.button
+      ref={orbRef}
+      type="button"
+      onClick={() => onExpand(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") onExpand(true)
+      }}
+      onFocus={() => onExpand(false)}
+      aria-label="Buka kembali navigasi utama"
+      title="Arahkan kursor atau klik untuk membuka navigasi"
+      initial={{ opacity: 0, scale: 0.45, y: -6 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.45, y: -4, transition: { duration: 0.16 } }}
+      transition={{ type: "spring", stiffness: 300, damping: 22, mass: 0.7 }}
+      className={`group relative grid size-12 cursor-pointer place-items-center rounded-full border backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+        interactive ? "pointer-events-auto" : "pointer-events-none"
+      } ${
+        isLight
+          ? "border-[#071127]/14 bg-[#FFFDF9]/92 shadow-[0_12px_28px_-4px_rgba(7,17,39,0.34),0_6px_14px_-2px_rgba(7,17,39,0.2),inset_0_1px_0_rgba(255,255,255,0.92)]"
+          : "border-white/24 bg-[#0A1128]/86 shadow-[0_0_22px_rgba(226,232,240,0.26),0_6px_22px_rgba(147,197,253,0.18),inset_0_1px_0_rgba(255,255,255,0.22)]"
+      }`}
+    >
+      {/* Cute mascot whose eyes follow the user's cursor */}
+      <span className="animate-mascot-bob pointer-events-none flex items-center justify-center">
+        <svg
+          width="32"
+          height="26"
+          viewBox="0 0 32 26"
+          fill="none"
+          aria-hidden="true"
+          className={`overflow-visible ${
+            isLight
+              ? "drop-shadow-[0_3px_8px_rgba(7,17,39,0.42)]"
+              : "drop-shadow-[0_0_8px_rgba(226,232,240,0.34)]"
+          }`}
+        >
+          {/* Character silhouette — matches PeekingMascot polarity (#0B1630 on light zones, #FFFFFF on dark zones) */}
+          <path
+            d="M4 23C4 12.2 8.2 3.5 16 3.5C23.8 3.5 28 12.2 28 23C28 24.4 26.8 25 25.5 24.4C24.2 23.8 23.2 23.8 21.8 24.4C20.5 25 19.3 25 18 24.4C16.7 23.8 15.3 23.8 14 24.4C12.7 25 11.5 25 10.2 24.4C8.8 23.8 7.8 23.8 6.5 24.4C5.2 25 4 24.4 4 23Z"
+            fill={isLight ? "#0B1630" : "#FFFFFF"}
+            stroke={isLight ? "rgba(255,255,255,0.22)" : "rgba(191,219,254,0.4)"}
+            strokeWidth="1.2"
+          />
+          {/* Subtle blush cheeks tracking gaze slightly */}
+          <motion.g style={reduceMotion ? undefined : { x: faceX, y: faceY }}>
+            <circle
+              cx="8.6"
+              cy="17.2"
+              r="1.8"
+              fill={isLight ? "#3B82F6" : "#60A5FA"}
+              fillOpacity={isLight ? "0.65" : "0.48"}
+            />
+            <circle
+              cx="23.4"
+              cy="17.2"
+              r="1.8"
+              fill={isLight ? "#3B82F6" : "#60A5FA"}
+              fillOpacity={isLight ? "0.65" : "0.48"}
+            />
+            {/* Tiny gentle smile */}
+            <path
+              d="M14 18.2C14.8 19.1 17.2 19.1 18 18.2"
+              stroke={isLight ? "#FFFFFF" : "#0B1630"}
+              strokeWidth="1.35"
+              strokeLinecap="round"
+            />
+          </motion.g>
+          {/* Eye sockets + live cursor-tracking pupils */}
+          <motion.g
+            style={{
+              transformOrigin: "16px 14px",
+              ...(reduceMotion ? {} : { x: smoothEyeX, y: smoothEyeY }),
+            }}
+            animate={{ scaleY: blinking ? 0.14 : 1 }}
+            transition={{ duration: 0.08 }}
+          >
+            <ellipse
+              cx="11.8"
+              cy="14"
+              rx="2.0"
+              ry="2.25"
+              fill={isLight ? "#FFFFFF" : "#0B1630"}
+            />
+            <ellipse
+              cx="20.2"
+              cy="14"
+              rx="2.0"
+              ry="2.25"
+              fill={isLight ? "#FFFFFF" : "#0B1630"}
+            />
+            {/* Tiny lively eye catchlights */}
+            <circle
+              cx="11.1"
+              cy="13.1"
+              r="0.65"
+              fill={isLight ? "#0B1630" : "#FFFFFF"}
+              fillOpacity={isLight ? "0.45" : "1"}
+            />
+            <circle
+              cx="19.5"
+              cy="13.1"
+              r="0.65"
+              fill={isLight ? "#0B1630" : "#FFFFFF"}
+              fillOpacity={isLight ? "0.45" : "1"}
+            />
+          </motion.g>
+        </svg>
+      </span>
+    </motion.button>
+  )
+}
+
+const IDLE_COLLAPSE_MS = 900
+const LEAVE_RECOLLAPSE_MS = 140
+
 export function PortfolioNav({
   activeSection,
   isLightZone,
@@ -83,6 +289,14 @@ export function PortfolioNav({
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [interactive, setInteractive] = useState(false)
+  const [isIdleCompact, setIsIdleCompact] = useState(false)
+  const [isNavHovered, setIsNavHovered] = useState(false)
+  const [isFocusWithin, setIsFocusWithin] = useState(false)
+  const idleTimerRef = useRef<number | null>(null)
+  const leaveTimerRef = useRef<number | null>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const wasCollapsedBeforeHoverRef = useRef(false)
+  const reduceMotion = useReducedMotion()
   const { scrollY, scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 160,
@@ -151,15 +365,94 @@ export function PortfolioNav({
     setInteractive((prev) => (prev === next ? prev : next))
   })
 
-  const isMenuOpen = interactive && menuOpen
+  const isMenuOpen = interactive && menuOpen && !isIdleCompact
+  const showCompactMascot = interactive && isIdleCompact && !reduceMotion && !isMenuOpen && !isFocusWithin && !isNavHovered
 
+  // Track cursor coordinates lightly so leaving the expanded nav right after
+  // hovering the mascot orb always re-collapses cleanly (even across AnimatePresence swap).
   useEffect(() => {
-    const onScroll = () => {
-      setMenuOpen((open) => (open ? false : open))
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return
+      if (!wasCollapsedBeforeHoverRef.current || isIdleCompact) return
+      const rect = navRef.current?.getBoundingClientRect()
+      if (!rect) return
+      const inside =
+        e.clientX >= rect.left - 8 &&
+        e.clientX <= rect.right + 8 &&
+        e.clientY >= rect.top - 10 &&
+        e.clientY <= rect.bottom + 10
+      setIsNavHovered((prev) => (prev === inside ? prev : inside))
     }
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true })
+    return () => window.removeEventListener("pointermove", onPointerMove)
+  }, [isIdleCompact])
+
+  // Idle scroll collapse: shrink into the eye-tracking white mascot quickly (~0.9s)
+  // after scrolling stops. Hovering the orb expands the bar temporarily, and leaving
+  // the bar snaps it straight back to the orb without resetting the scroll timer.
+  useEffect(() => {
+    const clearIdle = () => {
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current)
+        idleTimerRef.current = null
+      }
+    }
+    const clearLeave = () => {
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current)
+        leaveTimerRef.current = null
+      }
+    }
+
+    if (reduceMotion || !interactive) {
+      clearIdle()
+      clearLeave()
+      return
+    }
+
+    const startIdleTimer = () => {
+      clearIdle()
+      idleTimerRef.current = window.setTimeout(() => {
+        setIsIdleCompact(true)
+        idleTimerRef.current = null
+      }, IDLE_COLLAPSE_MS)
+    }
+
+    if (isNavHovered || isFocusWithin || menuOpen) {
+      clearIdle()
+      clearLeave()
+    } else if (wasCollapsedBeforeHoverRef.current && !isIdleCompact) {
+      // Returned from hovering the mascot orb in the same scroll position:
+      // re-collapse straight back to the orb instead of restarting the scroll-idle wait.
+      clearIdle()
+      clearLeave()
+      leaveTimerRef.current = window.setTimeout(() => {
+        wasCollapsedBeforeHoverRef.current = false
+        setIsIdleCompact(true)
+        leaveTimerRef.current = null
+      }, LEAVE_RECOLLAPSE_MS)
+    } else if (!isIdleCompact) {
+      startIdleTimer()
+    }
+
+    const onScroll = () => {
+      clearLeave()
+      wasCollapsedBeforeHoverRef.current = false
+      setIsIdleCompact(false)
+      setMenuOpen((open) => (open ? false : open))
+      if (!isNavHovered && !isFocusWithin) {
+        startIdleTimer()
+      }
+    }
+
     window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+    return () => {
+      clearIdle()
+      clearLeave()
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [interactive, isIdleCompact, isNavHovered, isFocusWithin, menuOpen, reduceMotion])
 
   useEffect(() => {
     if (!isMenuOpen) return
@@ -169,6 +462,16 @@ export function PortfolioNav({
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [isMenuOpen])
+
+  const handleExpandNav = (fromHover = false) => {
+    if (fromHover) {
+      wasCollapsedBeforeHoverRef.current = true
+      setIsNavHovered(true)
+    } else {
+      wasCollapsedBeforeHoverRef.current = false
+    }
+    setIsIdleCompact(false)
+  }
 
   return (
     <>
@@ -184,16 +487,22 @@ export function PortfolioNav({
         />
       </motion.div>
 
-      {/* Soft translucent top edge mist fading in slowly alongside the navbar */}
+      {/* Soft translucent top edge mist fading in slowly alongside the navbar (softens when idle-compact) */}
       <motion.div
         aria-hidden="true"
         style={{ opacity: mistOpacity }}
-        className={`pointer-events-none fixed inset-x-0 top-0 z-30 h-20 transition-colors duration-500 will-change-[opacity] ${
-          isLightZone
-            ? "bg-gradient-to-b from-[#FAF7F2]/65 via-[#FAF7F2]/28 to-transparent"
-            : "bg-gradient-to-b from-[#050510]/55 via-[#050510]/22 to-transparent"
-        }`}
-      />
+        className="pointer-events-none fixed inset-x-0 top-0 z-30 h-20 will-change-[opacity]"
+      >
+        <div
+          className={`h-full w-full transition-all duration-500 ${
+            showCompactMascot ? "opacity-0" : "opacity-100"
+          } ${
+            isLightZone
+              ? "bg-gradient-to-b from-[#FAF7F2]/65 via-[#FAF7F2]/28 to-transparent"
+              : "bg-gradient-to-b from-[#050510]/55 via-[#050510]/22 to-transparent"
+          }`}
+        />
+      </motion.div>
 
       {/* Backdrop dim scrim when mobile menu is open — tap anywhere outside to close */}
       <AnimatePresence>
@@ -210,23 +519,68 @@ export function PortfolioNav({
         )}
       </AnimatePresence>
 
-      {/* Adaptive frosted-glass floating pill navbar — continuous slow scroll-linked glide */}
+      {/* Adaptive frosted-glass floating pill navbar — morphs smoothly into the eye-tracking white mascot when idle */}
       <motion.header
         style={{ opacity: headerOpacity, y: headerY, scale: headerScale }}
         aria-hidden={!interactive}
         inert={!interactive ? true : undefined}
-        className={`fixed inset-x-0 top-[max(0.65rem,env(safe-area-inset-top))] z-40 flex flex-col items-center px-3.5 will-change-transform sm:top-4 sm:px-4 ${
-          interactive ? "pointer-events-auto" : "pointer-events-none"
-        }`}
+        onFocusCapture={() => {
+          setIsFocusWithin(true)
+          setIsIdleCompact(false)
+        }}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setIsFocusWithin(false)
+          }
+        }}
+        className="pointer-events-none fixed inset-x-0 top-[max(0.65rem,env(safe-area-inset-top))] z-40 flex flex-col items-center px-3.5 will-change-transform sm:top-4 sm:px-4"
       >
-        <nav
-          aria-label="Navigasi utama"
-          className={`relative flex w-full max-w-[840px] items-center justify-between gap-2 rounded-full px-3 py-2 backdrop-blur-md transition-colors duration-300 ${
-            isLightZone
-              ? "border border-[#071127]/10 bg-[#FFFDF9]/84 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.10),inset_0_1px_0_rgba(255,253,249,0.92)]"
-              : "border border-white/16 bg-[#0A1128]/78 text-[#F4F7FF] shadow-[0_10px_30px_rgba(2,6,23,0.42),inset_0_1px_0_rgba(255,255,255,0.12)]"
-          }`}
-        >
+        <AnimatePresence mode="wait" initial={false}>
+          {showCompactMascot ? (
+            <MascotEyeTrackerOrb
+              key="mascot-orb"
+              isLight={isLightZone}
+              interactive={interactive}
+              onExpand={handleExpandNav}
+            />
+          ) : (
+            <motion.nav
+              key="full-nav"
+              ref={navRef}
+              aria-label="Navigasi utama"
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") {
+                  if (leaveTimerRef.current !== null) {
+                    window.clearTimeout(leaveTimerRef.current)
+                    leaveTimerRef.current = null
+                  }
+                  setIsNavHovered(true)
+                  setIsIdleCompact(false)
+                }
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") {
+                  setIsNavHovered(false)
+                }
+              }}
+              initial={{ opacity: 0, scaleX: 0.28, scaleY: 0.82 }}
+              animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
+              exit={{
+                opacity: 0,
+                scaleX: 0.22,
+                scaleY: 0.78,
+                transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
+              }}
+              transition={{ type: "spring", stiffness: 280, damping: 26, mass: 0.75 }}
+              style={{ transformOrigin: "50% 50%" }}
+              className={`relative flex w-full max-w-[840px] items-center justify-between gap-2 rounded-full px-3 py-2 backdrop-blur-md transition-colors duration-300 ${
+                interactive ? "pointer-events-auto" : "pointer-events-none"
+              } ${
+                isLightZone
+                  ? "border border-[#071127]/10 bg-[#FFFDF9]/84 text-[#071127] shadow-[0_10px_28px_rgba(7,17,39,0.10),inset_0_1px_0_rgba(255,253,249,0.92)]"
+                  : "border border-white/16 bg-[#0A1128]/78 text-[#F4F7FF] shadow-[0_10px_30px_rgba(2,6,23,0.42),inset_0_1px_0_rgba(255,255,255,0.12)]"
+              }`}
+            >
           {/* Brand mark */}
           <a
             href="#beranda"
@@ -349,7 +703,9 @@ export function PortfolioNav({
               {isMenuOpen ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
             </button>
           </div>
-        </nav>
+            </motion.nav>
+          )}
+        </AnimatePresence>
 
         {/* Mobile dropdown rendered cleanly as sibling of nav pill */}
         <AnimatePresence>
@@ -361,6 +717,8 @@ export function PortfolioNav({
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.18 }}
               className={`mt-1.5 w-full max-w-[840px] overflow-hidden rounded-2xl p-2 shadow-2xl backdrop-blur-md md:hidden ${
+                interactive ? "pointer-events-auto" : "pointer-events-none"
+              } ${
                 isLightZone
                   ? "border border-[#071127]/10 bg-[#FFFDF9]/92 text-[#071127]"
                   : "border border-white/16 bg-[#0A1128]/90 text-[#F4F7FF]"

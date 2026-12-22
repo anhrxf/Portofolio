@@ -1001,11 +1001,48 @@ function Portrait3DCard({
           </button>
         </motion.div>
       </div>
+
+      {/* Mobile-visible discipline pills so desktop & mobile display identical tags */}
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:hidden">
+        <span
+          className={`inline-flex rounded-full border px-3 py-1 font-mono text-[10px] font-bold ${
+            isLight
+              ? "shadow-day-card-sm border-[#0284C7]/30 bg-[#FFFDF9]/95 text-[#0369A1]"
+              : "border-[#38BDF8]/45 bg-[#081228]/95 text-[#7DD3FC]"
+          }`}
+        >
+          UI Design
+        </span>
+        <span
+          className={`inline-flex rounded-full border px-3 py-1 font-mono text-[10px] font-bold ${
+            isLight
+              ? "shadow-day-card-sm border-[#4F46E5]/30 bg-[#FFFDF9]/95 text-[#4338CA]"
+              : "border-[#818CF8]/45 bg-[#081228]/95 text-[#C7D2FE]"
+          }`}
+        >
+          Next.js
+        </span>
+        <span
+          className={`inline-flex rounded-full border px-3 py-1 font-mono text-[10px] font-bold ${
+            isLight
+              ? "shadow-day-card-sm border-[#0891B2]/30 bg-[#FFFDF9]/95 text-[#0E7490]"
+              : "border-[#22D3EE]/45 bg-[#081228]/95 text-[#67E8F9]"
+          }`}
+        >
+          QA Testing
+        </span>
+      </div>
     </motion.div>
   )
 }
 
-export function AboutSection({ isLight = false }: { isLight?: boolean }) {
+export function AboutSection({
+  isLight = false,
+  onJumpSection,
+}: {
+  isLight?: boolean
+  onJumpSection?: (id: string) => void
+}) {
   const [flipped, setFlipped] = useState(false)
 
   return (
@@ -1122,6 +1159,12 @@ export function AboutSection({ isLight = false }: { isLight?: boolean }) {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#proyek"
+                onClick={(e) => {
+                  if (onJumpSection) {
+                    e.preventDefault()
+                    onJumpSection("proyek")
+                  }
+                }}
                 className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                   isLight
                     ? "bg-[#071127] text-white shadow-[0_8px_22px_rgba(7,17,39,0.2)]"
@@ -1348,21 +1391,25 @@ function IlluminatedTimelineItem({
 
   return (
     <div className="relative md:grid md:grid-cols-2 md:items-start md:gap-10">
-      {/* Timeline node: DARK/unlit before beam touches it, bright glowing core + halo once touched */}
-      <motion.span
+      {/* Timeline node: outer span locks exact center on line (11px mobile / 50% desktop); inner span scales freely */}
+      <span
         aria-hidden="true"
-        style={reduceMotion ? undefined : { scale: dotScale }}
-        className={`absolute -left-[22px] top-7 z-10 size-3.5 rounded-full border-2 will-change-transform md:left-1/2 md:-translate-x-1/2 ${
-          isLight
-            ? "border-[#94A3B8] bg-[#E2E8F0]"
-            : "border-white/20 bg-[#0A1020]"
-        }`}
+        className="pointer-events-none absolute -left-[17px] top-7 z-10 -translate-x-1/2 md:left-1/2"
       >
         <motion.span
-          style={reduceMotion ? { opacity: 1 } : { opacity: dotLitOpacity }}
-          className="absolute -inset-[2px] rounded-full bg-[#3B82F6] shadow-[0_0_10px_#3B82F6,0_0_22px_rgba(59,130,246,0.95),0_0_34px_rgba(96,165,250,0.65)] ring-2 ring-[#DBEAFE]"
-        />
-      </motion.span>
+          style={reduceMotion ? undefined : { scale: dotScale }}
+          className={`relative block size-3.5 origin-center rounded-full border-2 will-change-transform ${
+            isLight
+              ? "border-[#94A3B8] bg-[#E2E8F0]"
+              : "border-white/20 bg-[#0A1020]"
+          }`}
+        >
+          <motion.span
+            style={reduceMotion ? { opacity: 1 } : { opacity: dotLitOpacity }}
+            className="absolute -inset-[2px] rounded-full bg-[#3B82F6] shadow-[0_0_10px_#3B82F6,0_0_22px_rgba(59,130,246,0.95),0_0_34px_rgba(96,165,250,0.65)] ring-2 ring-[#DBEAFE]"
+          />
+        </motion.span>
+      </span>
 
       <motion.article
         style={
@@ -1587,14 +1634,14 @@ function SkillFlowStepDot({
         className="absolute -inset-[1px] rounded-full ring-2 ring-white/80"
       />
       {/* Dim label (before touch) */}
-      <span className="relative z-10">0{idx + 1}</span>
+      <span className="relative z-10">{String(idx + 1).padStart(2, "0")}</span>
       {/* Crisp illuminated label (after touch) */}
       <motion.span
         aria-hidden="true"
         style={reduceMotion ? { opacity: 1 } : { opacity: litOpacity }}
         className="absolute inset-0 z-20 inline-flex items-center justify-center font-bold text-[#050A18]"
       >
-        0{idx + 1}
+        {String(idx + 1).padStart(2, "0")}
       </motion.span>
     </motion.span>
   )
@@ -1726,7 +1773,7 @@ function IlluminatedSkillCard({
                 isLight ? "text-[#64748B]" : "text-[#94A3B8]"
               }`}
             >
-              0{idx + 1}
+              {String(idx + 1).padStart(2, "0")}
             </span>
           </div>
 
@@ -1884,14 +1931,14 @@ export function SkillsAndJourneySection({
         <div ref={timelineRef} className="relative mb-20 pl-7 md:pl-0">
           <div
             aria-hidden="true"
-            className={`absolute bottom-2 left-2.5 top-2 w-[2px] rounded-full md:left-1/2 md:-translate-x-1/2 ${
+            className={`absolute bottom-2 left-[11px] top-2 w-[2px] -translate-x-1/2 rounded-full md:left-1/2 ${
               isLight ? "bg-[#071127]/10" : "bg-white/10"
             }`}
           />
           <motion.div
             aria-hidden="true"
             style={{ scaleY: lineScale, transformOrigin: "top" }}
-            className="absolute bottom-2 left-2.5 top-2 w-[2px] rounded-full bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#06B6D4] md:left-1/2 md:-translate-x-1/2"
+            className="absolute bottom-2 left-[11px] top-2 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#06B6D4] md:left-1/2"
           />
 
           <div className="space-y-5 md:space-y-6">
