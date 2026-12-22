@@ -671,7 +671,8 @@ export function ProjectsSection({
                   fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
                 }`}
               >
-                0{safeIndex + 1} / 0{filtered.length}
+                {String(safeIndex + 1).padStart(2, "0")} /{" "}
+                {String(filtered.length).padStart(2, "0")}
               </span>
               <button
                 type="button"

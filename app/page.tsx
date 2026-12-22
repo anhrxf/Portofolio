@@ -189,7 +189,8 @@ export default function Page() {
       const el = document.getElementById(id)
       if (el) {
         const y = el.getBoundingClientRect().top + window.scrollY
-        window.scrollTo({ top: Math.max(0, y), behavior: "instant" })
+        const offset = id === "beranda" ? 0 : 64
+        window.scrollTo({ top: Math.max(0, y - offset), behavior: "instant" })
       }
       curtainJumpRef.current = null
     }, 310)
