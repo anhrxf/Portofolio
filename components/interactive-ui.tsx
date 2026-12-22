@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import {
   useEffect,
   useMemo,
@@ -8,7 +9,14 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react"
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion"
 import {
   ArrowUp,
   ArrowUpRight,
@@ -242,6 +250,7 @@ export function CommandPalette({
   onOpenProject: (project: Project) => void
   onJumpSection?: (id: string) => void
 }) {
+  const router = useRouter()
   const [query, setQuery] = useState("")
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -335,7 +344,7 @@ export function CommandPalette({
         icon: <Gamepad2 size={15} aria-hidden />,
         action: () => {
           onClose()
-          window.location.href = "/arcade"
+          router.push("/arcade")
         },
       },
     ]
@@ -436,7 +445,7 @@ export function CommandPalette({
 
     return [...navItems, ...projectItems, ...actionItems]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [themeMode, copiedId])
+  }, [themeMode, copiedId, router])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
