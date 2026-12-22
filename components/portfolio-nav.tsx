@@ -277,6 +277,7 @@ export function PortfolioNav({
   activeSection,
   isLightZone,
   themeMode,
+  hidden = false,
   onCycleTheme,
   onOpenCommand,
   onJumpSection,
@@ -284,6 +285,7 @@ export function PortfolioNav({
   activeSection: string
   isLightZone: boolean
   themeMode: ThemeMode
+  hidden?: boolean
   onCycleTheme: () => void
   onOpenCommand: () => void
   onJumpSection?: (id: string) => void
@@ -477,11 +479,13 @@ export function PortfolioNav({
 
   return (
     <>
-      {/* GPU-composited top viewport scroll progress bar — smoothly fades in with navbar */}
+      {/* GPU-composited top viewport scroll progress bar — hides cleanly when modal is open */}
       <motion.div
         aria-hidden="true"
         style={{ opacity: progressOpacity }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent will-change-[opacity]"
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent transition-opacity duration-200 will-change-[opacity] ${
+          hidden ? "!opacity-0" : ""
+        }`}
       >
         <motion.div
           className="h-full w-full origin-left bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#06B6D4] will-change-transform"
@@ -489,15 +493,15 @@ export function PortfolioNav({
         />
       </motion.div>
 
-      {/* Soft translucent top edge mist fading in slowly alongside the navbar (softens when idle-compact) */}
+      {/* Soft translucent top edge mist fading in slowly alongside the navbar (softens when idle-compact or modal open) */}
       <motion.div
         aria-hidden="true"
         style={{ opacity: mistOpacity }}
         className="pointer-events-none fixed inset-x-0 top-0 z-30 h-20 will-change-[opacity]"
       >
         <div
-          className={`h-full w-full transition-all duration-500 ${
-            showCompactMascot ? "opacity-0" : "opacity-100"
+          className={`h-full w-full transition-all duration-300 ${
+            showCompactMascot || hidden ? "opacity-0" : "opacity-100"
           } ${
             isLightZone
               ? "bg-gradient-to-b from-[#FAF7F2]/65 via-[#FAF7F2]/28 to-transparent"
@@ -524,8 +528,8 @@ export function PortfolioNav({
       {/* Adaptive frosted-glass floating pill navbar — morphs smoothly into the eye-tracking white mascot when idle */}
       <motion.header
         style={{ opacity: headerOpacity, y: headerY, scale: headerScale }}
-        aria-hidden={!interactive}
-        inert={!interactive ? true : undefined}
+        aria-hidden={!interactive || hidden}
+        inert={!interactive || hidden ? true : undefined}
         onFocusCapture={() => {
           setIsFocusWithin(true)
           setIsIdleCompact(false)
@@ -535,7 +539,9 @@ export function PortfolioNav({
             setIsFocusWithin(false)
           }
         }}
-        className="pointer-events-none fixed inset-x-0 top-[max(0.65rem,env(safe-area-inset-top))] z-40 flex flex-col items-center px-3.5 will-change-transform sm:top-4 sm:px-4"
+        className={`pointer-events-none fixed inset-x-0 top-[max(0.65rem,env(safe-area-inset-top))] z-40 flex flex-col items-center px-3.5 transition-opacity duration-200 will-change-transform sm:top-4 sm:px-4 ${
+          hidden ? "!opacity-0" : ""
+        }`}
       >
         <AnimatePresence mode="wait" initial={false}>
           {showCompactMascot ? (

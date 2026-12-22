@@ -11,15 +11,15 @@ import {
   ChevronRight,
   ExternalLink,
   Globe,
-  Layers,
   Sparkles,
 } from "lucide-react"
 import { FaGithub } from "react-icons/fa"
 import { profile, type Project } from "@/lib/data"
-import { useLanguage } from "@/lib/i18n"
+import { ProjectPreviewArt } from "@/components/light-sections"
+import { getLocalizedProject, useLanguage } from "@/lib/i18n"
 
 export function CaseStudyView({
-  project,
+  project: rawProject,
   index,
   total,
   prevProject,
@@ -32,6 +32,7 @@ export function CaseStudyView({
   nextProject: Project | null
 }) {
   const { lang, toggleLang, t } = useLanguage()
+  const project = getLocalizedProject(rawProject, lang)
   const [slideIdx, setSlideIdx] = useState(0)
 
   const shots = project.screenshots ?? []
@@ -176,26 +177,10 @@ export function CaseStudyView({
               </p>
             </div>
           ) : (
-            <div
-              className="relative flex aspect-[16/7] w-full flex-col items-center justify-center rounded-2xl border border-white/12 p-8 text-center"
-              style={{
-                background: `radial-gradient(ellipse 75% 65% at 50% 30%, ${project.accent}38, transparent 70%), linear-gradient(145deg, #071024 0%, #050814 100%)`,
-              }}
-            >
-              <Layers
-                size={34}
-                style={{ color: project.accent }}
-                aria-hidden
-              />
-              <p className="font-display mt-3 text-2xl font-bold text-white sm:text-3xl">
-                {project.shortTitle}
-              </p>
-              <p className="mt-1 font-mono text-xs text-[#93C5FD]">
-                {project.role}
-              </p>
-              <p className="mt-4 max-w-lg text-xs leading-relaxed text-[#94A3B8]">
-                {t.caseStudy.readyForRealShot}
-              </p>
+            <div className="overflow-hidden rounded-2xl border border-white/12 bg-[#050814]">
+              <div className="h-[240px] w-full sm:h-[300px] md:h-[340px]">
+                <ProjectPreviewArt project={project} />
+              </div>
             </div>
           )}
         </section>

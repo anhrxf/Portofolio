@@ -9,7 +9,6 @@ export type Profile = {
   github: string
   instagram: string
   photo: string
-  heroAvatar: string
   heroCutout: string
   heroCutoutBlink: string
   heroCutoutSmile: string
@@ -32,7 +31,6 @@ export const profile: Profile = {
   github: "https://github.com/anhrxf",
   instagram: "https://www.instagram.com/anhrxf_/",
   photo: "/foto-anhar.jpg",
-  heroAvatar: "/hero-avatar.jpg",
   heroCutout: "/hero-character-cutout.png",
   heroCutoutBlink: "/hero-character-blink.png",
   heroCutoutSmile: "/hero-character-smile.png",
@@ -197,6 +195,13 @@ export const projects: Project[] = [
       "Docker",
       "PHPUnit",
     ],
+    screenshots: [
+      {
+        src: "/projects/swms.jpg",
+        caption:
+          "Mockup konsep SWMS — dashboard admin/warga Laravel dan pratinjau pemindai klasifikasi sampah AI (PyTorch MobileNetV3).",
+      },
+    ],
     repoUrl: "https://github.com/anhrxf/project-SWMS",
   },
   {
@@ -222,6 +227,13 @@ export const projects: Project[] = [
       "jsPDF",
       "Recharts",
       "Gemini API",
+    ],
+    screenshots: [
+      {
+        src: "/projects/rapilaporan.png",
+        caption:
+          "Tangkapan layar asli RapiLaporan (ceklaporan.vercel.app) — halaman audit dan preset aturan format dokumen .docx.",
+      },
     ],
     demoUrl: "https://ceklaporan.vercel.app",
     repoUrl: "https://github.com/anhrxf/docx-format-checker",
@@ -249,6 +261,13 @@ export const projects: Project[] = [
       "HTML/CSS",
       "Node Test",
     ],
+    screenshots: [
+      {
+        src: "/projects/xauterminal.png",
+        caption:
+          "Tangkapan layar asli XAU Terminal (project-analisa-invest.vercel.app) — grafik candlestick XAUUSD dengan indikator EMA/SMA & kontrol EA demo.",
+      },
+    ],
     demoUrl: "https://project-analisa-invest.vercel.app",
     repoUrl: "https://github.com/anhrxf/project_AnalisaInvest",
   },
@@ -274,6 +293,13 @@ export const projects: Project[] = [
       "Web Push",
       "PWA",
     ],
+    screenshots: [
+      {
+        src: "/projects/ruangberdua.png",
+        caption:
+          "Tangkapan layar asli Ruang Berdua (ruang-berdua.vercel.app) — halaman autentikasi privat dengan sinkronisasi Supabase.",
+      },
+    ],
     demoUrl: "https://ruang-berdua.vercel.app",
     repoUrl: "https://github.com/anhrxf/ruang-berdua",
   },
@@ -292,6 +318,13 @@ export const projects: Project[] = [
       "Dukungan pengembangan lokal cepat & dokumentasi proyek lengkap",
     ],
     stack: ["Laravel 13", "PHP 8.3", "Blade", "Vite", "PHPUnit"],
+    screenshots: [
+      {
+        src: "/projects/sahamvision.jpg",
+        caption:
+          "Mockup konsep SahamVision Pro — dashboard eksekutif IHSG, LQ45, dan watchlist saham bluechip berbasis Laravel.",
+      },
+    ],
     repoUrl: "https://github.com/anhrxf/Project_SahamVision",
   },
   {
@@ -317,6 +350,13 @@ export const projects: Project[] = [
       "JWT",
       "Jest",
       "Node.js",
+    ],
+    screenshots: [
+      {
+        src: "/projects/sibanjir.jpg",
+        caption:
+          "Mockup konsep SiBanjir Palembang — peta pemantauan banjir Sungai Musi, rute evakuasi aman, dan feed laporan insiden.",
+      },
     ],
     repoUrl: "https://github.com/anhrxf/Project_SIBanjir_fe",
   },
@@ -360,6 +400,13 @@ export const projects: Project[] = [
       "Template pesan akademik & panduan etika komunikasi",
     ],
     stack: ["React", "TypeScript", "Vite"],
+    screenshots: [
+      {
+        src: "/projects/sapakampus.png",
+        caption:
+          "Tangkapan layar asli SapaKampus (project-sapa-kampus.vercel.app) — ruang simulasi penyusunan pesan sopan & analisis lokal.",
+      },
+    ],
     demoUrl: "https://project-sapa-kampus.vercel.app",
     repoUrl: "https://github.com/anhrxf/Project_SapaKampus",
   },
@@ -402,6 +449,13 @@ export const projects: Project[] = [
       "Sudah ter-deploy live di Vercel",
     ],
     stack: ["React", "Vite", "Axios", "React Router", "JavaScript", "CSS"],
+    screenshots: [
+      {
+        src: "/projects/katalogstreaming.png",
+        caption:
+          "Tangkapan layar asli Katalog Streaming (2428240158-frontend.vercel.app) — beranda SPA React + Vite + React Router.",
+      },
+    ],
     demoUrl: "https://2428240158-frontend.vercel.app",
     repoUrl: "https://github.com/anhrxf/2428240158-frontend",
   },

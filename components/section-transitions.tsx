@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, type ReactNode } from "react"
+import { useLanguage } from "@/lib/i18n"
 import {
   AnimatePresence,
   motion,
@@ -332,6 +333,7 @@ export function HorizonTransitionBand({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
+  const { t } = useLanguage()
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -492,8 +494,8 @@ export function HorizonTransitionBand({
           />
           <span>
             {isDayToNight
-              ? "03 · Dusk into Midnight Works"
-              : "03 · Entering Selected Works"}
+              ? t.dividers.horizonDusk
+              : t.dividers.horizonWorks}
           </span>
         </span>
       </motion.div>

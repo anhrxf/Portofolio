@@ -5,13 +5,16 @@ import { AnimatePresence, motion } from "framer-motion"
 import { CheckCircle2, Code2, Compass, Layers, ShieldCheck } from "lucide-react"
 import { processSteps } from "@/lib/data"
 import { SpotlightCard } from "@/components/interactive-ui"
+import { getLocalizedProcess, useLanguage } from "@/lib/i18n"
 
 const STEP_ICONS = [Compass, Layers, Code2, ShieldCheck]
 
 export function ProcessStepper({ isLight = false }: { isLight?: boolean }) {
+  const { lang, t } = useLanguage()
+  const localizedSteps = processSteps.map((s) => getLocalizedProcess(s, lang))
   const [activeId, setActiveId] = useState<string>(processSteps[0].id)
-  const activeIndex = processSteps.findIndex((s) => s.id === activeId)
-  const active = processSteps[activeIndex] ?? processSteps[0]
+  const activeIndex = localizedSteps.findIndex((s) => s.id === activeId)
+  const active = localizedSteps[activeIndex] ?? localizedSteps[0]
   const ActiveIcon = STEP_ICONS[activeIndex] ?? Compass
 
   return (
@@ -23,20 +26,20 @@ export function ProcessStepper({ isLight = false }: { isLight?: boolean }) {
               isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
             }`}
           >
-            Workflow
+            {t.skills.processEyebrow}
           </p>
           <h3
             className={`font-display mt-1 text-2xl font-bold tracking-tight sm:text-3xl ${
               isLight ? "text-[#071127]" : "text-white"
             }`}
           >
-            Cara saya{" "}
+            {t.skills.processTitle}{" "}
             <span
               className={`font-serif-i font-normal ${
                 isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
               }`}
             >
-              bekerja
+              {t.skills.processAccent}
             </span>
           </h3>
         </div>
@@ -56,7 +59,7 @@ export function ProcessStepper({ isLight = false }: { isLight?: boolean }) {
         aria-label="Tahap proses kerja"
         className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
       >
-        {processSteps.map((step, idx) => {
+        {localizedSteps.map((step, idx) => {
           const isActive = step.id === active.id
           const Icon = STEP_ICONS[idx] ?? Compass
           return (
@@ -155,7 +158,7 @@ export function ProcessStepper({ isLight = false }: { isLight?: boolean }) {
                         isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
                       }`}
                     >
-                      Tahap {active.step} / 04
+                      {t.skills.stepPrefix} {active.step} / 04
                     </p>
                     <h4
                       className={`font-display text-xl font-bold ${
@@ -201,7 +204,7 @@ export function ProcessStepper({ isLight = false }: { isLight?: boolean }) {
                     isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
                   }`}
                 >
-                  Output Utama
+                  {t.skills.deliverablesLabel}
                 </p>
                 <ul className="mt-3 space-y-2.5">
                   {active.deliverables.map((item) => (

@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { profile, projects } from "@/lib/data"
@@ -32,7 +33,7 @@ export async function generateMetadata({
   }
 }
 
-export default async function ProjectCaseStudyPage({
+async function ProjectCaseStudyLoader({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -53,5 +54,29 @@ export default async function ProjectCaseStudyPage({
       prevProject={prevProject}
       nextProject={nextProject}
     />
+  )
+}
+
+function CaseStudyFallback() {
+  return (
+    <div className="topo-dark min-h-screen px-5 py-16 text-[#F4F7FF] sm:px-8">
+      <div className="mx-auto max-w-5xl space-y-6 animate-pulse">
+        <div className="h-8 w-44 rounded-full bg-white/10" />
+        <div className="h-12 w-3/4 rounded-2xl bg-white/10" />
+        <div className="h-64 w-full rounded-3xl bg-white/8" />
+      </div>
+    </div>
+  )
+}
+
+export default function ProjectCaseStudyPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  return (
+    <Suspense fallback={<CaseStudyFallback />}>
+      <ProjectCaseStudyLoader params={params} />
+    </Suspense>
   )
 }

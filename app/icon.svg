@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="55%" stop-color="#0B1630" />
+      <stop offset="100%" stop-color="#050814" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Crisp rounded badge so the white mascot pops cleanly on both light & dark browser tabs -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="2" />
+  <circle cx="32" cy="28" r="24" fill="url(#glow)" />
+
+  <!-- Cute mascot silhouette matching the upper bar character -->
+  <path
+    d="M14 48C14 31.2 20.4 16.5 32 16.5C43.6 16.5 50 31.2 50 48C50 50.2 48.2 51.2 46.2 50.2C44.2 49.2 42.6 49.2 40.6 50.2C38.6 51.2 36.8 51.2 35 50.2C33 49.2 31 49.2 29 50.2C27.2 51.2 25.4 51.2 23.4 50.2C21.4 49.2 19.8 49.2 17.8 50.2C15.8 51.2 14 50.2 14 48Z"
+    fill="#FFFFFF"
+  />
+
+  <!-- Soft blue blush cheeks -->
+  <circle cx="21.4" cy="39.2" r="2.9" fill="#60A5FA" fill-opacity="0.6" />
+  <circle cx="42.6" cy="39.2" r="2.9" fill="#60A5FA" fill-opacity="0.6" />
+
+  <!-- Eyes -->
+  <ellipse cx="25.8" cy="34.2" rx="3.1" ry="3.5" fill="#0B1630" />
+  <ellipse cx="38.2" cy="34.2" rx="3.1" ry="3.5" fill="#0B1630" />
+  <circle cx="24.8" cy="32.9" r="1.05" fill="#FFFFFF" />
+  <circle cx="37.2" cy="32.9" r="1.05" fill="#FFFFFF" />
+
+  <!-- Gentle smile -->
+  <path
+    d="M28.8 40.6C30.2 42.1 33.8 42.1 35.2 40.6"
+    stroke="#0B1630"
+    stroke-width="2.1"
+    stroke-linecap="round"
+  />
+</svg>

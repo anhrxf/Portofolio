@@ -11,6 +11,7 @@ import {
   useTransform,
 } from "framer-motion"
 import { profile } from "@/lib/data"
+import { HERO_MESSAGES_EN, useLanguage } from "@/lib/i18n"
 
 type ClickReactionId = "wink" | "cool" | "think" | "excited" | "surprised"
 
@@ -97,6 +98,7 @@ const DEFAULT_AURA_LIGHT =
 
 export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
   const reduceMotion = useReducedMotion()
+  const { lang, t } = useLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const reactionTimerRef = useRef<number | null>(null)
   const clickCountRef = useRef(0)
@@ -260,8 +262,13 @@ export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
   const showNeutral = activeReaction === null && !showHoverSmile
   const showRefGlassesGlint = showNeutral || showHoverSmile
 
-  const activeMessage = activeReaction
-    ? activeReaction.messages[messageVariant % activeReaction.messages.length]
+  const activeMessages = activeReaction
+    ? lang === "en"
+      ? HERO_MESSAGES_EN[activeReaction.id] ?? activeReaction.messages
+      : activeReaction.messages
+    : null
+  const activeMessage = activeMessages
+    ? activeMessages[messageVariant % activeMessages.length]
     : null
 
   const motionTarget = reduceMotion
@@ -633,7 +640,7 @@ export function HeroCharacter({ isLight = false }: { isLight?: boolean }) {
                   isLight ? "bg-[#0F172A]" : "bg-[#F8FAFC]"
                 }`}
               />
-              <span className="relative">Klik untuk sapa</span>
+              <span className="relative">{t.hero.hoverBubble}</span>
             </motion.div>
           )
         )}

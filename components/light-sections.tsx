@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
+import { createPortal } from "react-dom"
 import Link from "next/link"
 import {
   motion,
@@ -38,7 +39,7 @@ import { FaGithub, FaInstagram } from "react-icons/fa"
 import { SiGmail, SiWhatsapp } from "react-icons/si"
 import { profile, projects, type Project, type ProjectCategory } from "@/lib/data"
 import { CopyValueButton } from "@/components/interactive-ui"
-import { useLanguage } from "@/lib/i18n"
+import { getLocalizedProject, useLanguage } from "@/lib/i18n"
 
 const GUESTBOOK_STORAGE_KEY = "anhar-portfolio-guestbook-v1"
 const EMPTY_SNAPSHOT = "[]"
@@ -125,7 +126,7 @@ export function ThemeTransitionBand({ fullDarkMode }: { fullDarkMode: boolean })
 /* ──────────────────────────────────────────────────────────────────────────
    Domain-authentic schematic preview cards (zero fake screenshots / watermarks)
    ────────────────────────────────────────────────────────────────────────── */
-function ProjectPreviewArt({
+export function ProjectPreviewArt({
   project,
   inModal = false,
 }: {
@@ -520,12 +521,17 @@ export function ProjectsSection({
 }) {
   const [modalTab, setModalTab] = useState<"summary" | "stack">("summary")
   const [focusedIndex, setFocusedIndex] = useState(0)
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
 
-  const filtered =
+  const localizedSelectedProject = selectedProject
+    ? getLocalizedProject(selectedProject, lang)
+    : null
+
+  const filteredRaw =
     activeFilter === "Semua"
       ? projects
       : projects.filter((p) => p.category === activeFilter)
+  const filtered = filteredRaw.map((p) => getLocalizedProject(p, lang))
 
   const safeIndex = Math.min(focusedIndex, Math.max(0, filtered.length - 1))
 
@@ -536,11 +542,20 @@ export function ProjectsSection({
 
   useEffect(() => {
     if (!selectedProject) return
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = "hidden"
+    document.documentElement.style.overflow = "hidden"
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onSelectProject(null)
     }
     window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
+    return () => {
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      window.removeEventListener("keydown", onKeyDown)
+    }
   }, [selectedProject, onSelectProject])
 
   const handleStep = (dir: -1 | 1) => {
@@ -632,7 +647,7 @@ export function ProjectsSection({
                         : "border-[#071127]/15 bg-white text-[#334155] hover:border-[#2563EB] hover:text-[#071127]"
                   }`}
                 >
-                  <span>{option}</span>
+                  <span>{option === "Semua" ? t.projects.allFilter : option}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
                       isActive
@@ -836,7 +851,7 @@ export function ProjectsSection({
                               : "text-[#2563EB] hover:text-[#1D4ED8]"
                           }`}
                         >
-                          <span>Details</span>
+                          <span>{t.projects.viewDetail}</span>
                           <ArrowRight
                             size={15}
                             className="transition-transform group-hover:translate-x-1"
@@ -879,7 +894,7 @@ export function ProjectsSection({
                                   fullDarkMode ? "text-[#64748B]" : "text-[#64748B]"
                                 }`}
                               >
-                                {String(idx + 1).padStart(2, "0")} · Proyek
+                                {String(idx + 1).padStart(2, "0")} · {t.projects.unitLabel}
                               </span>
                             )
                           )}
@@ -906,7 +921,7 @@ export function ProjectsSection({
               fullDarkMode ? "text-[#93C5FD]" : "text-[#2563EB]"
             }`}
           >
-            Connect &amp; Discover More
+            {t.projects.connectHeading}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             {[
@@ -947,40 +962,42 @@ export function ProjectsSection({
         </div>
       </div>
 
-      {/* Accessible Tabbed Project Detail Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => onSelectProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#050510]/65 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-modal-title"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#071127] bg-white text-[#071127] shadow-[8px_8px_0_#2563EB]"
-            >
-              <div className="relative h-48 border-b border-[#071127]/10">
-                <ProjectPreviewArt project={selectedProject} inModal />
-                <button
-                  type="button"
-                  onClick={() => onSelectProject(null)}
-                  aria-label="Tutup detail proyek"
-                  className="absolute right-3 top-3 grid size-9 cursor-pointer place-items-center rounded-full bg-[#050510]/70 text-white backdrop-blur-md transition-colors hover:bg-[#050510] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      {/* Accessible Tabbed Project Detail Modal — portaled to document.body so SectionRevealStage transforms never clip or trap fixed positioning */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {selectedProject && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => onSelectProject(null)}
+                className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-contain bg-[#050510]/72 p-4 backdrop-blur-md sm:p-6"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="project-modal-title"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: 14 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 14 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex max-h-[min(88svh,780px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#071127] bg-[#FFFDF9] text-[#071127] shadow-[8px_8px_0_#2563EB]"
                 >
-                  <X size={17} aria-hidden />
-                </button>
-              </div>
+                  <div className="relative h-44 shrink-0 border-b border-[#071127]/10 sm:h-52">
+                    <ProjectPreviewArt project={selectedProject} inModal />
+                    <button
+                      type="button"
+                      onClick={() => onSelectProject(null)}
+                      aria-label="Tutup detail proyek"
+                      className="absolute right-3 top-3 grid size-9 cursor-pointer place-items-center rounded-full bg-[#050510]/75 text-white backdrop-blur-md transition-colors hover:bg-[#050510] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      <X size={17} aria-hidden />
+                    </button>
+                  </div>
 
-              <div className="p-6 sm:p-8">
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-8">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className="inline-flex rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white"
@@ -1000,7 +1017,7 @@ export function ProjectsSection({
                   {selectedProject.title}
                 </h3>
                 <p className="mt-1 text-xs font-semibold text-[#64748B]">
-                  {selectedProject.role}
+                  {localizedSelectedProject?.role}
                 </p>
 
                 {/* Modal segmented tabs */}
@@ -1011,8 +1028,8 @@ export function ProjectsSection({
                 >
                   {(
                     [
-                      ["summary", "Ringkasan"],
-                      ["stack", "Sorotan & Stack"],
+                      ["summary", t.projects.tabSummary],
+                      ["stack", t.projects.tabStack],
                     ] as const
                   ).map(([id, label]) => {
                     const active = modalTab === id
@@ -1046,14 +1063,14 @@ export function ProjectsSection({
                       className="mt-5"
                     >
                       <p className="text-sm leading-7 text-[#334155]">
-                        {selectedProject.desc}
+                        {localizedSelectedProject?.desc}
                       </p>
                       <div className="mt-5 rounded-xl border border-[#071127]/10 bg-[#F8FAFC] p-4">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
-                          Poin Kunci
+                          {t.projects.highlights}
                         </p>
                         <ul className="mt-2.5 space-y-2">
-                          {selectedProject.highlights.map((h) => (
+                          {localizedSelectedProject?.highlights.map((h) => (
                             <li
                               key={h}
                               className="flex items-start gap-2.5 text-sm text-[#1E293B]"
@@ -1080,7 +1097,7 @@ export function ProjectsSection({
                     >
                       <div>
                         <p className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-                          Teknologi &amp; Pendekatan
+                          {t.projects.stack}
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {selectedProject.stack.map((tech) => (
@@ -1096,10 +1113,10 @@ export function ProjectsSection({
 
                       <div className="rounded-xl border border-[#071127]/10 bg-[#EFF6FF]/60 p-4">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
-                          Status &amp; Peran
+                          {t.projects.statusRole}
                         </p>
                         <p className="mt-1.5 text-sm font-medium text-[#1E293B]">
-                          {selectedProject.role}
+                          {localizedSelectedProject?.role}
                         </p>
                       </div>
                     </motion.div>
@@ -1134,11 +1151,13 @@ export function ProjectsSection({
                     </a>
                   )}
                 </div>
-              </div>
-            </motion.div>
-          </motion.div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   )
 }
@@ -1210,7 +1229,7 @@ export function ContactAndGuestbookSection({
   const handleContactSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setContactNotice("Lengkapi nama, email, dan pesan terlebih dahulu.")
+      setContactNotice(t.contact.missingContact)
       return
     }
     setContactSending(true)
@@ -1239,7 +1258,7 @@ export function ContactAndGuestbookSection({
         setName("")
         setEmail("")
         setMessage("")
-        setContactNotice("Pesan berhasil terkirim! Terima kasih sudah menghubungi.")
+        setContactNotice(t.contact.sentLive)
         return
       }
     } catch {
@@ -1253,13 +1272,13 @@ export function ContactAndGuestbookSection({
       `Nama: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
     )
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
-    setContactNotice("Membuka aplikasi email kamu dengan draf pesan yang sudah terisi.")
+    setContactNotice(t.contact.sentMailto)
   }
 
   const handleGuestbookSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!gbName.trim() || !gbMessage.trim()) {
-      setGbError("Isi nama dan pesan singkat kamu.")
+      setGbError(t.contact.missingGuestbook)
       return
     }
     setGbSending(true)
@@ -1386,20 +1405,20 @@ export function ContactAndGuestbookSection({
             }`}
           >
             <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
-            04 / Contact &amp; Guestbook
+            {t.contact.eyebrow}
           </p>
           <h2
             className={`font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl md:text-5xl ${
               fullDarkMode ? "text-white" : "text-[#071127]"
             }`}
           >
-            Mari{" "}
+            {t.contact.title}{" "}
             <span
               className={`font-serif-i font-normal ${
                 fullDarkMode ? "text-[#93C5FD]" : "text-[#2563EB]"
               }`}
             >
-              terhubung
+              {t.contact.titleAccent}
             </span>
           </h2>
           <p
@@ -1407,8 +1426,7 @@ export function ContactAndGuestbookSection({
               fullDarkMode ? "text-[#9AA8C7]" : "text-[#475569]"
             }`}
           >
-            Terbuka untuk diskusi, kolaborasi proyek, atau kesempatan belajar baru di bidang
-            desain dan pengembangan web.
+            {t.contact.subtitle}
           </p>
         </motion.div>
 
@@ -1463,14 +1481,14 @@ export function ContactAndGuestbookSection({
                         fullDarkMode ? "text-[#CBD5E1]" : "text-[#334155]"
                       }`}
                     >
-                      Nama Anda
+                      {t.contact.nameLabel}
                     </label>
                     <input
                       id="contact-name"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Contoh: Budi"
+                      placeholder={t.contact.namePlaceholder}
                       className={`min-h-[44px] w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                     />
                   </div>
@@ -1481,14 +1499,14 @@ export function ContactAndGuestbookSection({
                         fullDarkMode ? "text-[#CBD5E1]" : "text-[#334155]"
                       }`}
                     >
-                      Email Anda
+                      {t.contact.emailLabel}
                     </label>
                     <input
                       id="contact-email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nama@email.com"
+                      placeholder={t.contact.emailPlaceholder}
                       className={`min-h-[44px] w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                     />
                   </div>
@@ -1501,14 +1519,14 @@ export function ContactAndGuestbookSection({
                       fullDarkMode ? "text-[#CBD5E1]" : "text-[#334155]"
                     }`}
                   >
-                    Pesan
+                    {t.contact.messageLabel}
                   </label>
                   <textarea
                     id="contact-message"
                     rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Ceritakan ide proyek atau topik yang ingin didiskusikan..."
+                    placeholder={t.contact.messagePlaceholder}
                     className={`w-full resize-none rounded-xl border p-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                   />
                 </div>
@@ -1687,7 +1705,7 @@ export function ContactAndGuestbookSection({
                 aria-label="Nama untuk buku tamu"
                 value={gbName}
                 onChange={(e) => setGbName(e.target.value)}
-                placeholder="Nama kamu"
+                placeholder={t.contact.guestbookNamePlaceholder}
                 maxLength={40}
                 className={`min-h-[42px] w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
               />
@@ -1699,7 +1717,7 @@ export function ContactAndGuestbookSection({
                   aria-label="Pesan untuk buku tamu"
                   value={gbMessage}
                   onChange={(e) => setGbMessage(e.target.value)}
-                  placeholder="Tulis sapaan atau kesan singkat..."
+                  placeholder={t.contact.guestbookMsgPlaceholder}
                   maxLength={240}
                   className={`min-h-[42px] flex-1 rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                 />
@@ -1737,14 +1755,14 @@ export function ContactAndGuestbookSection({
                       fullDarkMode ? "text-[#E2E8F0]" : "text-[#334155]"
                     }`}
                   >
-                    Belum ada catatan di browser ini
+                    {t.contact.emptyTitle}
                   </p>
                   <p
                     className={`mt-1 max-w-xs text-xs leading-relaxed ${
                       fullDarkMode ? "text-[#94A3B8]" : "text-[#64748B]"
                     }`}
                   >
-                    Jadilah yang pertama meninggalkan sapaan singkat atau catatan ide.
+                    {t.contact.emptySub}
                   </p>
                 </div>
               ) : (
@@ -1845,17 +1863,16 @@ export function EditorialFooter() {
         <div className="flex flex-col items-start justify-between gap-8 border-b border-white/10 pb-12 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#60A5FA]">
-              Terbuka untuk kolaborasi
+              {t.footer.eyebrow}
             </p>
             <h2 className="font-display mt-3 text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-white sm:text-5xl md:text-6xl">
-              LET&apos;S{" "}
+              {t.footer.headingLead}{" "}
               <span className="font-serif-i bg-gradient-to-r from-[#60A5FA] via-[#818CF8] to-[#22D3EE] bg-clip-text font-normal text-transparent">
-                work
+                {t.footer.headingAccent}
               </span>
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9AA8C7]">
-              Punya ide menarik atau ingin berdiskusi seputar UI design dan web development?
-              Jangan ragu untuk menyapa.
+              {t.footer.subtitle}
             </p>
           </div>
 

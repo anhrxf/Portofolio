@@ -89,7 +89,11 @@ import {
 import { CopyValueButton, SpotlightCard } from "@/components/interactive-ui"
 import { HeroCharacter } from "@/components/hero-character"
 import { ProcessStepper } from "@/components/process-stepper"
-import { useLanguage } from "@/lib/i18n"
+import {
+  getLocalizedJourney,
+  getLocalizedSkill,
+  useLanguage,
+} from "@/lib/i18n"
 
 const HERO_STARS = [
   { left: "7%", top: "13%", size: 2.5, delay: "0s", duration: "2.8s" },
@@ -627,6 +631,7 @@ export function IntentQuickStrip({
   isLight?: boolean
   onSelectFilter: (filter: "Semua" | ProjectCategory) => void
 }) {
+  const { t } = useLanguage()
   const handlePick = (filter: "Semua" | ProjectCategory) => {
     onSelectFilter(filter)
   }
@@ -646,25 +651,18 @@ export function IntentQuickStrip({
                   isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
                 }`}
               >
-                Akses Cepat
+                {t.intent.eyebrow}
               </p>
               <h2
                 className={`font-display mt-1 text-xl font-bold sm:text-2xl ${
                   isLight ? "text-[#071127]" : "text-white"
                 }`}
               >
-                Apa yang ingin kamu{" "}
-                <span
-                  className={`font-serif-i font-normal ${
-                    isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
-                  }`}
-                >
-                  jelajahi hari ini?
-                </span>
+                {t.intent.heading}
               </h2>
             </div>
             <p className={`text-xs ${isLight ? "text-[#475569]" : "text-[#9AA8C7]"}`}>
-              Pilih kategori untuk langsung memfilter bagian proyek.
+              {t.intent.subtitle}
             </p>
           </div>
 
@@ -971,11 +969,7 @@ function Portrait3DCard({
                   <p className="mt-1 text-sm text-[#93C5FD]">{profile.studyFocus}</p>
 
                   <div className="mt-6 space-y-3 border-t border-white/10 pt-5">
-                    {[
-                      ["Peran utama", "UI Design & Web Development"],
-                      ["Pendekatan", "User-centered & teruji"],
-                      ["Kolaborasi", profile.availability],
-                    ].map(([k, v]) => (
+                    {t.about.backRows.map(([k, v]) => (
                       <div key={k}>
                         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94A3B8]">
                           {k}
@@ -1118,7 +1112,7 @@ export function AboutSection({
                     }`}
                   >
                     <span className="size-1.5 rounded-full bg-[#10B981]" />
-                    {profile.availability}
+                    {t.about.availability}
                   </span>
                   <span
                     aria-hidden="true"
@@ -1137,25 +1131,22 @@ export function AboutSection({
                     isLight ? "text-[#334155]" : "text-[#CBD5E1]"
                   }`}
                 >
-                  Saya mahasiswa{" "}
+                  {t.about.bio1Start}{" "}
                   <strong
                     className={`font-semibold ${
                       isLight ? "text-[#071127]" : "text-white"
                     }`}
                   >
-                    {profile.studyFocus}
+                    {t.about.summaryItems[1][1]}
                   </strong>{" "}
-                  yang tertarik pada proses merancang pengalaman pengguna sejak tahap
-                  wireframe dan desain antarmuka, hingga membangunnya menjadi aplikasi web
-                  responsif serta memastikan kualitasnya melalui pengujian terstruktur.
+                  {t.about.bio1End}
                 </p>
                 <p
                   className={`mt-3 text-sm leading-7 ${
                     isLight ? "text-[#475569]" : "text-[#9AA8C7]"
                   }`}
                 >
-                  Terbiasa berkolaborasi dalam proyek tim — baik sebagai desainer, backend
-                  developer, maupun penyusun dokumentasi teknis dan test plan.
+                  {t.about.bio2}
                 </p>
               </div>
             </div>
@@ -1264,11 +1255,7 @@ export function AboutSection({
             isLight ? "glass-day" : "glass-night"
           }`}
         >
-          {[
-            ["Nama Lengkap", profile.name],
-            ["Fokus Studi", profile.studyFocus],
-            ["Bidang Utama", "UI Design · Web Dev · Testing"],
-          ].map(([label, value]) => (
+          {t.about.summaryItems.map(([label, value]) => (
             <div
               key={label}
               className={`border-b pb-4 last:border-0 last:pb-0 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-6 sm:last:border-0 ${
@@ -1848,8 +1835,13 @@ export function SkillsAndJourneySection({
   const timelineRef = useRef<HTMLDivElement>(null)
   const skillsGridRef = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
+  const { lang, t } = useLanguage()
   const [openChapter, setOpenChapter] = useState<string | null>(null)
   const [toolFilter, setToolFilter] = useState<ToolFilter>("Semua")
+  const localizedJourney = journeyMilestones.map((item) =>
+    getLocalizedJourney(item, lang)
+  )
+  const localizedSkills = skills.map((skill) => getLocalizedSkill(skill, lang))
 
   // Scroll-scrubbed vertical journey beam
   const { scrollYProgress: rawTimeline } = useScroll({
@@ -1904,20 +1896,20 @@ export function SkillsAndJourneySection({
               }`}
             >
               <span className="h-px w-6 bg-[#2563EB]" aria-hidden />
-              02 / Journey &amp; Skills
+              {t.skills.eyebrow}
             </p>
             <h2
               className={`font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl md:text-5xl ${
                 isLight ? "text-[#071127]" : "text-white"
               }`}
             >
-              Perjalanan &amp;{" "}
+              {t.skills.title}{" "}
               <span
                 className={`font-serif-i font-normal ${
                   isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
                 }`}
               >
-                keahlian
+                {t.skills.titleAccent}
               </span>
             </h2>
           </div>
@@ -1926,8 +1918,7 @@ export function SkillsAndJourneySection({
               isLight ? "text-[#475569]" : "text-[#9AA8C7]"
             }`}
           >
-            Rekam jejak dari desain antarmuka, fullstack web, aplikasi mobile Flutter,
-            hingga integrasi AI/ML dan pengujian otomatis.
+            {t.skills.subtitle}
           </p>
         </motion.div>
 
@@ -1946,12 +1937,12 @@ export function SkillsAndJourneySection({
           />
 
           <div className="space-y-5 md:space-y-6">
-            {journeyMilestones.map((item, idx) => (
+            {localizedJourney.map((item, idx) => (
               <IlluminatedTimelineItem
                 key={item.chapter}
                 item={item}
                 idx={idx}
-                total={journeyMilestones.length}
+                total={localizedJourney.length}
                 progress={timelineProgress}
                 isLight={isLight}
                 isOpen={openChapter === item.chapter}
@@ -2005,7 +1996,7 @@ export function SkillsAndJourneySection({
                 isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
               }`}
             >
-              Primary Roles
+              {t.skills.primaryRoles}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {primaryRoleTags.map((role) => (
@@ -2097,11 +2088,11 @@ export function SkillsAndJourneySection({
               }
               className="absolute inset-x-3 top-1/2 h-[2px] origin-left -translate-y-1/2 rounded-full will-change-transform"
             />
-            {skills.map((skill, idx) => (
+            {localizedSkills.map((skill, idx) => (
               <SkillFlowStepDot
                 key={skill.name}
                 idx={idx}
-                total={skills.length}
+                total={localizedSkills.length}
                 accent={skill.accent}
                 progress={skillsProgress}
                 isLight={isLight}
@@ -2110,14 +2101,14 @@ export function SkillsAndJourneySection({
           </div>
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {skills.map((skill, idx) => {
+            {localizedSkills.map((skill, idx) => {
               const Icon = skillIcons[idx % skillIcons.length]
               return (
                 <IlluminatedSkillCard
                   key={skill.name}
                   skill={skill}
                   idx={idx}
-                  total={skills.length}
+                  total={localizedSkills.length}
                   Icon={Icon}
                   progress={skillsProgress}
                   isLight={isLight}
@@ -2142,14 +2133,14 @@ export function SkillsAndJourneySection({
                   isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
                 }`}
               >
-                Tech Stack &amp; Tools
+                {t.skills.toolsEyebrow}
               </p>
               <p
                 className={`mt-0.5 text-xs ${
                   isLight ? "text-[#64748B]" : "text-[#9AA8C7]"
                 }`}
               >
-                Filter perangkat berdasarkan kategori kerja.
+                {t.skills.toolsSubtitle}
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter tools">
@@ -2170,7 +2161,7 @@ export function SkillsAndJourneySection({
                           : "border border-white/10 bg-white/[0.04] text-[#CBD5E1] hover:border-[#60A5FA]/40 hover:text-white"
                     }`}
                   >
-                    {tab}
+                    {tab === "Semua" ? t.skills.allFilter : tab}
                   </button>
                 )
               })}

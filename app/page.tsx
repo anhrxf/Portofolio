@@ -28,6 +28,7 @@ import {
   type ThemeMode,
 } from "@/components/portfolio-nav"
 import { BackToTopButton, CommandPalette } from "@/components/interactive-ui"
+import { useLanguage } from "@/lib/i18n"
 import {
   journeyMilestones,
   projects,
@@ -76,6 +77,7 @@ const SECTION_META: Record<
 }
 
 export default function Page() {
+  const { t } = useLanguage()
   const [activeSection, setActiveSection] = useState<string>("beranda")
   const [zonePosition, setZonePosition] = useState<"top" | "bottom" | "footer">(
     "top"
@@ -145,8 +147,19 @@ export default function Page() {
     }
   }, [])
 
+  const journeySub = `${journeyMilestones.length} ${t.dividers.chaptersUnit} · ${softwareTools.length} ${t.dividers.toolsUnit}`
+  const projectsSub = `${projects.length} ${t.dividers.curatedWorksUnit}`
+
   const handleJumpSection = (id: string) => {
-    const meta = SECTION_META[id]
+    const localizedMeta: Record<string, { code: string; label: string; sub: string }> = {
+      ...SECTION_META,
+      beranda: { code: "00", label: t.nav.beranda, sub: "Hero" },
+      tentang: { code: "01", label: t.dividers.toAboutLabel, sub: t.dividers.toAboutSub },
+      keahlian: { code: "02", label: t.dividers.toSkillsLabel, sub: journeySub },
+      proyek: { code: "03", label: t.nav.proyek, sub: projectsSub },
+      kontak: { code: "04", label: t.dividers.toContactLabel, sub: t.dividers.toContactSub },
+    }
+    const meta = localizedMeta[id]
     const targetEl = document.getElementById(id)
     if (!meta || !targetEl) return
 
@@ -283,6 +296,7 @@ export default function Page() {
           activeSection={activeSection}
           isLightZone={isLightZone}
           themeMode={themeMode}
+          hidden={selectedProject !== null}
           onCycleTheme={handleCycleTheme}
           onOpenCommand={() => setCommandOpen(true)}
           onJumpSection={handleJumpSection}
@@ -317,8 +331,8 @@ export default function Page() {
             <ChapterDivider
               from="00"
               to="01"
-              label="Tentang Saya"
-              sub="Profil & Pendekatan"
+              label={t.dividers.toAboutLabel}
+              sub={t.dividers.toAboutSub}
               tone={isTopLight ? "light" : "dark"}
             />
             <SectionRevealStage>
@@ -330,8 +344,8 @@ export default function Page() {
             <ChapterDivider
               from="01"
               to="02"
-              label="Perjalanan & Keahlian"
-              sub={JOURNEY_SUB}
+              label={t.dividers.toSkillsLabel}
+              sub={journeySub}
               tone={isTopLight ? "light" : "dark"}
             />
             <SectionRevealStage>
@@ -359,8 +373,8 @@ export default function Page() {
             <ChapterDivider
               from="03"
               to="04"
-              label="Mari Terhubung"
-              sub="Kolaborasi & Buku Tamu"
+              label={t.dividers.toContactLabel}
+              sub={t.dividers.toContactSub}
               tone={isBottomDark ? "dark" : "light"}
             />
             <SectionRevealStage>
