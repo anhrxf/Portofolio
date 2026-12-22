@@ -15,6 +15,7 @@ import {
   Check,
   Copy,
   FolderKanban,
+  Gamepad2,
   Mail,
   Moon,
   MoonStar,
@@ -324,6 +325,18 @@ export function CommandPalette({
         keywords: "contact email whatsapp guestbook buku tamu",
         icon: <Mail size={15} aria-hidden />,
         action: () => jumpTo("kontak"),
+      },
+      {
+        id: "nav-arcade",
+        group: "Navigasi",
+        label: "Arcade: Pixel Bug Runner",
+        hint: "/arcade",
+        keywords: "game mini game arcade pixel dino runner bug main",
+        icon: <Gamepad2 size={15} aria-hidden />,
+        action: () => {
+          onClose()
+          window.location.href = "/arcade"
+        },
       },
     ]
 

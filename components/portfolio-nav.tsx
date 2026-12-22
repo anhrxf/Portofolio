@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion"
-import { Menu, X, Moon, MoonStar, Sun, Sunrise, Thermometer, Search, Globe } from "lucide-react"
+import { Menu, X, Moon, MoonStar, Sun, Sunrise, Thermometer, Search, Globe, Gamepad2 } from "lucide-react"
 import { useLanguage } from "@/lib/i18n"
 
 export type ThemeMode = "night-to-day" | "day-to-night" | "full-dark" | "full-light"
@@ -663,6 +664,20 @@ export function PortfolioNav({
               <span className="hidden font-mono text-[10px] sm:inline">Ctrl K</span>
             </button>
 
+            {/* Arcade mini-game link (shown directly in top pill on sm+, and inside hamburger menu on mobile) */}
+            <Link
+              href="/arcade"
+              aria-label="Buka mini game Pixel Bug Runner"
+              title="Mini Game: Pixel Bug Runner"
+              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] sm:inline-flex ${
+                isLightZone
+                  ? "border-[#071127]/12 bg-[#FFFDF9] text-[#334155] hover:border-[#2563EB] hover:text-[#2563EB]"
+                  : "border-white/14 bg-white/[0.06] text-[#CBD5E1] hover:border-[#60A5FA]/50 hover:text-white"
+              }`}
+            >
+              <Gamepad2 size={15} aria-hidden />
+            </Link>
+
             {/* Language Toggle: ID ↔ EN */}
             <button
               type="button"
@@ -778,6 +793,20 @@ export function PortfolioNav({
                   </a>
                 )
               })}
+              <Link
+                href="/arcade"
+                onClick={() => setMenuOpen(false)}
+                className={`mt-1 flex min-h-[44px] items-center justify-between rounded-xl border border-dashed px-4 py-2.5 text-sm font-semibold transition-colors ${
+                  isLightZone
+                    ? "border-[#2563EB]/35 bg-[#EFF6FF]/60 text-[#1D4ED8] hover:bg-[#DBEAFE]"
+                    : "border-[#60A5FA]/35 bg-[#2563EB]/14 text-[#93C5FD] hover:bg-[#2563EB]/24"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Gamepad2 size={15} aria-hidden />
+                  <span>Arcade · Pixel Bug Runner</span>
+                </span>
+              </Link>
             </motion.div>
           )}
         </AnimatePresence>
