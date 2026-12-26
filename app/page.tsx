@@ -5,7 +5,6 @@ import { MotionConfig } from "framer-motion"
 import {
   AboutSection,
   HeroSection,
-  IntentQuickStrip,
   RoleMarquee,
   SkillsAndJourneySection,
 } from "@/components/dark-sections"
@@ -28,6 +27,7 @@ import {
   type ThemeMode,
 } from "@/components/portfolio-nav"
 import { BackToTopButton, CommandPalette } from "@/components/interactive-ui"
+import { IntroSplash } from "@/components/intro-splash"
 import { useLanguage } from "@/lib/i18n"
 import {
   journeyMilestones,
@@ -284,6 +284,10 @@ export default function Page() {
         ? isTopLight
         : !isBottomDark
 
+  useEffect(() => {
+    document.documentElement.dataset.scrollTheme = isLightZone ? "light" : "dark"
+  }, [isLightZone])
+
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -293,6 +297,7 @@ export default function Page() {
             : "bg-[#050510] text-[#F4F7FF]"
         }`}
       >
+        <IntroSplash isLight={isTopLight} />
         <PortfolioNav
           activeSection={activeSection}
           isLightZone={isLightZone}
@@ -352,13 +357,6 @@ export default function Page() {
             <SectionRevealStage>
               <SkillsAndJourneySection isLight={isTopLight} />
             </SectionRevealStage>
-            <IntentQuickStrip
-              isLight={isTopLight}
-              onSelectFilter={(filter) => {
-                handleProjectFilterChange(filter)
-                handleJumpSection("proyek")
-              }}
-            />
           </div>
           <HorizonTransitionBand themeMode={themeMode} />
           <div className={isBottomDark ? "topo-dark" : "topo-light"}>

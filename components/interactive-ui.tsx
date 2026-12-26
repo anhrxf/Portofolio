@@ -506,7 +506,7 @@ export function CommandPalette({
             </div>
 
             {/* Results */}
-            <div className="max-h-[340px] overflow-y-auto p-2">
+            <div className="scroll-theme-dark max-h-[340px] overflow-y-auto p-2">
               {filtered.length === 0 ? (
                 <p className="px-4 py-10 text-center text-sm text-[#94A3B8]">
                   Tidak ada hasil untuk &ldquo;{query}&rdquo;.

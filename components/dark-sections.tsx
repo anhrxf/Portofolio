@@ -27,8 +27,6 @@ import {
   FileCode2,
   FileText,
   FlaskConical,
-  FolderOpen,
-  Layers,
   Mail,
   Palette,
   RotateCw,
@@ -72,15 +70,11 @@ import {
   SiWhatsapp,
 } from "react-icons/si"
 import {
-  allTechItems,
   intentShortcuts,
   journeyMilestones,
   marqueeRoles,
-  primaryRoleTags,
   profile,
-  projects,
   skills,
-  softSkills,
   softwareTools,
   type ProjectCategory,
   type ToolKey,
@@ -199,25 +193,175 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
   }
 }
 
-/* Clean zero-watermark multi-tier evergreen silhouettes anchored flush to the outer
-   edges with `meet` scaling so branches NEVER get sliced vertically on narrow mobile screens. */
+/* Lush alpine spruce silhouette builder modeled after the painted evergreens in the hero landscape:
+   solid irregular inner crown, dense overlapping multi-twig boughs, jagged needle tips, and natural
+   asymmetry — zero bare trunk gaps or geometric triangle/arrow artifacts. */
+function buildBotanicalSpruce({
+  cx,
+  topY,
+  baseY,
+  maxRadius,
+  tiers,
+  seed,
+  lean = 0,
+}: {
+  cx: number
+  topY: number
+  baseY: number
+  maxRadius: number
+  tiers: number
+  seed: number
+  lean?: number
+}): string {
+  const rand = (n: number) => {
+    const x = Math.sin(seed * 127.1 + n * 311.7) * 43758.5453123
+    return x - Math.floor(x)
+  }
+  const f = (n: number) => n.toFixed(1)
+  const h = baseY - topY
+
+  // Build left profile (top -> bottom) and right profile (bottom -> top) as ONE continuous
+  // solid organic foliage silhouette with dense overlapping drooping conifer branches.
+  const leftPts: string[] = []
+  const rightPts: string[] = []
+
+  const xAt = (t: number) => cx + lean * (1 - t)
+
+  for (let i = 0; i < tiers; i++) {
+    const t = i / (tiers - 1)
+    const y = topY + t * h
+    const center = xAt(t)
+
+    // Smoothly flared conifer envelope with natural tier-to-tier irregularity
+    const env = Math.pow(t, 0.86)
+    const rL = maxRadius * env * (0.62 + rand(i * 11.3 + 1) * 0.56)
+    const rR = maxRadius * env * (0.62 + rand(i * 13.7 + 2) * 0.56)
+
+    // Deeply feathered inner recess keeps crown core solid & lush (never showing fishbone gaps)
+    const innerL = rL * (0.34 + rand(i * 5.1) * 0.2)
+    const innerR = rR * (0.34 + rand(i * 6.3) * 0.2)
+
+    const dropL = 6 + t * 22 + rand(i * 3.7) * 8
+    const dropR = 6 + t * 22 + rand(i * 4.9) * 8
+    const stepH = h / tiers
+
+    if (i === 0) {
+      // Natural wispy needle leader tip (no arrowhead)
+      leftPts.push(`L${f(center - 1.8)} ${f(y + stepH * 0.35)}`)
+      leftPts.push(`L${f(center - 5.2)} ${f(y + stepH * 0.65)}`)
+      leftPts.push(`L${f(center - 2.6)} ${f(y + stepH * 0.78)}`)
+      rightPts.unshift(`L${f(center + 1.8)} ${f(y + stepH * 0.32)}`)
+      rightPts.unshift(`L${f(center + 5.5)} ${f(y + stepH * 0.68)}`)
+      rightPts.unshift(`L${f(center + 2.8)} ${f(y + stepH * 0.82)}`)
+      continue
+    }
+
+    // Left bough: outer feathered twig -> secondary sub-tuft -> soft underside dip -> inner recess
+    const lTipX = center - rL
+    const lTipY = y + dropL
+    const lMidX = center - rL * 0.68
+    const lMidY = y + dropL * 0.32 + (rand(i * 8.1) - 0.5) * 4
+    const lSubX = center - rL * 0.84
+    const lSubY = y + dropL * 0.82 + 4
+    const lBackX = center - innerL
+    const lBackY = y + dropL * 0.65 + stepH * 0.42
+
+    leftPts.push(`Q${f(center - innerL * 0.9)} ${f(y + stepH * 0.08)} ${f(lMidX)} ${f(lMidY)}`)
+    leftPts.push(`L${f(lTipX)} ${f(lTipY)}`)
+    leftPts.push(`Q${f(lTipX + rL * 0.14)} ${f(lTipY + 5)} ${f(lSubX)} ${f(lSubY)}`)
+    leftPts.push(`L${f(center - rL * 0.92)} ${f(lSubY + 5)}`)
+    leftPts.push(`Q${f(center - rL * 0.58)} ${f(lSubY + 9)} ${f(lBackX)} ${f(lBackY)}`)
+
+    // Right bough: asymmetric feathered twig -> secondary sub-tuft -> soft underside dip -> inner recess
+    const rTipX = center + rR
+    const rTipY = y + dropR
+    const rMidX = center + rR * 0.66
+    const rMidY = y + dropR * 0.3 + (rand(i * 9.3) - 0.5) * 4
+    const rSubX = center + rR * 0.84
+    const rSubY = y + dropR * 0.8 + 4
+    const rBackX = center + innerR
+    const rBackY = y + dropR * 0.64 + stepH * 0.44
+
+    // Build rightPts in reverse order so contour closes smoothly bottom -> top
+    rightPts.unshift(`Q${f(center + innerR * 0.9)} ${f(y + stepH * 0.08)} ${f(rMidX)} ${f(rMidY)}`)
+    rightPts.unshift(`L${f(rTipX)} ${f(rTipY)}`)
+    rightPts.unshift(`Q${f(rTipX - rR * 0.14)} ${f(rTipY + 5)} ${f(rSubX)} ${f(rSubY)}`)
+    rightPts.unshift(`L${f(center + rR * 0.92)} ${f(rSubY + 5)}`)
+    rightPts.unshift(`Q${f(center + rR * 0.58)} ${f(rSubY + 9)} ${f(rBackX)} ${f(rBackY)}`)
+  }
+
+  return (
+    `M${f(xAt(0))} ${f(topY - 4)} ` +
+    leftPts.join(" ") +
+    ` L${f(cx - maxRadius * 0.6)} ${f(baseY)} L${f(cx + maxRadius * 0.6)} ${f(baseY)} ` +
+    rightPts.join(" ") +
+    " Z"
+  )
+}
+
+const FOREST_PATHS = {
+  farBack: buildBotanicalSpruce({
+    cx: 178,
+    topY: 420,
+    baseY: 730,
+    maxRadius: 56,
+    tiers: 18,
+    seed: 19,
+    lean: -3,
+  }),
+  midTree: buildBotanicalSpruce({
+    cx: 108,
+    topY: 298,
+    baseY: 730,
+    maxRadius: 82,
+    tiers: 22,
+    seed: 42,
+    lean: 4,
+  }),
+  frontTall: buildBotanicalSpruce({
+    cx: 18,
+    topY: 112,
+    baseY: 730,
+    maxRadius: 118,
+    tiers: 28,
+    seed: 7,
+    lean: -5,
+  }),
+  edgeSapling: buildBotanicalSpruce({
+    cx: -14,
+    topY: 360,
+    baseY: 730,
+    maxRadius: 88,
+    tiers: 16,
+    seed: 63,
+    lean: 4,
+  }),
+}
+
+/* Layered atmospheric spruce silhouettes matching the painted evergreens in the hero landscape. */
 function ForestCurtainPaths({ isLight = false }: { isLight?: boolean }) {
+  const farFill = isLight ? "#45607B" : "#0E1D38"
+  const midFill = isLight ? "#243D59" : "#071022"
+  const frontFill = isLight ? "#12243A" : "#02060F"
+
   return (
     <>
-      {/* Inner conifer (solid silhouette matching foreground pines) */}
+      {/* Distant misty conifer */}
+      <path d={FOREST_PATHS.farBack} fill={farFill} opacity={isLight ? 0.68 : 0.72} />
+      {/* Mid-ground lush spruce */}
+      <path d={FOREST_PATHS.midTree} fill={midFill} opacity={isLight ? 0.88 : 0.92} />
+      {/* Tall foreground framing pine + low understory boughs */}
+      <path d={FOREST_PATHS.frontTall} fill={frontFill} />
+      <path d={FOREST_PATHS.edgeSapling} fill={frontFill} />
+      {/* Rolling organic hillside bank grounding all trunks seamlessly */}
       <path
-        d="M118 300 Q108 330 98 355 L110 350 Q98 388 84 420 L100 413 Q86 456 70 492 L90 483 Q74 532 56 572 L80 560 Q62 610 44 654 L70 642 L36 720 H200 L166 642 L192 654 Q174 610 156 560 L180 572 Q162 532 146 483 L166 492 Q150 456 136 413 L152 420 Q138 388 126 350 L138 355 Q128 330 118 300 Z"
-        fill={isLight ? "#142942" : "#02050D"}
+        d="M-10 730 V622 Q34 616 74 636 Q128 664 176 668 Q214 672 248 730 H-10 Z"
+        fill={frontFill}
       />
-      {/* Tall outer foreground pine */}
       <path
-        d="M0 720 V70 Q12 104 28 132 L14 128 Q30 168 48 204 L24 198 Q46 244 70 286 L36 276 Q62 328 92 376 L48 364 Q78 422 114 474 L62 458 Q96 520 136 576 L76 558 Q114 622 158 678 L168 720 H0 Z"
-        fill={isLight ? "#142942" : "#02050D"}
-      />
-      {/* Soft grounded hillside bank */}
-      <path
-        d="M0 720 V642 Q98 656 216 720 H0 Z"
-        fill={isLight ? "#142942" : "#02050D"}
+        d="M-10 730 V658 Q56 648 118 672 Q178 696 248 708 V730 H-10 Z"
+        fill={midFill}
+        opacity={isLight ? 0.35 : 0.45}
       />
     </>
   )
@@ -226,7 +370,7 @@ function ForestCurtainPaths({ isLight = false }: { isLight?: boolean }) {
 function ForestCurtainLeft({ isLight = false }: { isLight?: boolean }) {
   return (
     <svg
-      viewBox="0 0 220 720"
+      viewBox="0 0 250 720"
       fill="none"
       preserveAspectRatio="xMinYMax meet"
       aria-hidden="true"
@@ -240,13 +384,13 @@ function ForestCurtainLeft({ isLight = false }: { isLight?: boolean }) {
 function ForestCurtainRight({ isLight = false }: { isLight?: boolean }) {
   return (
     <svg
-      viewBox="0 0 220 720"
+      viewBox="0 0 250 720"
       fill="none"
       preserveAspectRatio="xMaxYMax meet"
       aria-hidden="true"
       className="h-full w-full"
     >
-      <g transform="translate(220 0) scale(-1 1)">
+      <g transform="translate(250 0) scale(-1 1)">
         <ForestCurtainPaths isLight={isLight} />
       </g>
     </svg>
@@ -291,24 +435,24 @@ export function HeroSection({
     restDelta: 0.0005,
   })
 
-  // Stage A (0 -> 0.32): Foreground forest curtains part outward smoothly
-  const leftTreeX = useTransform(smoothProgress, [0, 0.32], ["0%", "-116%"])
-  const rightTreeX = useTransform(smoothProgress, [0, 0.32], ["0%", "116%"])
-  const treeScale = useTransform(smoothProgress, [0, 0.32], [1, 1.16])
-  const treeOpacity = useTransform(smoothProgress, [0.12, 0.32], [1, 0])
+  // Stage A (0 -> 0.56): Foreground forest curtains part outward smoothly (~scroll 1)
+  const leftTreeX = useTransform(smoothProgress, [0, 0.56], ["0%", "-116%"])
+  const rightTreeX = useTransform(smoothProgress, [0, 0.56], ["0%", "116%"])
+  const treeScale = useTransform(smoothProgress, [0, 0.56], [1, 1.16])
+  const treeOpacity = useTransform(smoothProgress, [0.22, 0.56], [1, 0])
 
   // Subtle whisper scroll cue fades away smoothly once scrolling starts
-  const cueOpacity = useTransform(smoothProgress, [0, 0.1], [1, 0])
-  const cueY = useTransform(smoothProgress, [0, 0.1], [0, 10])
+  const cueOpacity = useTransform(smoothProgress, [0, 0.14], [1, 0])
+  const cueY = useTransform(smoothProgress, [0, 0.14], [0, 10])
 
   // Layer z-0: Sky & glowing moon gently sink downward for atmospheric depth
   const skyY = useTransform(smoothProgress, [0, 1], ["0%", "5.5%"])
   const skyScale = useTransform(smoothProgress, [0, 1], [1, 1.045])
 
-  // Layer z-20: Giant "WELCOME TO MY PORTFOLIO" glides up smoothly behind the character
-  const titleOpacity = useTransform(smoothProgress, [0.08, 0.34], [0, 1])
-  const titleY = useTransform(smoothProgress, [0.08, 0.4, 1], [28, 0, -14])
-  const titleScale = useTransform(smoothProgress, [0.08, 0.4], [0.95, 1])
+  // Layer z-20: Giant "WELCOME TO MY PORTFOLIO" glides up smoothly (~scroll 2)
+  const titleOpacity = useTransform(smoothProgress, [0.24, 0.62], [0, 1])
+  const titleY = useTransform(smoothProgress, [0.24, 0.68, 1], [38, 0, -14])
+  const titleScale = useTransform(smoothProgress, [0.24, 0.68], [0.93, 1])
 
   // Layer z-30: Interactive living character gently rises for parallax depth
   const charY = useTransform(smoothProgress, [0, 1], [0, -24])
@@ -320,10 +464,10 @@ export function HeroSection({
   const heroStageScale = useTransform(smoothExit, [0.1, 1], [1, 0.97])
 
   // Layer z-50: Action pills stay bright through hero, fade smoothly as About enters
-  const ctaReveal = useTransform(smoothProgress, [0.24, 0.42], [0, 1])
+  const ctaReveal = useTransform(smoothProgress, [0.52, 0.74], [0, 1])
   const ctaExit = useTransform(smoothExit, [0, 0.42], [1, 0])
   const ctaOpacity = useTransform([ctaReveal, ctaExit], ([r, e]: number[]) => r * e)
-  const ctaY = useTransform(smoothProgress, [0.24, 0.42], [14, 0])
+  const ctaY = useTransform(smoothProgress, [0.52, 0.74], [16, 0])
   const ctaPointer = useTransform(ctaOpacity, (v) => (v > 0.2 ? "auto" : "none"))
 
   return (
@@ -332,7 +476,7 @@ export function HeroSection({
       ref={heroRef}
       className={`relative w-full transition-colors duration-500 ${
         isLight ? "bg-[#FAF7F2]" : "bg-[#050510]"
-      } ${reduceMotion ? "h-[100svh]" : "h-[155svh] md:h-[180vh]"}`}
+      } ${reduceMotion ? "h-[100svh]" : "h-[210svh] md:h-[235vh]"}`}
     >
       {/* Sticky full-viewport stage (pinned while scroll drives all depth layers) */}
       <motion.div
@@ -386,25 +530,24 @@ export function HeroSection({
             }`}
           />
 
-          {/* Smooth atmospheric moon / sun halation locked to exact celestial center (50%, 28.8%) */}
+          {/* Pixel-locked moon / sunrise atmospheric glow mirroring the exact 16:9 image bounds */}
           <div
             aria-hidden="true"
-            className={isLight ? "sun-glow-anchor" : "moon-glow-anchor"}
+            className={`celestial-glow-anchor ${isLight ? "is-day" : "is-night"}`}
           >
-            {isLight ? (
-              <>
-                <div className="moon-glow-layer sun-glow-aura animate-moon-aura" />
-                <div className="moon-glow-layer sun-glow-corona animate-moon-glow" />
-                <div className="moon-glow-layer sun-glow-rim animate-moon-glow" />
-                <div className="moon-glow-layer sun-disc" />
-              </>
-            ) : (
-              <>
-                <div className="moon-glow-layer moon-glow-aura animate-moon-aura" />
-                <div className="moon-glow-layer moon-glow-corona animate-moon-glow" />
-                <div className="moon-glow-layer moon-glow-rim animate-moon-glow" />
-              </>
-            )}
+            <div className="celestial-glow-frame">
+              {isLight ? (
+                <>
+                  <div className="celestial-glow-layer sun-glow-aura animate-moon-aura" />
+                  <div className="celestial-glow-layer sun-glow-corona animate-moon-glow" />
+                </>
+              ) : (
+                <>
+                  <div className="celestial-glow-layer moon-glow-aura animate-moon-aura" />
+                  <div className="celestial-glow-layer moon-glow-corona animate-moon-glow" />
+                </>
+              )}
+            </div>
           </div>
 
           {!isLight &&
@@ -793,7 +936,7 @@ function Portrait3DCard({
             : "border-[#38BDF8]/45 bg-[#081228]/95 text-[#7DD3FC] shadow-[0_10px_24px_rgba(2,6,23,0.65)]"
         }`}
       >
-        <span className="animate-orbit-float inline-block">UI Design</span>
+        <span className="animate-orbit-float inline-block">Palembang</span>
       </motion.span>
       <motion.span
         aria-hidden="true"
@@ -808,7 +951,7 @@ function Portrait3DCard({
           className="animate-orbit-float inline-block"
           style={{ animationDelay: "1.4s" }}
         >
-          Next.js
+          UMDP Sem 5
         </span>
       </motion.span>
       <motion.span
@@ -824,7 +967,7 @@ function Portrait3DCard({
           className="animate-orbit-float inline-block"
           style={{ animationDelay: "2.4s" }}
         >
-          QA Testing
+          DPIB &apos;24
         </span>
       </motion.span>
 
@@ -981,12 +1124,12 @@ function Portrait3DCard({
                   style={{ transform: "translateZ(34px)" }}
                   className="flex flex-wrap gap-1.5 border-t border-white/10 pt-4"
                 >
-                  {["Figma", "Next.js", "TypeScript", "Laravel 13"].map((t) => (
+                  {["Trading", "Retro Game", "UI Visual", "AI Lab"].map((item) => (
                     <span
-                      key={t}
+                      key={item}
                       className="rounded-md border border-[#9AB3FF]/20 bg-white/6 px-2.5 py-1 font-mono text-[10px] text-[#E2E8F0]"
                     >
-                      {t}
+                      {item}
                     </span>
                   ))}
                 </div>
@@ -996,7 +1139,7 @@ function Portrait3DCard({
         </motion.div>
       </div>
 
-      {/* Mobile-visible discipline pills so desktop & mobile display identical tags */}
+      {/* Mobile-visible identity pills matching desktop */}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:hidden">
         <span
           className={`inline-flex rounded-full border px-3 py-1 font-mono text-[10px] font-bold ${
@@ -1005,7 +1148,7 @@ function Portrait3DCard({
               : "border-[#38BDF8]/45 bg-[#081228]/95 text-[#7DD3FC]"
           }`}
         >
-          UI Design
+          Palembang
         </span>
         <span
           className={`inline-flex rounded-full border px-3 py-1 font-mono text-[10px] font-bold ${
@@ -1014,7 +1157,7 @@ function Portrait3DCard({
               : "border-[#818CF8]/45 bg-[#081228]/95 text-[#C7D2FE]"
           }`}
         >
-          Next.js
+          UMDP Sem 5
         </span>
         <span
           className={`inline-flex rounded-full border px-3 py-1 font-mono text-[10px] font-bold ${
@@ -1023,7 +1166,7 @@ function Portrait3DCard({
               : "border-[#22D3EE]/45 bg-[#081228]/95 text-[#67E8F9]"
           }`}
         >
-          QA Testing
+          DPIB &apos;24
         </span>
       </div>
     </motion.div>
@@ -1038,7 +1181,7 @@ export function AboutSection({
   onJumpSection?: (id: string) => void
 }) {
   const [flipped, setFlipped] = useState(false)
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
 
   return (
     <section
@@ -1134,7 +1277,7 @@ export function AboutSection({
                       isLight ? "text-[#071127]" : "text-white"
                     }`}
                   >
-                    {t.about.summaryItems[1][1]}
+                    {lang === "en" ? "Information Systems" : "Sistem Informasi"}
                   </strong>{" "}
                   {t.about.bio1End}
                 </p>
@@ -1276,6 +1419,96 @@ export function AboutSection({
             </div>
           ))}
         </motion.div>
+
+        {/* Editorial Story Cards with bespoke Nano Banana illustrations */}
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {[
+            {
+              src: "/editorial-blueprint-to-ui.jpg",
+              alt:
+                lang === "en"
+                  ? "Illustration of architectural blueprints transforming into UI wireframes and a modern laptop"
+                  : "Ilustrasi cetak biru arsitektur berubah menjadi wireframe UI dan laptop modern",
+              eyebrow:
+                lang === "en"
+                  ? "Origin · SMKN 2 PLG"
+                  : "Asal Mula · SMKN 2 PLG",
+              title:
+                lang === "en"
+                  ? "From Blueprint to Interface"
+                  : "Dari Blueprint ke Antarmuka",
+              body:
+                lang === "en"
+                  ? "Starting in Building Design & Modeling (DPIB, 2021–2024) taught me proportion, drafting grids, and technical detail. At UMDP Information Systems, that mindset clicked naturally with UI wireframes and web code."
+                  : "Berangkat dari jurusan DPIB (2021–2024), saya terbiasa menata proporsi, garis bantu, dan detail teknis. Saat masuk Sistem Informasi UMDP, pola pikir itu langsung menyatu dengan wireframe UI dan kode web.",
+            },
+            {
+              src: "/editorial-beyond-code.jpg",
+              alt:
+                lang === "en"
+                  ? "Illustration of interests beyond code: candlestick chart, retro handheld console, UI color swatches, and AI prism"
+                  : "Ilustrasi minat di luar ngoding: grafik candlestick, konsol retro, palet UI, dan prisma AI",
+              eyebrow:
+                lang === "en"
+                  ? "Beyond Code · Interests"
+                  : "Beyond Code · Minat",
+              title:
+                lang === "en"
+                  ? "Trading, Retro Games, UI & AI Lab"
+                  : "Trading, Game Retro, UI & AI Lab",
+              body:
+                lang === "en"
+                  ? "Between Bilcode projects and my internship, I enjoy analyzing XAUUSD & stock markets, crafting retro mini games (/arcade), exploring visual UI layouts, and tinkering with AI automation."
+                  : "Saat tidak mengerjakan proyek Bilcode atau magang, saya senang menganalisa market XAUUSD & saham, meracik mini game retro (/arcade), mengeksplorasi antarmuka visual, dan ngoprek otomasi AI.",
+            },
+          ].map((story, idx) => (
+            <motion.article
+              key={story.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: idx * 0.08 }}
+              className={`glass-sheen group overflow-hidden rounded-2xl border ${
+                isLight
+                  ? "glass-day border-[#071127]/12"
+                  : "glass-night border-[#9AB3FF]/20"
+              }`}
+            >
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#050B1D]">
+                <Image
+                  src={story.src}
+                  alt={story.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 560px"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050B1D]/75 via-transparent to-transparent"
+                />
+                <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-[#050B1D]/72 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#93C5FD] backdrop-blur-md">
+                  {story.eyebrow}
+                </span>
+              </div>
+              <div className="p-6">
+                <h3
+                  className={`font-display text-lg font-bold tracking-tight ${
+                    isLight ? "text-[#071127]" : "text-white"
+                  }`}
+                >
+                  {story.title}
+                </h3>
+                <p
+                  className={`mt-2 text-sm leading-7 ${
+                    isLight ? "text-[#475569]" : "text-[#CBD5E1]"
+                  }`}
+                >
+                  {story.body}
+                </p>
+              </div>
+            </motion.article>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -1659,15 +1892,15 @@ function SkillFlowStepDot({
             ? {
                 opacity: 1,
                 backgroundColor: accent,
-                boxShadow: `0 0 16px ${accent}, 0 0 28px ${accent}99`,
+                boxShadow: `0 0 10px ${accent}99`,
               }
             : {
                 opacity: litOpacity,
                 backgroundColor: accent,
-                boxShadow: `0 0 16px ${accent}, 0 0 28px ${accent}aa`,
+                boxShadow: `0 0 10px ${accent}99`,
               }
         }
-        className="absolute -inset-[1px] rounded-full ring-2 ring-white/80"
+        className="absolute -inset-[1px] rounded-full ring-1 ring-white/60"
       />
       {/* Dim label (before touch) */}
       <span className="relative z-10">{String(idx + 1).padStart(2, "0")}</span>
@@ -1713,10 +1946,19 @@ function IlluminatedSkillCard({
     [start, peak],
     ["blur(1.5px)", "blur(0px)"]
   )
-  const veilOpacity = useTransform(progress, [start, peak], [0.48, 0])
+  const veilOpacity = useTransform(progress, [start, peak], [0.34, 0])
   const barScaleX = useTransform(progress, [start, peak], [0, 1])
-  const haloOpacity = useTransform(progress, [start, peak, settle], [0, 1, 0.38])
-  const iconScale = useTransform(progress, [start, peak, settle], [0.82, 1.15, 1])
+  const outerHaloOpacity = useTransform(
+    progress,
+    [start, peak, settle],
+    [0, isLight ? 0.16 : 0.24, isLight ? 0.04 : 0.08]
+  )
+  const innerGlowOpacity = useTransform(
+    progress,
+    [start, peak, settle],
+    [0, isLight ? 0.14 : 0.22, isLight ? 0.05 : 0.09]
+  )
+  const iconScale = useTransform(progress, [start, peak, settle], [0.88, 1.08, 1])
 
   return (
     <motion.div
@@ -1732,25 +1974,23 @@ function IlluminatedSkillCard({
       }
       className="relative will-change-[transform,opacity,filter]"
     >
-      {/* Ambient edge bloom behind each card lighting up with its signature accent */}
+      {/* Subtle whisper edge glow behind each card (never thick or neon-heavy) */}
       <motion.span
         aria-hidden="true"
         style={
           reduceMotion
-            ? { opacity: 0.18, backgroundColor: skill.accent }
-            : { opacity: haloOpacity, backgroundColor: skill.accent }
+            ? { opacity: isLight ? 0.06 : 0.1, backgroundColor: skill.accent }
+            : { opacity: outerHaloOpacity, backgroundColor: skill.accent }
         }
-        className={`pointer-events-none absolute -inset-[2px] rounded-[1.1rem] blur-md will-change-[opacity] ${
-          isLight ? "opacity-40" : ""
-        }`}
+        className="pointer-events-none absolute -inset-[1px] rounded-[1.05rem] blur-sm will-change-[opacity]"
       />
 
       <SpotlightCard
-        spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
-        className={`group relative h-full rounded-2xl transition-transform duration-300 hover:-translate-y-1 ${
+        spotlightColor={isLight ? "rgba(37, 99, 235, 0.08)" : "rgba(59, 130, 246, 0.1)"}
+        className={`group relative h-full rounded-2xl transition-transform duration-300 hover:-translate-y-0.5 ${
           isLight
-            ? "glass-day hover:border-[#2563EB]/45"
-            : "glass-night hover:border-[#3B82F6]/45"
+            ? "glass-day hover:border-[#2563EB]/35"
+            : "glass-night hover:border-[#3B82F6]/35"
         }`}
       >
         <article className="relative flex h-full flex-col overflow-hidden p-7">
@@ -1765,31 +2005,31 @@ function IlluminatedSkillCard({
             />
           )}
 
-          {/* Top accent beam sweeping smoothly left → right */}
+          {/* Hairline top accent beam sweeping smoothly left → right */}
           <motion.span
             aria-hidden="true"
             style={
               reduceMotion
                 ? {
-                    background: `linear-gradient(90deg, ${skill.accent}, transparent)`,
+                    background: `linear-gradient(90deg, ${skill.accent}aa, transparent)`,
                   }
                 : {
                     scaleX: barScaleX,
-                    background: `linear-gradient(90deg, ${skill.accent}, #E0F2FE, ${skill.accent}44)`,
+                    background: `linear-gradient(90deg, ${skill.accent}cc, ${skill.accent}55, transparent)`,
                   }
             }
-            className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[3px] origin-left"
+            className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[1.5px] origin-left"
           />
 
-          {/* Soft inner corner illumination */}
+          {/* Soft restrained inner corner tint */}
           <motion.span
             aria-hidden="true"
             style={
               reduceMotion
-                ? { opacity: 0.15, backgroundColor: skill.accent }
-                : { opacity: haloOpacity, backgroundColor: skill.accent }
+                ? { opacity: isLight ? 0.06 : 0.1, backgroundColor: skill.accent }
+                : { opacity: innerGlowOpacity, backgroundColor: skill.accent }
             }
-            className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl ${
+            className={`pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full blur-2xl ${
               isLight ? "mix-blend-multiply" : "mix-blend-screen"
             }`}
           />
@@ -1835,21 +2075,6 @@ function IlluminatedSkillCard({
           >
             {skill.desc}
           </p>
-
-          <div className="relative z-10 mt-6 flex flex-wrap gap-2">
-            {skill.items.map((tech) => (
-              <span
-                key={tech}
-                className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-medium ${
-                  isLight
-                    ? "border-[#071127]/10 bg-[#F1F5F9] text-[#1E293B]"
-                    : "border-white/12 bg-white/6 text-[#E2E8F0]"
-                }`}
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
 
           <div
             className={`relative z-10 mt-auto border-t pt-4 ${
@@ -1959,7 +2184,6 @@ export function SkillsAndJourneySection({
   const skillsRailScale = useTransform(skillsProgress, [0, 1], [0, 1])
 
   const skillIcons = [Palette, Code2, Database, Smartphone, Cpu, Wrench]
-  const marqueeTools = [...softwareTools, ...softwareTools]
   const visibleTools = softwareTools.filter((t) => matchesToolFilter(t.group, toolFilter))
 
   return (
@@ -2045,7 +2269,7 @@ export function SkillsAndJourneySection({
           </div>
         </div>
 
-        {/* Divider & Sub-chapter 2B: Skills & Tech Stack */}
+        {/* Divider & Sub-chapter 2B: Skills & Tech Stack — ONE focused, non-repetitive section */}
         <div
           className={`mb-8 border-t pt-14 ${
             isLight ? "border-[#071127]/10" : "border-white/10"
@@ -2074,86 +2298,8 @@ export function SkillsAndJourneySection({
           </h3>
         </div>
 
-        {/* Bento Skills Overview Row */}
-        <div className="mb-5 grid gap-5 md:grid-cols-12">
-          <SpotlightCard
-            spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
-            className={`rounded-2xl p-6 md:col-span-5 ${
-              isLight ? "glass-day" : "glass-night"
-            }`}
-          >
-            <p
-              className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${
-                isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
-              }`}
-            >
-              {t.skills.primaryRoles}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {primaryRoleTags.map((role) => (
-                <span
-                  key={role}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                    isLight
-                      ? "border-[#071127]/12 bg-[#F8FAFC] text-[#0F172A]"
-                      : "border-[#9AB3FF]/20 bg-white/[0.06] text-white"
-                  }`}
-                >
-                  {role}
-                </span>
-              ))}
-            </div>
-          </SpotlightCard>
-
-          <SpotlightCard
-            spotlightColor="rgba(255, 255, 255, 0.16)"
-            className="flex flex-col justify-between rounded-2xl border border-[#60A5FA]/35 bg-gradient-to-br from-[#2563EB] via-[#4338CA] to-[#0E1E4A] p-6 shadow-[0_18px_45px_rgba(37,99,235,0.28)] md:col-span-3"
-          >
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#DBEAFE]">
-              Fokus Aktif
-            </p>
-            <div className="mt-4">
-              <p className="font-display text-4xl font-bold leading-none text-white">
-                {projects.length} Proyek
-              </p>
-              <p className="mt-1.5 text-xs text-[#E0E7FF]">
-                Design, Fullstack, Mobile, AI &amp; QA
-              </p>
-            </div>
-          </SpotlightCard>
-
-          <SpotlightCard
-            spotlightColor={isLight ? "rgba(37, 99, 235, 0.1)" : undefined}
-            className={`rounded-2xl p-6 md:col-span-4 ${
-              isLight ? "glass-day" : "glass-night"
-            }`}
-          >
-            <p
-              className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${
-                isLight ? "text-[#2563EB]" : "text-[#60A5FA]"
-              }`}
-            >
-              Soft Skills
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {softSkills.map((s) => (
-                <span
-                  key={s}
-                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
-                    isLight
-                      ? "border-[#071127]/12 bg-[#F8FAFC] text-[#334155]"
-                      : "border-white/12 bg-white/[0.04] text-[#CBD5E1]"
-                  }`}
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
-          </SpotlightCard>
-        </div>
-
-        {/* Sequential Scroll-Illuminated Core 6-card Skills Bento Grid */}
-        <div ref={skillsGridRef} className="mt-8">
+        {/* Sequential Scroll-Illuminated Core 6-card Discipline Grid */}
+        <div ref={skillsGridRef} className="mt-6">
           {/* Sleek live step rail showing 01 → 06 lighting up in sequence */}
           <div
             aria-hidden="true"
@@ -2293,34 +2439,9 @@ export function SkillsAndJourneySection({
               </div>
             ))}
           </div>
-
-          {/* Horizontal smooth marquee ticker underneath */}
-          <div
-            className={`mt-5 overflow-hidden border-t pt-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] ${
-              isLight ? "border-[#071127]/10" : "border-white/8"
-            }`}
-          >
-            <div className="animate-marquee-slow flex items-center gap-6 pr-6">
-              {marqueeTools.map((tool, idx) => (
-                <span
-                  key={`${tool.key}-ticker-${idx}`}
-                  className={`inline-flex shrink-0 items-center gap-2 font-mono text-[11px] font-medium ${
-                    isLight ? "text-[#475569]" : "text-[#9AA8C7]"
-                  }`}
-                >
-                  <span
-                    className="size-1.5 rounded-full"
-                    style={{ backgroundColor: tool.color }}
-                    aria-hidden
-                  />
-                  {tool.name}
-                </span>
-              ))}
-            </div>
-          </div>
         </div>
 
-        {/* Divider & Sub-chapter 2C: Process & Summary Folders */}
+        {/* Divider & Sub-chapter 2C: Process */}
         <div
           className={`mt-16 border-t pt-4 ${
             isLight ? "border-[#071127]/10" : "border-white/10"
@@ -2328,141 +2449,7 @@ export function SkillsAndJourneySection({
         >
           <ProcessStepper isLight={isLight} />
         </div>
-
-        <GlassFoldersShowcase isLight={isLight} />
       </div>
     </section>
-  )
-}
-
-function GlassFoldersShowcase({ isLight = false }: { isLight?: boolean }) {
-  const folders = [
-    {
-      count: `${projects.length}`,
-      label: "Proyek",
-      sub: "SWMS · RapiLaporan · XAU · +8",
-      href: "#proyek",
-      color: "#2563EB",
-      icon: FolderOpen,
-      sheets: ["SWMS", "RapiLaporan", "XAU Terminal"],
-    },
-    {
-      count: `${skills.length}`,
-      label: "Bidang Keahlian",
-      sub: "Design · Fullstack · Mobile · AI",
-      href: "#keahlian",
-      color: "#4F46E5",
-      icon: Layers,
-      sheets: ["Fullstack", "Flutter", "AI & ML"],
-    },
-    {
-      count: `${allTechItems.length}`,
-      label: "Teknologi & Tools",
-      sub: "Next.js · Laravel · Flutter · PyTorch",
-      href: "#keahlian",
-      color: "#06B6D4",
-      icon: Code2,
-      sheets: ["Next.js", "Laravel", "PyTorch"],
-    },
-  ]
-
-  return (
-    <div className="mt-20">
-      <div className="mb-8 text-center">
-        <p
-          className={`font-mono text-[11px] font-semibold uppercase tracking-[0.22em] ${
-            isLight ? "text-[#2563EB]" : "text-[#93C5FD]"
-          }`}
-        >
-          Ringkasan Karya
-        </p>
-        <p
-          className={`mt-1 text-sm ${
-            isLight ? "text-[#475569]" : "text-[#9AA8C7]"
-          }`}
-        >
-          Arahkan kursor atau klik folder untuk melihat pratinjau cepat.
-        </p>
-      </div>
-
-      <div className="grid gap-6 sm:grid-cols-3">
-        {folders.map((folder, idx) => {
-          const Icon = folder.icon
-          return (
-            <motion.a
-              key={folder.label}
-              href={folder.href}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
-              className="group relative flex flex-col items-center rounded-2xl p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#60A5FA]"
-            >
-              <div className="relative h-48 w-full max-w-[260px]">
-                <div
-                  className="absolute inset-x-0 bottom-0 top-8 rounded-2xl border border-white/15 shadow-[0_20px_45px_rgba(2,6,23,0.5)]"
-                  style={{
-                    background: `linear-gradient(145deg, ${folder.color}66, #091124 85%)`,
-                  }}
-                />
-                <div
-                  className="absolute left-0 top-4 h-6 w-24 rounded-t-xl border-x border-t border-white/18"
-                  style={{ background: `${folder.color}80` }}
-                />
-
-                {folder.sheets.map((sheet, sIdx) => (
-                  <div
-                    key={sheet}
-                    className={`absolute left-1/2 top-11 flex h-24 w-[76%] -translate-x-1/2 items-start justify-between rounded-xl border border-[#071127]/12 bg-white px-3 py-2 text-[#071127] shadow-lg transition-all duration-300 ${
-                      sIdx === 0
-                        ? "-rotate-6 group-hover:-translate-x-[68%] group-hover:-translate-y-8 group-hover:-rotate-12"
-                        : sIdx === 1
-                          ? "translate-y-0 group-hover:-translate-y-11"
-                          : "rotate-6 group-hover:-translate-x-[32%] group-hover:-translate-y-7 group-hover:rotate-12"
-                    }`}
-                  >
-                    <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#1D4ED8]">
-                      {sheet}
-                    </span>
-                    <span
-                      className="size-1.5 rounded-full"
-                      style={{ backgroundColor: folder.color }}
-                    />
-                  </div>
-                ))}
-
-                <div className="absolute inset-x-0 bottom-0 flex h-[58%] flex-col justify-between rounded-2xl border border-white/22 bg-[#0B142C]/78 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl transition-transform duration-300 group-hover:translate-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="grid size-8 place-items-center rounded-lg text-white shadow-inner"
-                      style={{ backgroundColor: `${folder.color}cc` }}
-                    >
-                      <Icon size={15} aria-hidden />
-                    </span>
-                    <ArrowUpRight
-                      size={16}
-                      className="text-white/70 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
-                      aria-hidden
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-display text-3xl font-bold leading-none text-white">
-                        {folder.count}
-                      </span>
-                      <span className="text-xs font-semibold text-[#E2E8F0]">
-                        {folder.label}
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-[11px] text-[#CBD5E1]">{folder.sub}</p>
-                  </div>
-                </div>
-              </div>
-            </motion.a>
-          )
-        })}
-      </div>
-    </div>
   )
 }

@@ -114,6 +114,80 @@
   }
 }
 
+/* Theme-matched sleek scrollbars (dark & light, zero stark white track on dark surfaces) */
+.scroll-theme-dark,
+html[data-scroll-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 178, 255, 0.32) rgba(6, 12, 28, 0.45);
+}
+
+.scroll-theme-light,
+html[data-scroll-theme="light"] {
+  color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.24) rgba(241, 245, 249, 0.6);
+}
+
+.scroll-theme-dark::-webkit-scrollbar,
+.scroll-theme-light::-webkit-scrollbar,
+html[data-scroll-theme="dark"]::-webkit-scrollbar,
+html[data-scroll-theme="light"]::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-theme-dark::-webkit-scrollbar-button,
+.scroll-theme-light::-webkit-scrollbar-button,
+html[data-scroll-theme="dark"]::-webkit-scrollbar-button,
+html[data-scroll-theme="light"]::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.scroll-theme-dark::-webkit-scrollbar-track,
+html[data-scroll-theme="dark"]::-webkit-scrollbar-track {
+  background: rgba(6, 12, 28, 0.35);
+  border-radius: 9999px;
+}
+
+.scroll-theme-dark::-webkit-scrollbar-thumb,
+html[data-scroll-theme="dark"]::-webkit-scrollbar-thumb {
+  background: rgba(148, 178, 255, 0.3);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+}
+
+.scroll-theme-dark::-webkit-scrollbar-thumb:hover,
+html[data-scroll-theme="dark"]::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 165, 250, 0.62);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.scroll-theme-light::-webkit-scrollbar-track,
+html[data-scroll-theme="light"]::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.55);
+  border-radius: 9999px;
+}
+
+.scroll-theme-light::-webkit-scrollbar-thumb,
+html[data-scroll-theme="light"]::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+}
+
+.scroll-theme-light::-webkit-scrollbar-thumb:hover,
+html[data-scroll-theme="light"]::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.55);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
 .font-display {
   font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
 }
@@ -355,170 +429,121 @@
   will-change: opacity, transform;
 }
 
-/* Smooth atmospheric moonlight halation layers (zero hard ring edges or banding) */
-.moon-glow-anchor {
+/* Pixel-locked celestial glow frame — mirrors <Image fill className="object-cover object-top" />
+   without container-type:size, translate(-50%,-50%), or filter:blur(), preventing the iOS Safari
+   compositor bug that split/shifted the sun aura up-left on mobile viewports. */
+.celestial-glow-anchor {
   position: absolute;
   inset: 0;
-  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.celestial-glow-anchor.is-night {
   mix-blend-mode: screen;
 }
 
-.moon-glow-layer {
-  --moon-unit: max(100cqh, 56.25cqw);
-  position: absolute;
-  left: 50%;
-  top: calc(0.2877 * var(--moon-unit));
-  border-radius: 9999px;
-  transform: translate(-50%, -50%);
-  transform-origin: center;
-  pointer-events: none;
-}
-
-.moon-glow-aura {
-  width: calc(0.86 * var(--moon-unit));
-  height: calc(0.86 * var(--moon-unit));
-  filter: blur(18px);
-  background: radial-gradient(
-    circle,
-    rgba(219, 234, 254, 0.2) 0%,
-    rgba(186, 230, 253, 0.145) 14%,
-    rgba(147, 197, 253, 0.1) 26%,
-    rgba(110, 168, 250, 0.064) 38%,
-    rgba(79, 134, 235, 0.036) 50%,
-    rgba(59, 130, 246, 0.017) 62%,
-    rgba(59, 130, 246, 0.005) 74%,
-    rgba(59, 130, 246, 0) 86%
-  );
-}
-
-.moon-glow-corona {
-  width: calc(0.46 * var(--moon-unit));
-  height: calc(0.46 * var(--moon-unit));
-  filter: blur(10px);
-  background: radial-gradient(
-    circle,
-    rgba(240, 249, 255, 0.24) 0%,
-    rgba(224, 242, 254, 0.21) 22%,
-    rgba(186, 230, 253, 0.165) 36%,
-    rgba(147, 197, 253, 0.11) 48%,
-    rgba(125, 185, 252, 0.06) 60%,
-    rgba(96, 165, 250, 0.025) 73%,
-    rgba(59, 130, 246, 0.006) 86%,
-    rgba(59, 130, 246, 0) 98%
-  );
-}
-
-.moon-glow-rim {
-  width: calc(0.28 * var(--moon-unit));
-  height: calc(0.28 * var(--moon-unit));
-  filter: blur(6px);
-  background: radial-gradient(
-    circle,
-    rgba(240, 249, 255, 0.2) 0%,
-    rgba(224, 242, 254, 0.17) 36%,
-    rgba(186, 230, 253, 0.115) 54%,
-    rgba(147, 197, 253, 0.05) 70%,
-    rgba(147, 197, 253, 0.012) 85%,
-    rgba(147, 197, 253, 0) 98%
-  );
-}
-
-/* Sunrise golden sun anchor (normal blend mode so the sun reads crisply against a bright sky) */
-.sun-glow-anchor {
-  position: absolute;
-  inset: 0;
-  container-type: size;
-  pointer-events: none;
+.celestial-glow-anchor.is-day {
   mix-blend-mode: normal;
 }
 
-.sun-glow-aura {
-  width: calc(0.68 * var(--moon-unit));
-  height: calc(0.68 * var(--moon-unit));
-  filter: blur(22px);
+.celestial-glow-frame {
+  position: relative;
+  flex: none;
+  min-width: 100%;
+  min-height: 100%;
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+}
+
+.celestial-glow-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50.12% 28.25%;
+}
+
+.moon-glow-aura {
   background: radial-gradient(
-    circle,
-    rgba(251, 191, 36, 0.26) 0%,
-    rgba(245, 158, 11, 0.15) 24%,
-    rgba(249, 115, 22, 0.07) 46%,
-    rgba(251, 146, 60, 0) 76%
+    circle at 50.73% 28.33%,
+    rgba(219, 234, 254, 0.22) 0%,
+    rgba(186, 230, 253, 0.145) 8%,
+    rgba(147, 197, 253, 0.09) 16%,
+    rgba(96, 165, 250, 0.042) 26%,
+    rgba(59, 130, 246, 0.012) 38%,
+    rgba(59, 130, 246, 0) 50%
+  );
+  transform-origin: 50.73% 28.33%;
+}
+
+.moon-glow-corona {
+  background: radial-gradient(
+    circle at 50.73% 28.33%,
+    rgba(240, 249, 255, 0.24) 0%,
+    rgba(224, 242, 254, 0.18) 6%,
+    rgba(186, 230, 253, 0.115) 11%,
+    rgba(147, 197, 253, 0.055) 17%,
+    rgba(59, 130, 246, 0) 25%
+  );
+  transform-origin: 50.73% 28.33%;
+}
+
+/* Soft sunrise atmospheric glow locked to the painted sun in hero-day-landscape.jpg
+   (no hard .sun-disc overlay so mobile never renders a harsh double sun). */
+.sun-glow-aura {
+  background: radial-gradient(
+    circle at 50.12% 28.25%,
+    rgba(255, 247, 224, 0.28) 0%,
+    rgba(253, 214, 130, 0.18) 9%,
+    rgba(251, 176, 86, 0.095) 19%,
+    rgba(249, 146, 60, 0.032) 31%,
+    rgba(249, 146, 60, 0) 44%
   );
 }
 
 .sun-glow-corona {
-  width: calc(0.3 * var(--moon-unit));
-  height: calc(0.3 * var(--moon-unit));
-  filter: blur(10px);
   background: radial-gradient(
-    circle,
-    rgba(254, 243, 199, 0.44) 0%,
-    rgba(251, 191, 36, 0.24) 36%,
-    rgba(245, 158, 11, 0.1) 62%,
-    rgba(245, 158, 11, 0) 90%
+    circle at 50.12% 28.25%,
+    rgba(255, 253, 240, 0.34) 0%,
+    rgba(254, 235, 180, 0.2) 5.5%,
+    rgba(251, 191, 36, 0.09) 11%,
+    rgba(251, 191, 36, 0) 18%
   );
-}
-
-.sun-glow-rim {
-  width: calc(0.17 * var(--moon-unit));
-  height: calc(0.17 * var(--moon-unit));
-  filter: blur(5px);
-  background: radial-gradient(
-    circle,
-    rgba(255, 251, 235, 0.5) 0%,
-    rgba(252, 211, 77, 0.3) 50%,
-    rgba(245, 158, 11, 0.12) 76%,
-    rgba(245, 158, 11, 0) 98%
-  );
-}
-
-.sun-disc {
-  width: calc(0.114 * var(--moon-unit));
-  height: calc(0.114 * var(--moon-unit));
-  opacity: 0.88;
-  background: radial-gradient(
-    circle,
-    #fffdf5 0%,
-    #fef3c7 45%,
-    #fcd34d 80%,
-    rgba(245, 158, 11, 0.82) 100%
-  );
-  box-shadow:
-    0 0 14px rgba(251, 191, 36, 0.42),
-    0 0 34px rgba(245, 158, 11, 0.24),
-    0 0 64px rgba(249, 115, 22, 0.12);
 }
 
 @keyframes moon-glow-breathe {
   0%, 100% {
-    opacity: 0.78;
-    scale: 0.99;
+    opacity: 0.72;
+    transform: scale(0.985);
   }
   50% {
     opacity: 1;
-    scale: 1.028;
+    transform: scale(1.03);
   }
 }
 
 @keyframes moon-aura-breathe {
   0%, 100% {
-    opacity: 0.74;
-    scale: 0.985;
+    opacity: 0.68;
+    transform: scale(0.98);
   }
   50% {
     opacity: 1;
-    scale: 1.032;
+    transform: scale(1.04);
   }
 }
 
 .animate-moon-glow {
   animation: moon-glow-breathe 6.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  will-change: opacity, scale;
+  will-change: opacity, transform;
 }
 
 .animate-moon-aura {
   animation: moon-aura-breathe 6.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  will-change: opacity, scale;
+  will-change: opacity, transform;
 }
 
 /* Subtle pulsing lens reflection & starlight glint on glasses */

@@ -999,7 +999,7 @@ export function ProjectsSection({
                     </button>
                   </div>
 
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-8">
+                  <div className="scroll-theme-light min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-8">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className="inline-flex rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white"
@@ -1742,7 +1742,11 @@ export function ContactAndGuestbookSection({
               )}
             </form>
 
-            <div className="mt-6 max-h-[300px] flex-1 space-y-3 overflow-y-auto pr-1">
+            <div
+              className={`mt-6 max-h-[300px] flex-1 space-y-3 overflow-y-auto pr-1.5 ${
+                fullDarkMode ? "scroll-theme-dark" : "scroll-theme-light"
+              }`}
+            >
               {entries.length === 0 ? (
                 <div
                   className={`flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center ${
