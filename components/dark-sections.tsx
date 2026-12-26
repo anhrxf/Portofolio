@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import {
   AnimatePresence,
@@ -38,7 +38,6 @@ import {
 import { FaGithub, FaInstagram } from "react-icons/fa"
 import {
   SiAxios,
-  SiCplusplus,
   SiDart,
   SiDocker,
   SiExpress,
@@ -195,8 +194,6 @@ function ToolIcon({ toolKey, color }: { toolKey: ToolKey; color: string }) {
       return <FileCode2 {...props} />
     case "jspdf":
       return <FileText {...props} />
-    case "cpp":
-      return <SiCplusplus {...props} />
     case "word":
       return <FileText {...props} />
   }
@@ -1338,58 +1335,97 @@ function matchesToolFilter(group: string, filter: ToolFilter): boolean {
 function IlluminatedTimelineItem({
   item,
   idx,
-  total,
+  nodePos,
   progress,
   isLight,
   isOpen,
   onToggle,
+  registerNode,
 }: {
   item: (typeof journeyMilestones)[number]
   idx: number
-  total: number
+  nodePos: number
   progress: MotionValue<number>
   isLight: boolean
   isOpen: boolean
   onToggle: () => void
+  registerNode: (idx: number, el: HTMLSpanElement | null) => void
 }) {
   const reduceMotion = useReducedMotion()
   const isLeft = idx % 2 === 0
-  const start = Math.max(0, (idx / total) * 0.86 - 0.04)
-  const end = Math.min(1, start + 0.24)
 
-  const litOpacity = useTransform(progress, [start, end], [0.34, 1])
-  const litScale = useTransform(progress, [start, end], [0.962, 1])
-  const litY = useTransform(progress, [start, end], [18, 0])
+  // Single measured anchor (`nodePos` = exact vertical center of this card's dot on the rail)
+  // Causal chain: card starts emerging → beam reaches card's dot → dot ignites & card sharpens together.
+  // While the card is still blurry (`progress < sharpAt`), the beam has NOT passed the dot and the dot stays muted.
+  const start = Math.max(0, nodePos - 0.085)
+  const sharpAt = Math.max(0.02, nodePos)
+  const settle = Math.min(1, sharpAt + 0.065)
+
+  const litOpacity = useTransform(progress, [start, sharpAt], [0.34, 1])
+  const litScale = useTransform(progress, [start, sharpAt], [0.962, 1])
+  const litY = useTransform(progress, [start, sharpAt], [18, 0])
   const blurValue = useTransform(
     progress,
-    [start, end],
+    [start, sharpAt],
     ["blur(1.5px)", "blur(0px)"]
   )
-  const veilOpacity = useTransform(progress, [start, end], [0.48, 0])
-  const barScaleX = useTransform(progress, [start, end], [0, 1])
-  // Dot sits dark until the vertical beam line touches `start`, then lights up & glows brightly
-  const dotLitOpacity = useTransform(progress, [start - 0.015, start + 0.055], [0, 1])
+  const veilOpacity = useTransform(progress, [start, sharpAt], [0.48, 0])
+  const barScaleX = useTransform(progress, [start, sharpAt], [0, 1])
+
+  // Vertical line segment coupled directly to this card's focus/blur state
+  const segOpacity = useTransform(progress, [start, sharpAt], [0, 1])
+  const segBlur = useTransform(
+    progress,
+    [start, sharpAt],
+    ["blur(1.8px)", "blur(0px)"]
+  )
+
+  // Dot strictly follows the beam reaching `nodePos` & the card coming into focus
+  const dotStart = Math.max(0, sharpAt - 0.028)
+  const dotLitOpacity = useTransform(progress, [dotStart, sharpAt], [0, 1])
+  const dotBlur = useTransform(
+    progress,
+    [Math.max(0, sharpAt - 0.045), sharpAt],
+    ["blur(1.2px)", "blur(0px)"]
+  )
   const dotScale = useTransform(
     progress,
-    [start - 0.01, start + 0.06, end],
-    [0.88, 1.48, 1.1]
+    [Math.max(0, sharpAt - 0.03), sharpAt, settle],
+    [0.88, 1.38, 1.1]
   )
   const glowOpacity = useTransform(
     progress,
-    [start, (start + end) * 0.55, end, Math.min(1, end + 0.16)],
-    [0, 0.95, 0.5, 0.25]
+    [start, Math.max(start + 0.01, sharpAt - 0.005), sharpAt, Math.min(1, settle + 0.1)],
+    [0, 0.7, 0.9, 0.25]
   )
 
   return (
     <div className="relative md:grid md:grid-cols-2 md:items-start md:gap-10">
-      {/* Timeline node: outer span locks exact center on line (11px mobile / 50% desktop); inner span scales freely */}
-      <span
+      {/* Card-coupled glowing line segment: stays dim/blurred while card is blurry, sharpens with card */}
+      <motion.span
         aria-hidden="true"
-        className="pointer-events-none absolute -left-[17px] top-7 z-10 -translate-x-1/2 md:left-1/2"
+        style={
+          reduceMotion
+            ? { opacity: 0.75 }
+            : {
+                opacity: segOpacity,
+                filter: segBlur,
+                scaleY: barScaleX,
+                transformOrigin: "top",
+              }
+        }
+        className="pointer-events-none absolute -left-[17px] inset-y-0 z-[5] w-[3px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#2563EB]/75 via-[#60A5FA] to-[#22D3EE]/75 shadow-[0_0_10px_rgba(59,130,246,0.55)] will-change-[transform,opacity,filter] md:left-1/2"
+      />
+
+      {/* Timeline node: outer span locks exact center on line (11px mobile / 50% desktop) and vertical center of card; inner span scales freely */}
+      <span
+        ref={(el) => registerNode(idx, el)}
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[17px] top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 md:left-1/2"
       >
         <motion.span
-          style={reduceMotion ? undefined : { scale: dotScale }}
-          className={`relative block size-3.5 origin-center rounded-full border-2 will-change-transform ${
+          style={reduceMotion ? undefined : { scale: dotScale, filter: dotBlur }}
+          className={`relative block size-3.5 origin-center rounded-full border-2 will-change-[transform,filter] ${
             isLight
               ? "border-[#94A3B8] bg-[#E2E8F0]"
               : "border-white/20 bg-[#0A1020]"
@@ -1588,19 +1624,28 @@ function SkillFlowStepDot({
   isLight: boolean
 }) {
   const reduceMotion = useReducedMotion()
-  const touch = (idx / total) * 0.78
-  const litEnd = Math.min(1, touch + 0.08)
-  const litOpacity = useTransform(progress, [touch - 0.015, litEnd], [0, 1])
+  // Exact physical position of each dot along the horizontal `justify-between` rail (`0 → 1`)
+  const nodePos = total > 1 ? idx / (total - 1) : 0
+  const dotStart = idx === 0 ? 0 : Math.max(0, nodePos - 0.04)
+  const dotSharp = idx === 0 ? 0.06 : nodePos
+  const settle = Math.min(1, dotSharp + 0.09)
+
+  const litOpacity = useTransform(progress, [dotStart, dotSharp], [0, 1])
+  const dotBlur = useTransform(
+    progress,
+    [dotStart, dotSharp],
+    ["blur(1.2px)", "blur(0px)"]
+  )
   const scale = useTransform(
     progress,
-    [touch - 0.01, touch + 0.06, Math.min(1, touch + 0.18)],
+    [dotStart, dotSharp, settle],
     [0.92, 1.24, 1.04]
   )
 
   return (
     <motion.span
-      style={reduceMotion ? undefined : { scale }}
-      className={`relative z-10 inline-flex size-8 items-center justify-center rounded-full border font-mono text-[10px] font-bold will-change-transform ${
+      style={reduceMotion ? undefined : { scale, filter: dotBlur }}
+      className={`relative z-10 inline-flex size-8 items-center justify-center rounded-full border font-mono text-[10px] font-bold will-change-[transform,filter] ${
         isLight
           ? "border-[#CBD5E1] bg-[#E2E8F0] text-[#64748B]"
           : "border-white/15 bg-[#080E1E] text-[#475569]"
@@ -1654,10 +1699,11 @@ function IlluminatedSkillCard({
   isLight: boolean
 }) {
   const reduceMotion = useReducedMotion()
-  // Staggered scroll illumination windows across [0, 1] so cards open one by one
-  const start = (idx / total) * 0.78
-  const peak = Math.min(1, start + 0.17)
-  const settle = Math.min(1, start + 0.28)
+  // Locked to the exact horizontal dot anchor (`0 → 1`) so card, rail & dot sharpen together
+  const nodePos = total > 1 ? idx / (total - 1) : 0
+  const start = idx === 0 ? 0 : Math.max(0, nodePos - 0.14)
+  const peak = idx === 0 ? 0.06 : nodePos
+  const settle = Math.min(1, peak + 0.09)
 
   const cardOpacity = useTransform(progress, [start, peak], [0.34, 1])
   const cardScale = useTransform(progress, [start, peak, settle], [0.952, 1.012, 1])
@@ -1833,15 +1879,58 @@ export function SkillsAndJourneySection({
   isLight?: boolean
 }) {
   const timelineRef = useRef<HTMLDivElement>(null)
+  const lineTrackRef = useRef<HTMLDivElement>(null)
+  const nodeRefs = useRef<Array<HTMLSpanElement | null>>([])
   const skillsGridRef = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
   const { lang, t } = useLanguage()
   const [openChapter, setOpenChapter] = useState<string | null>(null)
   const [toolFilter, setToolFilter] = useState<ToolFilter>("Semua")
+  const [dotRatios, setDotRatios] = useState<number[]>(() =>
+    journeyMilestones.map((_, i) => (i + 0.5) / journeyMilestones.length)
+  )
   const localizedJourney = journeyMilestones.map((item) =>
     getLocalizedJourney(item, lang)
   )
   const localizedSkills = skills.map((skill) => getLocalizedSkill(skill, lang))
+
+  const registerNode = (idx: number, el: HTMLSpanElement | null) => {
+    nodeRefs.current[idx] = el
+  }
+
+  // Keep every milestone's dot anchor ratio pixel-accurate across resize, fonts & accordion toggles
+  useEffect(() => {
+    const measureNodes = () => {
+      const trackEl = lineTrackRef.current
+      if (!trackEl) return
+      const trackRect = trackEl.getBoundingClientRect()
+      if (trackRect.height <= 0) return
+
+      const next = journeyMilestones.map((_, idx) => {
+        const nodeEl = nodeRefs.current[idx]
+        if (!nodeEl) return (idx + 0.5) / journeyMilestones.length
+        const nodeRect = nodeEl.getBoundingClientRect()
+        const centerY = nodeRect.top + nodeRect.height * 0.5
+        return Math.min(1, Math.max(0, (centerY - trackRect.top) / trackRect.height))
+      })
+
+      setDotRatios((prev) =>
+        prev.length === next.length && prev.every((v, i) => Math.abs(v - next[i]) < 0.002)
+          ? prev
+          : next
+      )
+    }
+
+    measureNodes()
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureNodes) : null
+    if (observer && timelineRef.current) observer.observe(timelineRef.current)
+    window.addEventListener("resize", measureNodes, { passive: true })
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener("resize", measureNodes)
+    }
+  }, [openChapter, lang])
 
   // Scroll-scrubbed vertical journey beam
   const { scrollYProgress: rawTimeline } = useScroll({
@@ -1854,7 +1943,7 @@ export function SkillsAndJourneySection({
     mass: 0.42,
     restDelta: 0.001,
   })
-  const lineScale = useTransform(timelineProgress, [0, 1], [0.06, 1])
+  const lineScale = useTransform(timelineProgress, [0, 1], [0, 1])
 
   // Scroll-scrubbed sequential illumination for the 6 Core Skill cards
   const { scrollYProgress: rawSkills } = useScroll({
@@ -1867,7 +1956,7 @@ export function SkillsAndJourneySection({
     mass: 0.45,
     restDelta: 0.001,
   })
-  const skillsRailScale = useTransform(skillsProgress, [0, 1], [0.04, 1])
+  const skillsRailScale = useTransform(skillsProgress, [0, 1], [0, 1])
 
   const skillIcons = [Palette, Code2, Database, Smartphone, Cpu, Wrench]
   const marqueeTools = [...softwareTools, ...softwareTools]
@@ -1925,6 +2014,7 @@ export function SkillsAndJourneySection({
         {/* Field-Telemetry Chapter Timeline */}
         <div ref={timelineRef} className="relative mb-20 pl-7 md:pl-0">
           <div
+            ref={lineTrackRef}
             aria-hidden="true"
             className={`absolute bottom-2 left-[11px] top-2 w-[2px] -translate-x-1/2 rounded-full md:left-1/2 ${
               isLight ? "bg-[#071127]/10" : "bg-white/10"
@@ -1933,7 +2023,7 @@ export function SkillsAndJourneySection({
           <motion.div
             aria-hidden="true"
             style={{ scaleY: lineScale, transformOrigin: "top" }}
-            className="absolute bottom-2 left-[11px] top-2 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#06B6D4] md:left-1/2"
+            className="absolute bottom-2 left-[11px] top-2 z-[4] w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#06B6D4] md:left-1/2"
           />
 
           <div className="space-y-5 md:space-y-6">
@@ -1942,13 +2032,14 @@ export function SkillsAndJourneySection({
                 key={item.chapter}
                 item={item}
                 idx={idx}
-                total={localizedJourney.length}
+                nodePos={dotRatios[idx] ?? (idx + 0.5) / localizedJourney.length}
                 progress={timelineProgress}
                 isLight={isLight}
                 isOpen={openChapter === item.chapter}
                 onToggle={() =>
                   setOpenChapter(openChapter === item.chapter ? null : item.chapter)
                 }
+                registerNode={registerNode}
               />
             ))}
           </div>
@@ -2069,7 +2160,7 @@ export function SkillsAndJourneySection({
             className="relative mb-6 flex items-center justify-between px-1 sm:px-2"
           >
             <div
-              className={`absolute inset-x-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full ${
+              className={`absolute inset-x-5 top-1/2 h-[2px] -translate-y-1/2 rounded-full sm:inset-x-6 ${
                 isLight ? "bg-[#071127]/10" : "bg-white/10"
               }`}
             />
@@ -2086,7 +2177,7 @@ export function SkillsAndJourneySection({
                         "linear-gradient(90deg, #3B82F6 0%, #818CF8 55%, #10B981 100%)",
                     }
               }
-              className="absolute inset-x-3 top-1/2 h-[2px] origin-left -translate-y-1/2 rounded-full will-change-transform"
+              className="absolute inset-x-5 top-1/2 h-[2px] origin-left -translate-y-1/2 rounded-full will-change-transform sm:inset-x-6"
             />
             {localizedSkills.map((skill, idx) => (
               <SkillFlowStepDot

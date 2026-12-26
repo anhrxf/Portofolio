@@ -141,7 +141,6 @@ export type ToolKey =
   | "git"
   | "ooxml"
   | "jspdf"
-  | "cpp"
   | "word"
 
 export type SoftwareTool = {
@@ -604,7 +603,6 @@ export const skills: SkillGroup[] = [
       "Docker",
       "Vercel",
       "Git & GitHub",
-      "C++",
       "Microsoft Word",
     ],
     accent: "#10B981",
@@ -708,7 +706,6 @@ export const softwareTools: SoftwareTool[] = [
   { key: "git", name: "Git & GitHub", group: "VCS", color: "#F87171" },
   { key: "ooxml", name: "OOXML / .docx", group: "Docs", color: "#60A5FA" },
   { key: "jspdf", name: "jsPDF", group: "Docs", color: "#FB7185" },
-  { key: "cpp", name: "C++", group: "Language", color: "#60A5FA" },
   { key: "word", name: "MS Word", group: "Docs", color: "#60A5FA" },
 ]
 
